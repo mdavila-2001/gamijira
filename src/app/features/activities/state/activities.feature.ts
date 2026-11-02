@@ -1,0 +1,151 @@
+import { createFeature, createReducer, createSelector, on } from '@ngrx/store';
+import {
+  ActivitiesApiActions,
+  ActivitiesPageActions,
+} from './activities.actions';
+import { activityAdapter, initialActivitiesState } from './activities.state';
+
+export const activitiesFeature = createFeature({
+  name: 'activities',
+  reducer: createReducer(
+    initialActivitiesState,
+    on(
+      ActivitiesPageActions.enterProjectWorkspace,
+      ActivitiesPageActions.enterDailyFocus,
+      (state) => ({
+        ...state,
+        isLoading: true,
+        error: null,
+      })
+    ),
+    on(ActivitiesApiActions.loadActivitiesSuccess, (state, { activities }) =>
+      activityAdapter.setAll(activities, {
+        ...state,
+        isLoading: false,
+        error: null,
+      })
+    ),
+    on(ActivitiesApiActions.loadActivitiesFailure, (state, { error }) => ({
+      ...state,
+      isLoading: false,
+      error,
+    })),
+    on(ActivitiesPageActions.createActivity, (state) => ({
+      ...state,
+      isSubmitting: true,
+      error: null,
+    })),
+    on(ActivitiesApiActions.createActivitySuccess, (state, { activity }) =>
+      activityAdapter.addOne(activity, {
+        ...state,
+        isSubmitting: false,
+        error: null,
+      })
+    ),
+    on(ActivitiesApiActions.createActivityFailure, (state, { error }) => ({
+      ...state,
+      isSubmitting: false,
+      error,
+    })),
+    on(ActivitiesPageActions.completeActivity, (state, { payload }) => ({
+      ...state,
+      completingIds: state.completingIds.includes(payload.activityId)
+        ? state.completingIds
+        : [...state.completingIds, payload.activityId],
+    })),
+    on(ActivitiesApiActions.completeActivitySuccess, (state, { response }) => {
+      const updatedState = activityAdapter.updateOne(
+        {
+          id: response.activityId,
+          changes: {
+            status: response.status,
+            xpEarned: response.xpEarned,
+            completedAt: response.completedAt,
+          },
+        },
+        {
+          ...state,
+          completingIds: state.completingIds.filter(
+            (id) => id !== response.activityId
+          ),
+          levelUpInfo: response.levelUp
+            ? { level: response.currentLevel, totalXp: response.newTotalXp }
+            : state.levelUpInfo,
+        }
+      );
+      return updatedState;
+    }),
+    on(
+      ActivitiesApiActions.completeActivityFailure,
+      (state, { activityId, error }) => ({
+        ...state,
+        completingIds: state.completingIds.filter((id) => id !== activityId),
+        error,
+      })
+    ),
+    on(ActivitiesPageActions.dismissLevelUp, (state) => ({
+      ...state,
+      levelUpInfo: null,
+    })),
+    on(ActivitiesPageActions.dismissError, (state) => ({
+      ...state,
+      error: null,
+    }))
+  ),
+  extraSelectors: ({ selectActivitiesState, selectCompletingIds }) => {
+    const { selectAll, selectEntities, selectIds, selectTotal } =
+      activityAdapter.getSelectors(selectActivitiesState);
+
+    const selectPendingActivities = createSelector(selectAll, (activities) =>
+      activities.filter((a) => a.status === 'PENDING')
+    );
+
+    const selectCompletedActivities = createSelector(selectAll, (activities) =>
+      activities.filter((a) => a.status === 'COMPLETED')
+    );
+
+    const selectIsCompleting = createSelector(
+      selectCompletingIds,
+      (ids: string[]) => (activityId: string) => ids.includes(activityId)
+    );
+
+    const selectCompletionStats = createSelector(selectAll, (activities) => {
+      const total = activities.length;
+      const completed = activities.filter((a) => a.status === 'COMPLETED').length;
+      const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+      return { total, completed, percentage };
+    });
+
+    return {
+      selectAll,
+      selectEntities,
+      selectIds,
+      selectTotal,
+      selectPendingActivities,
+      selectCompletedActivities,
+      selectIsCompleting,
+      selectCompletionStats,
+    };
+  },
+});
+
+export const {
+  name: activitiesFeatureKey,
+  reducer: activitiesReducer,
+  selectActivitiesState,
+  selectSelectedActivityId,
+  selectIsLoading,
+  selectIsSubmitting,
+  selectCompletingIds,
+  selectError,
+  selectLevelUpInfo,
+  selectAll: selectAllActivities,
+  selectEntities: selectActivityEntities,
+  selectIds: selectActivityIds,
+  selectTotal: selectActivitiesTotal,
+  selectPendingActivities,
+  selectCompletedActivities,
+  selectIsCompleting,
+  selectCompletionStats,
+} = activitiesFeature;
+

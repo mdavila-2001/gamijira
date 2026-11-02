@@ -1,0 +1,92 @@
+<div class="activity-card" [class.completed]="isCompleted">
+  <!-- Checkbox Button -->
+  <button
+    type="button"
+    class="checkbox-btn"
+    [class.checked]="isCompleted"
+    [class.loading]="isCompleting"
+    [disabled]="isCompleted || isCompleting || !canComplete"
+    (click)="onCompleteClick()"
+    [attr.aria-label]="isCompleted ? 'Tarea completada' : 'Marcar tarea como completada'"
+  >
+    @if (isCompleting) {
+      <span class="mini-spinner"></span>
+    } @else if (isCompleted) {
+      <svg class="check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+      </svg>
+    }
+  </button>
+
+  <!-- Center Content -->
+  <div class="activity-content">
+    <div class="title-row">
+      <h4 class="activity-title" [class.strike]="isCompleted">
+        {{ activity.title }}
+      </h4>
+    </div>
+
+    @if (activity.description) {
+      <p class="activity-description" [class.strike]="isCompleted">
+        {{ activity.description }}
+      </p>
+    }
+
+    <!-- Badges Row -->
+    <div class="badges-row">
+      <span class="badge badge-type">
+        {{ typeLabel }}
+      </span>
+
+      <span class="badge badge-xp">
+        +{{ isCompleted && activity.xpEarned ? activity.xpEarned : activity.xpReward }} XP
+      </span>
+
+      @if (activity.dueDate && !isCompleted) {
+        <span class="badge badge-due">
+          <svg class="badge-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          {{ activity.dueDate }}
+        </span>
+      }
+
+      @if (activity.assignedUsername) {
+        <div class="assignee-wrap" [title]="'Asignado a ' + activity.assignedUsername">
+          <span class="assignee-avatar">{{ assigneeInitials }}</span>
+          <span class="assignee-name">{{ activity.assignedUsername }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Right Action / Status -->
+  <div class="activity-action">
+    @if (isCompleted) {
+      <span class="status-completed">
+        <svg class="check-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Completada</span>
+      </span>
+    } @else {
+      <button
+        type="button"
+        class="btn-complete"
+        [disabled]="isCompleting || !canComplete"
+        (click)="onCompleteClick()"
+      >
+        @if (isCompleting) {
+          <span class="mini-spinner"></span>
+          <span>Guardando...</span>
+        } @else {
+          <svg class="check-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Completar</span>
+        }
+      </button>
+    }
+  </div>
+</div>
+

@@ -1,10 +1,38 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideEffects } from '@ngrx/effects';
+import { provideStore, Store } from '@ngrx/store';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { routes } from './app.routes';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { ActivitiesEffects } from './features/activities/state/activities.effects';
+import { activitiesFeature } from './features/activities/state/activities.feature';
+import { AuthActions } from './features/auth/state/auth.actions';
+import { AuthEffects } from './features/auth/state/auth.effects';
+import { authFeature } from './features/auth/state/auth.feature';
+import { ProjectsEffects } from './features/projects/state/projects.effects';
+import { projectsFeature } from './features/projects/state/projects.feature';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
-  ]
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([authInterceptor])),
+    provideStore({
+      auth: authFeature.reducer,
+      projects: projectsFeature.reducer,
+      activities: activitiesFeature.reducer,
+    }),
+    provideEffects([AuthEffects, ProjectsEffects, ActivitiesEffects]),
+    provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
+    provideAppInitializer(() => {
+      const store = inject(Store);
+      store.dispatch(AuthActions.initSession());
+    }),
+  ],
 };

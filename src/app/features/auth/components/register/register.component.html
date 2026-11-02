@@ -1,0 +1,193 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <span class="logo-badge">GJ</span>
+      </div>
+      <h1 class="auth-title">Crear Cuenta</h1>
+      <p class="auth-subtitle">Únete a GamiJira y comienza a ganar experiencia</p>
+    </div>
+
+    @if (error$ | async; as error) {
+      <div class="alert alert-error">
+        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
+      <!-- Nombres -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName" class="form-label">Primer Nombre *</label>
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            placeholder="Juan"
+            class="form-input"
+            [class.input-error]="registerForm.get('firstName')?.invalid && registerForm.get('firstName')?.touched"
+          />
+          @if (registerForm.get('firstName')?.invalid && registerForm.get('firstName')?.touched) {
+            <span class="field-error">Primer nombre requerido.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="middleName" class="form-label">Segundo Nombre</label>
+          <input
+            id="middleName"
+            type="text"
+            formControlName="middleName"
+            placeholder="Carlos (opcional)"
+            class="form-input"
+          />
+        </div>
+      </div>
+
+      <!-- Apellidos -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="paternalSurname" class="form-label">Apellido Paterno *</label>
+          <input
+            id="paternalSurname"
+            type="text"
+            formControlName="paternalSurname"
+            placeholder="Pérez"
+            class="form-input"
+            [class.input-error]="registerForm.get('paternalSurname')?.invalid && registerForm.get('paternalSurname')?.touched"
+          />
+          @if (registerForm.get('paternalSurname')?.invalid && registerForm.get('paternalSurname')?.touched) {
+            <span class="field-error">Apellido paterno requerido.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="maternalSurname" class="form-label">Apellido Materno</label>
+          <input
+            id="maternalSurname"
+            type="text"
+            formControlName="maternalSurname"
+            placeholder="Gómez (opcional)"
+            class="form-input"
+          />
+        </div>
+      </div>
+
+      <!-- Nombre de Usuario -->
+      <div class="form-group">
+        <label for="username" class="form-label">Nombre de Usuario *</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="juanperez"
+          class="form-input"
+          [class.input-error]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched"
+          autocomplete="username"
+        />
+        @if (registerForm.get('username')?.invalid && registerForm.get('username')?.touched) {
+          <span class="field-error">
+            @if (registerForm.get('username')?.hasError('required')) {
+              Nombre de usuario requerido.
+            } @else if (registerForm.get('username')?.hasError('minlength')) {
+              Debe tener al menos 3 caracteres.
+            }
+          </span>
+        }
+      </div>
+
+      <!-- Correo Electrónico -->
+      <div class="form-group">
+        <label for="email" class="form-label">Correo Electrónico *</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="tu@email.com"
+          class="form-input"
+          [class.input-error]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
+          autocomplete="email"
+        />
+        @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+          <span class="field-error">
+            @if (registerForm.get('email')?.hasError('required')) {
+              Correo electrónico requerido.
+            } @else if (registerForm.get('email')?.hasError('email')) {
+              Ingresa un correo electrónico válido.
+            }
+          </span>
+        }
+      </div>
+
+      <!-- Contraseñas -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password" class="form-label">Contraseña *</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Mínimo 8 caracteres"
+            class="form-input"
+            [class.input-error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
+            autocomplete="new-password"
+          />
+          @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+            <span class="field-error">
+              @if (registerForm.get('password')?.hasError('required')) {
+                Contraseña requerida.
+              } @else if (registerForm.get('password')?.hasError('minlength')) {
+                Mínimo 8 caracteres.
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword" class="form-label">Confirmar Contraseña *</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="Repite tu contraseña"
+            class="form-input"
+            [class.input-error]="
+              (registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.invalid) ||
+              (registerForm.hasError('passwordMismatch') && registerForm.get('confirmPassword')?.touched)
+            "
+            autocomplete="new-password"
+          />
+          @if (registerForm.get('confirmPassword')?.touched) {
+            @if (registerForm.get('confirmPassword')?.hasError('required')) {
+              <span class="field-error">Confirmación requerida.</span>
+            } @else if (registerForm.hasError('passwordMismatch')) {
+              <span class="field-error">Las contraseñas no coinciden.</span>
+            }
+          }
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="(isLoading$ | async) || registerForm.invalid"
+        class="btn-primary"
+      >
+        @if (isLoading$ | async) {
+          <span class="spinner"></span>
+          <span>Registrando cuenta...</span>
+        } @else {
+          <span>Crear Cuenta</span>
+        }
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <span class="footer-text">¿Ya tienes una cuenta?</span>
+      <a routerLink="/auth/login" class="footer-link">Inicia sesión</a>
+    </div>
+  </div>
+</div>
+

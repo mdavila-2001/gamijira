@@ -1,0 +1,58 @@
+export type ActivityType = 'ONCE' | 'RECURRING';
+export type LogStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'SKIPPED';
+export type RecurrenceFrequency = 'DAILY' | 'WEEKDAYS' | 'WEEKLY';
+
+export interface RecurrencePattern {
+  freq: RecurrenceFrequency;
+  days?: number[]; // [1, 2, 3, 4, 5, 6, 7]
+}
+
+export interface ActivityItem {
+  activityId: string;
+  projectId: string;
+  title: string;
+  description?: string | null;
+  activityType: ActivityType;
+  recurrencePattern?: RecurrencePattern | null;
+  xpReward: number;
+  assignedTo?: string | null;
+  assignedUsername?: string | null;
+  logId?: string;
+  executionDate: string;
+  status: LogStatus;
+  xpEarned: number;
+  completedAt?: string | null;
+  dueDate?: string | null;
+}
+
+export interface CreateActivityPayload {
+  projectId: string;
+  title: string;
+  description?: string;
+  activityType: ActivityType;
+  recurrencePattern?: RecurrencePattern;
+  dueDate?: string;
+  xpReward: number;
+  assignedTo?: string | null;
+}
+
+export interface CompleteActivityPayload {
+  projectId: string;
+  activityId: string;
+  executionDate?: string;
+}
+
+export interface CompletionResponse {
+  logId: string;
+  activityId: string;
+  status: LogStatus;
+  xpEarned: number;
+  baseXp: number;
+  streakMultiplier: number;
+  currentStreak: number;
+  newTotalXp: number;
+  currentLevel: number;
+  levelUp: boolean;
+  completedAt: string;
+}
+

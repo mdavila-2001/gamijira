@@ -1,0 +1,91 @@
+import { AsyncPipe, CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { CreateProjectPayload } from '../../../../core/models/project.model';
+import { AuthActions } from '../../../auth/state/auth.actions';
+import { selectUser } from '../../../auth/state/auth.feature';
+import {
+  ProjectsApiActions,
+  ProjectsPageActions,
+} from '../../state/projects.actions';
+import {
+  selectAllProjects,
+  selectError,
+  selectIsLoading,
+  selectIsSubmitting,
+} from '../../state/projects.feature';
+import { CreateProjectModalComponent } from '../create-project-modal/create-project-modal.component';
+import { ProjectCardComponent } from '../project-card/project-card.component';
+
+@Component({
+  selector: 'app-projects-hub',
+  standalone: true,
+  imports: [
+    CommonModule,
+    AsyncPipe,
+    ProjectCardComponent,
+    CreateProjectModalComponent,
+  ],
+  templateUrl: './projects-hub.component.html',
+  styleUrl: './projects-hub.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProjectsHubComponent implements OnInit {
+  private readonly store = inject(Store);
+  private readonly router = inject(Router);
+  private readonly actions$ = inject(Actions);
+
+  readonly projects$ = this.store.select(selectAllProjects);
+  readonly isLoading$ = this.store.select(selectIsLoading);
+  readonly isSubmitting$ = this.store.select(selectIsSubmitting);
+  readonly error$ = this.store.select(selectError);
+  readonly user$ = this.store.select(selectUser);
+
+  readonly isModalOpen = signal(false);
+
+  constructor() {
+    this.actions$
+      .pipe(
+        ofType(ProjectsApiActions.createProjectSuccess),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.isModalOpen.set(false);
+      });
+  }
+
+  ngOnInit(): void {
+    this.store.dispatch(ProjectsPageActions.enter());
+  }
+
+  openCreateModal(): void {
+    this.isModalOpen.set(true);
+  }
+
+  closeCreateModal(): void {
+    this.isModalOpen.set(false);
+    this.store.dispatch(ProjectsPageActions.dismissError());
+  }
+
+  handleCreateProject(payload: CreateProjectPayload): void {
+    this.store.dispatch(ProjectsPageActions.createProject({ payload }));
+  }
+
+  handleSelectProject(id: string): void {
+    this.router.navigate(['/projects', id]);
+  }
+
+  logout(): void {
+    this.store.dispatch(AuthActions.logout());
+  }
+}
+

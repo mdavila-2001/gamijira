@@ -1,0 +1,185 @@
+<div class="workspace-container">
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <a routerLink="/projects" class="back-link" title="Volver a Proyectos">
+        <svg class="back-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      </a>
+      <span class="brand-badge">GJ</span>
+      <span class="brand-title">GamiJira</span>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/projects" class="nav-tab">Proyectos</a>
+      <a routerLink="/my-activities" class="nav-tab">Mis Tareas del Día</a>
+    </div>
+
+    <div class="user-menu">
+      @if (user$ | async; as user) {
+        <div class="user-stats">
+          <span class="streak-badge" title="Racha actual">
+            🔥 {{ user.currentStreak }}d
+          </span>
+          <div class="user-info">
+            <span class="user-name">{{ user.firstName }}</span>
+            <span class="user-level">Nivel {{ user.currentLevel }} · {{ user.totalXp }} XP</span>
+          </div>
+        </div>
+      }
+      <button (click)="logout()" class="btn-logout" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <!-- Level-Up Non-Intrusive Notification Banner -->
+  @if (levelUpInfo$ | async; as lvl) {
+    <div class="levelup-banner">
+      <div class="levelup-content">
+        <span class="levelup-trophy">🏆</span>
+        <div>
+          <strong class="levelup-title">¡Subiste de Nivel!</strong>
+          <span class="levelup-desc">Ahora eres Nivel {{ lvl.level }} con {{ lvl.totalXp }} XP acumulados.</span>
+        </div>
+      </div>
+      <button (click)="dismissLevelUp()" class="btn-levelup-dismiss">Continuar</button>
+    </div>
+  }
+
+  <!-- Main View -->
+  <main class="content-container">
+    <!-- Board Header -->
+    <div class="page-header">
+      <div>
+        <div class="breadcrumb">
+          <a routerLink="/projects" class="breadcrumb-link">Proyectos</a>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current">Actividades</span>
+        </div>
+        <h1 class="page-title">Tablero Operativo</h1>
+        <p class="page-subtitle">Monitorea y completa las actividades diarias del proyecto</p>
+      </div>
+
+      <button (click)="openDrawer()" class="btn-new-activity">
+        <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Nueva Actividad</span>
+      </button>
+    </div>
+
+    <!-- Progress Stats Card -->
+    @if (stats$ | async; as stats) {
+      @if (stats.total > 0) {
+        <div class="progress-card">
+          <div class="progress-meta">
+            <span class="progress-text">
+              Avance del equipo: <strong>{{ stats.completed }} de {{ stats.total }} tareas completadas</strong>
+            </span>
+            <span class="progress-pct">{{ stats.percentage }}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="stats.percentage"></div>
+          </div>
+        </div>
+      }
+    }
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button
+        type="button"
+        class="filter-tab"
+        [class.active]="currentFilter() === 'ALL'"
+        (click)="setFilter('ALL')"
+      >
+        Todas
+      </button>
+      <button
+        type="button"
+        class="filter-tab"
+        [class.active]="currentFilter() === 'PENDING'"
+        (click)="setFilter('PENDING')"
+      >
+        Pendientes
+      </button>
+      <button
+        type="button"
+        class="filter-tab"
+        [class.active]="currentFilter() === 'COMPLETED'"
+        (click)="setFilter('COMPLETED')"
+      >
+        Completadas
+      </button>
+    </div>
+
+    <!-- Error notice -->
+    @if (error$ | async; as err) {
+      <div class="alert alert-error">
+        <span>{{ err }}</span>
+      </div>
+    }
+
+    <!-- Loading Skeleton -->
+    @if (isLoading$ | async) {
+      <div class="activities-list">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton-activity">
+            <div class="skeleton-box skeleton-check"></div>
+            <div class="skeleton-body">
+              <div class="skeleton-box skeleton-title"></div>
+              <div class="skeleton-box skeleton-sub"></div>
+            </div>
+            <div class="skeleton-box skeleton-btn"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Activities List or Empty State -->
+      @if ((filteredActivities$ | async)?.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon-wrap">
+            <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <h3 class="empty-title">Sin actividades en este filtro</h3>
+          <p class="empty-desc">
+            @if (currentFilter() === 'ALL') {
+              Este proyecto no tiene actividades registradas aún. Crea la primera para comenzar a sumar puntos.
+            } @else if (currentFilter() === 'PENDING') {
+              ¡Excelente trabajo! No hay tareas pendientes por resolver.
+            } @else {
+              Aún no has completado actividades en este ciclo.
+            }
+          </p>
+          @if (currentFilter() === 'ALL') {
+            <button (click)="openDrawer()" class="btn-empty-action">
+              + Crear Primera Actividad
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="activities-list">
+          @for (item of (filteredActivities$ | async); track item.activityId) {
+            <app-activity-card
+              [activity]="item"
+              [isCompleting]="isItemCompleting(item.activityId, completingIds$ | async)"
+              (complete)="handleComplete($event)"
+            />
+          }
+        </div>
+      }
+    }
+  </main>
+
+  <!-- Create Activity Drawer -->
+  <app-activity-drawer
+    [isOpen]="isDrawerOpen()"
+    [isSubmitting]="(isSubmitting$ | async) ?? false"
+    [projectId]="projectId"
+    (close)="closeDrawer()"
+    (submitActivity)="handleCreate($event)"
+  />
+</div>
+

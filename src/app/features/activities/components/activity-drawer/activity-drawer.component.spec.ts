@@ -1,0 +1,81 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { CreateActivityPayload } from '../../../../core/models/activity.model';
+import { ActivityDrawerComponent } from './activity-drawer.component';
+
+describe('ActivityDrawerComponent', () => {
+  let component: ActivityDrawerComponent;
+  let fixture: ComponentFixture<ActivityDrawerComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ActivityDrawerComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ActivityDrawerComponent);
+    component = fixture.componentInstance;
+    component.projectId = 'proj-999';
+    component.isOpen = true;
+    fixture.detectChanges();
+  });
+
+  it('Given ONCE activity type and empty dueDate, When form is checked, Then form is invalid', () => {
+    component.activityForm.patchValue({
+      title: 'Fix Bug #101',
+      activityType: 'ONCE',
+      dueDate: '',
+    });
+
+    expect(component.activityForm.valid).toBe(false);
+    expect(component.activityForm.get('dueDate')?.hasError('required')).toBe(true);
+  });
+
+  it('Given RECURRING activity type, When dueDate is empty, Then dueDate is NOT required and form is valid', () => {
+    component.activityForm.patchValue({
+      title: 'Daily Exercises',
+      activityType: 'RECURRING',
+      recurrenceFreq: 'DAILY',
+      dueDate: '',
+      xpReward: 50,
+    });
+
+    expect(component.activityForm.valid).toBe(true);
+    expect(component.activityForm.get('dueDate')?.hasError('required')).toBeFalsy();
+  });
+
+  it('Given valid form, When submitted, Then submitActivity emits CreateActivityPayload', () => {
+    let emittedPayload: CreateActivityPayload | null = null;
+    component.submitActivity.subscribe((p) => (emittedPayload = p));
+
+    component.activityForm.patchValue({
+      title: 'Deploy to Staging',
+      description: 'Prepare staging environment',
+      activityType: 'ONCE',
+      dueDate: '2026-11-05',
+      xpReward: 100,
+      assignedTo: 'user-7',
+    });
+
+    component.onSubmit();
+
+    expect(emittedPayload).toEqual({
+      projectId: 'proj-999',
+      title: 'Deploy to Staging',
+      description: 'Prepare staging environment',
+      activityType: 'ONCE',
+      dueDate: '2026-11-05',
+      xpReward: 100,
+      assignedTo: 'user-7',
+    });
+  });
+
+  it('Given Escape keypress, When not submitting, Then close event is emitted', () => {
+    let closed = false;
+    component.close.subscribe(() => (closed = true));
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(closed).toBe(true);
+  });
+});
+

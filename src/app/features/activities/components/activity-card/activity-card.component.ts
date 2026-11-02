@@ -1,0 +1,52 @@
+import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+} from '@angular/core';
+import { ActivityItem } from '../../../../core/models/activity.model';
+
+@Component({
+  selector: 'app-activity-card',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './activity-card.component.html',
+  styleUrl: './activity-card.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ActivityCardComponent {
+  @Input({ required: true }) activity!: ActivityItem;
+  @Input() isCompleting = false;
+  @Input() canComplete = true;
+  @Output() complete = new EventEmitter<string>();
+
+  get isCompleted(): boolean {
+    return this.activity.status === 'COMPLETED';
+  }
+
+  get typeLabel(): string {
+    if (this.activity.activityType === 'RECURRING') {
+      const freq = this.activity.recurrencePattern?.freq;
+      if (freq === 'WEEKDAYS') return 'Recurrente: Lun-Vie';
+      if (freq === 'WEEKLY') return 'Recurrente: Semanal';
+      return 'Recurrente: Diaria';
+    }
+    return 'Única';
+  }
+
+  get assigneeInitials(): string {
+    if (this.activity.assignedUsername) {
+      return this.activity.assignedUsername.slice(0, 2).toUpperCase();
+    }
+    return 'NA';
+  }
+
+  onCompleteClick(): void {
+    if (!this.isCompleted && !this.isCompleting && this.canComplete) {
+      this.complete.emit(this.activity.activityId);
+    }
+  }
+}
+

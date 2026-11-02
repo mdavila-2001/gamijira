@@ -1,0 +1,41 @@
+export type ProjectRole = 'OWNER' | 'MEMBER' | 'VIEWER';
+
+export interface ProjectMember {
+  id: string;
+  projectId: string;
+  userId: string;
+  role: ProjectRole;
+  joinedAt: string;
+  user?: {
+    id: string;
+    username: string;
+    email: string;
+    firstName: string;
+    paternalSurname: string;
+  };
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  ownerId: string;
+  myRole: ProjectRole;
+  isArchived: boolean;
+  membersCount: number;
+  completedTasksCount?: number;
+  totalTasksCount?: number;
+  createdAt: string;
+  members?: ProjectMember[];
+}
+
+export interface CreateProjectPayload {
+  name: string;
+  description?: string;
+}
+
+export interface AddMemberPayload {
+  userId: string;
+  role?: ProjectRole;
+}
+

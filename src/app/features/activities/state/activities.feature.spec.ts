@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ActivityItem,
+  CompletionResponse,
+} from '../../../core/models/activity.model';
+import {
+  ActivitiesApiActions,
+  ActivitiesPageActions,
+} from './activities.actions';
+import {
+  activitiesFeature,
+  selectCompletedActivities,
+  selectCompletionStats,
+  selectIsCompleting,
+  selectPendingActivities,
+} from './activities.feature';
+import { initialActivitiesState } from './activities.state';
+
+describe('Activities Feature Reducer & Selectors', () => {
+  const pendingAct1: ActivityItem = {
+    activityId: 'act-1',
+    projectId: 'proj-1',
+    title: 'B Standup',
+    activityType: 'RECURRING',
+    xpReward: 50,
+    executionDate: '2026-11-02',
+    status: 'PENDING',
+    xpEarned: 0,
+  };
+
+  const pendingAct2: ActivityItem = {
+    activityId: 'act-2',
+    projectId: 'proj-1',
+    title: 'A Code Review',
+    activityType: 'ONCE',
+    xpReward: 100,
+    executionDate: '2026-11-02',
+    status: 'PENDING',
+    xpEarned: 0,
+  };
+
+  const completedAct: ActivityItem = {
+    activityId: 'act-3',
+    projectId: 'proj-1',
+    title: 'Z Deploy',
+    activityType: 'ONCE',
+    xpReward: 80,
+    executionDate: '2026-11-02',
+    status: 'COMPLETED',
+    xpEarned: 80,
+  };
+
+  it('Given initial state, When enterProjectWorkspace is dispatched, Then isLoading is true', () => {
+    const action = ActivitiesPageActions.enterProjectWorkspace({
+      projectId: 'proj-1',
+    });
+    const state = activitiesFeature.reducer(initialActivitiesState, action);
+
+    expect(state.isLoading).toBe(true);
+    expect(state.error).toBeNull();
+  });
+
+  it('Given activities list, When loadActivitiesSuccess is dispatched, Then entities are sorted with PENDING first, then by title', () => {
+    const action = ActivitiesApiActions.loadActivitiesSuccess({
+      activities: [completedAct, pendingAct1, pendingAct2],
+    });
+    const state = activitiesFeature.reducer(initialActivitiesState, action);
+
+    expect(state.ids.length).toBe(3);
+    // PENDING first sorted by title: act-2 ("A Code Review") -> act-1 ("B Standup") -> act-3 ("Z Deploy")
+    expect(state.ids).toEqual(['act-2', 'act-1', 'act-3']);
+    expect(state.isLoading).toBe(false);
+  });
+
+  it('Given state with a pending activity, When completeActivity is dispatched, Then activityId is added to completingIds', () => {
+    const populatedState = activitiesFeature.reducer(
+      initialActivitiesState,
+      ActivitiesApiActions.loadActivitiesSuccess({ activities: [pendingAct1] })
+    );
+
+    const completingState = activitiesFeature.reducer(
+      populatedState,
+      ActivitiesPageActions.completeActivity({
+        payload: { projectId: 'proj-1', activityId: 'act-1' },
+      })
+    );
+
+    expect(completingState.completingIds).toContain('act-1');
+  });
+
+  it('Given completing activity, When completeActivitySuccess is dispatched, Then status is COMPLETED, xpEarned is updated, completingIds is cleared, and levelUp is set', () => {
+    const populatedState = activitiesFeature.reducer(
+      initialActivitiesState,
+      ActivitiesApiActions.loadActivitiesSuccess({ activities: [pendingAct1] })
+    );
+    const completingState = activitiesFeature.reducer(
+      populatedState,
+      ActivitiesPageActions.completeActivity({
+        payload: { projectId: 'proj-1', activityId: 'act-1' },
+      })
+    );
+
+    const mockResponse: CompletionResponse = {
+      logId: 'log-1',
+      activityId: 'act-1',
+      status: 'COMPLETED',
+      xpEarned: 125,
+      baseXp: 100,
+      streakMultiplier: 1.25,
+      currentStreak: 4,
+      newTotalXp: 1600,
+      currentLevel: 5,
+      levelUp: true,
+      completedAt: '2026-11-02T12:30:00Z',
+    };
+
+    const finalState = activitiesFeature.reducer(
+      completingState,
+      ActivitiesApiActions.completeActivitySuccess({ response: mockResponse })
+    );
+
+    expect(finalState.completingIds).not.toContain('act-1');
+    expect(finalState.entities['act-1']?.status).toBe('COMPLETED');
+    expect(finalState.entities['act-1']?.xpEarned).toBe(125);
+    expect(finalState.levelUpInfo).toEqual({ level: 5, totalXp: 1600 });
+  });
+
+  it('Given state with activities, Then selectors filter and calculate progress statistics accurately', () => {
+    const state = activitiesFeature.reducer(
+      initialActivitiesState,
+      ActivitiesApiActions.loadActivitiesSuccess({
+        activities: [pendingAct1, pendingAct2, completedAct],
+      })
+    );
+
+    const rootState = { [activitiesFeature.name]: state };
+
+    const pending = selectPendingActivities(rootState);
+    expect(pending.length).toBe(2);
+
+    const completed = selectCompletedActivities(rootState);
+    expect(completed.length).toBe(1);
+
+    const stats = selectCompletionStats(rootState);
+    expect(stats.total).toBe(3);
+    expect(stats.completed).toBe(1);
+    expect(stats.percentage).toBe(33);
+
+    const isCompletingFn = selectIsCompleting(rootState);
+    expect(isCompletingFn('act-1')).toBe(false);
+  });
+});
+

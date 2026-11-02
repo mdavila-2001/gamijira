@@ -1,0 +1,70 @@
+import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { AuthActions } from '../../../auth/state/auth.actions';
+import { selectUser } from '../../../auth/state/auth.feature';
+import { ActivitiesPageActions } from '../../state/activities.actions';
+import {
+  selectAllActivities,
+  selectCompletingIds,
+  selectCompletionStats,
+  selectError,
+  selectIsLoading,
+  selectLevelUpInfo,
+} from '../../state/activities.feature';
+import { ActivityCardComponent } from '../activity-card/activity-card.component';
+
+@Component({
+  selector: 'app-daily-focus',
+  standalone: true,
+  imports: [CommonModule, AsyncPipe, DatePipe, RouterLink, ActivityCardComponent],
+  templateUrl: './daily-focus.component.html',
+  styleUrl: './daily-focus.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DailyFocusComponent implements OnInit {
+  private readonly store = inject(Store);
+
+  readonly today = new Date();
+  readonly activities$ = this.store.select(selectAllActivities);
+  readonly isLoading$ = this.store.select(selectIsLoading);
+  readonly completingIds$ = this.store.select(selectCompletingIds);
+  readonly stats$ = this.store.select(selectCompletionStats);
+  readonly error$ = this.store.select(selectError);
+  readonly levelUpInfo$ = this.store.select(selectLevelUpInfo);
+  readonly user$ = this.store.select(selectUser);
+
+  ngOnInit(): void {
+    this.store.dispatch(ActivitiesPageActions.enterDailyFocus());
+  }
+
+  handleComplete(activityId: string, projectId: string): void {
+    this.store.dispatch(
+      ActivitiesPageActions.completeActivity({
+        payload: {
+          projectId,
+          activityId,
+        },
+      })
+    );
+  }
+
+  dismissLevelUp(): void {
+    this.store.dispatch(ActivitiesPageActions.dismissLevelUp());
+  }
+
+  logout(): void {
+    this.store.dispatch(AuthActions.logout());
+  }
+
+  isItemCompleting(activityId: string, completingIds: string[] | null): boolean {
+    return !!completingIds?.includes(activityId);
+  }
+}
+

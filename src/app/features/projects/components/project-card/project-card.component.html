@@ -1,0 +1,51 @@
+<div class="project-card" (click)="onCardClick()" role="button" tabindex="0" (keydown.enter)="onCardClick()">
+  <!-- Header: Title and Role Badge -->
+  <div class="card-header">
+    <h3 class="project-title" [title]="project.name">{{ project.name }}</h3>
+    @if (project.myRole === 'OWNER') {
+      <span class="role-badge badge-owner">Owner</span>
+    } @else {
+      <span class="role-badge badge-member">{{ project.myRole }}</span>
+    }
+  </div>
+
+  <!-- Description -->
+  <p class="project-description">
+    {{ project.description || 'Sin descripción proporcionada.' }}
+  </p>
+
+  <!-- Progress Bar -->
+  <div class="progress-section">
+    <div class="progress-info">
+      <span class="progress-label">Progreso de tareas</span>
+      <span class="progress-val">{{ progressPercentage }}%</span>
+    </div>
+    <div class="progress-track">
+      <div
+        class="progress-bar"
+        [style.width.%]="progressPercentage"
+        role="progressbar"
+        [attr.aria-valuenow]="progressPercentage"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Footer: Members and Creation Date -->
+  <div class="card-footer">
+    <div class="meta-item">
+      <svg class="meta-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <span>{{ project.membersCount }} {{ project.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
+    </div>
+    <div class="meta-item">
+      <svg class="meta-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      <span>{{ project.createdAt | date:'mediumDate' }}</span>
+    </div>
+  </div>
+</div>
+

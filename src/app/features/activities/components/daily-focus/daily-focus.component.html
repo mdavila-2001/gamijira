@@ -1,0 +1,114 @@
+<div class="daily-container">
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <a routerLink="/projects" class="back-link" title="Volver a Proyectos">
+        <svg class="back-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      </a>
+      <span class="brand-badge">GJ</span>
+      <span class="brand-title">GamiJira</span>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/projects" class="nav-tab">Proyectos</a>
+      <a routerLink="/my-activities" class="nav-tab active">Mis Tareas del Día</a>
+    </div>
+
+    <div class="user-menu">
+      @if (user$ | async; as user) {
+        <div class="user-stats">
+          <span class="streak-badge" title="Racha actual">
+            🔥 {{ user.currentStreak }}d
+          </span>
+          <div class="user-info">
+            <span class="user-name">{{ user.firstName }}</span>
+            <span class="user-level">Nivel {{ user.currentLevel }} · {{ user.totalXp }} XP</span>
+          </div>
+        </div>
+      }
+      <button (click)="logout()" class="btn-logout" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <!-- Level-Up Notification Banner -->
+  @if (levelUpInfo$ | async; as lvl) {
+    <div class="levelup-banner">
+      <div class="levelup-content">
+        <span class="levelup-trophy">🏆</span>
+        <div>
+          <strong class="levelup-title">¡Subiste de Nivel!</strong>
+          <span class="levelup-desc">Ahora eres Nivel {{ lvl.level }} con {{ lvl.totalXp }} XP acumulados.</span>
+        </div>
+      </div>
+      <button (click)="dismissLevelUp()" class="btn-levelup-dismiss">Continuar</button>
+    </div>
+  }
+
+  <!-- Main Checklist Container -->
+  <main class="content-container">
+    <div class="focus-header">
+      <span class="date-badge">{{ today | date:'fullDate' }}</span>
+      <h1 class="page-title">Daily Focus</h1>
+      <p class="page-subtitle">Tus objetivos clave para hoy. Completa tareas para mantener tu racha activa.</p>
+    </div>
+
+    <!-- Daily Progress Metric -->
+    @if (stats$ | async; as stats) {
+      <div class="progress-box">
+        <div class="progress-info">
+          <span class="progress-label">Progreso del día</span>
+          <span class="progress-val">
+            <strong>{{ stats.completed }} de {{ stats.total }}</strong> ({{ stats.percentage }}%)
+          </span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="stats.percentage"></div>
+        </div>
+      </div>
+    }
+
+    <!-- Error Banner -->
+    @if (error$ | async; as err) {
+      <div class="alert alert-error">
+        <span>{{ err }}</span>
+      </div>
+    }
+
+    <!-- Checklist / Empty State -->
+    @if (isLoading$ | async) {
+      <div class="activities-list">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="skeleton-card"></div>
+        }
+      </div>
+    } @else {
+      @if ((activities$ | async)?.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon-wrap">
+            <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="empty-title">¡Todo listo por hoy!</h2>
+          <p class="empty-desc">
+            No tienes tareas pendientes asignadas para el día de hoy. Puedes ingresar a tus proyectos para revisar o añadir nuevos desafíos.
+          </p>
+          <a routerLink="/projects" class="btn-goto-projects">Ir a Mis Proyectos</a>
+        </div>
+      } @else {
+        <div class="activities-list">
+          @for (item of (activities$ | async); track item.activityId) {
+            <app-activity-card
+              [activity]="item"
+              [isCompleting]="isItemCompleting(item.activityId, completingIds$ | async)"
+              (complete)="handleComplete($event, item.projectId)"
+            />
+          }
+        </div>
+      }
+    }
+  </main>
+</div>
+

@@ -1,0 +1,115 @@
+<div class="hub-container">
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="brand-badge">GJ</span>
+      <span class="brand-title">GamiJira</span>
+    </div>
+
+    <div class="user-menu">
+      @if (user$ | async; as user) {
+        <div class="user-info">
+          <span class="user-name">{{ user.firstName }} {{ user.paternalSurname }}</span>
+          <span class="user-level">Nivel {{ user.currentLevel }} · {{ user.totalXp }} XP</span>
+        </div>
+      }
+      <button (click)="logout()" class="btn-logout" title="Cerrar sesión">
+        <svg class="logout-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        <span>Salir</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="content-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Proyectos</h1>
+        <p class="page-subtitle">Gestiona tus espacios de trabajo colaborativos y objetivos de equipo</p>
+      </div>
+
+      <button (click)="openCreateModal()" class="btn-new-project">
+        <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Nuevo Proyecto</span>
+      </button>
+    </div>
+
+    <!-- Global Error Notice (when not modal) -->
+    @if (!isModalOpen() && (error$ | async); as error) {
+      <div class="alert alert-error">
+        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <!-- Loading Skeleton Grid -->
+    @if (isLoading$ | async) {
+      <div class="projects-grid">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="skeleton-card">
+            <div class="skeleton-header">
+              <div class="skeleton-box skeleton-title"></div>
+              <div class="skeleton-box skeleton-badge"></div>
+            </div>
+            <div class="skeleton-box skeleton-text"></div>
+            <div class="skeleton-box skeleton-text short"></div>
+            <div class="skeleton-progress">
+              <div class="skeleton-box skeleton-bar"></div>
+            </div>
+            <div class="skeleton-footer">
+              <div class="skeleton-box skeleton-meta"></div>
+              <div class="skeleton-box skeleton-meta"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if ((projects$ | async)?.length === 0) {
+      <!-- Empty State -->
+      <div class="empty-state">
+        <div class="empty-icon-wrap">
+          <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          </svg>
+        </div>
+        <h2 class="empty-title">No tienes proyectos aún</h2>
+        <p class="empty-desc">
+          Crea tu primer proyecto para comenzar a colaborar con tu equipo, gestionar tareas y ganar puntos de experiencia.
+        </p>
+        <button (click)="openCreateModal()" class="btn-empty-action">
+          <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Crear mi primer proyecto</span>
+        </button>
+      </div>
+    } @else {
+      <!-- Projects Grid -->
+      <div class="projects-grid">
+        @for (project of (projects$ | async); track project.id) {
+          <app-project-card
+            [project]="project"
+            (select)="handleSelectProject($event)"
+          />
+        }
+      </div>
+    }
+  </main>
+
+  <!-- Create Modal Dumb Component -->
+  @if (isModalOpen()) {
+    <app-create-project-modal
+      [isSubmitting]="(isSubmitting$ | async) ?? false"
+      [error]="error$ | async"
+      (close)="closeCreateModal()"
+      (create)="handleCreateProject($event)"
+    />
+  }
+</div>
+

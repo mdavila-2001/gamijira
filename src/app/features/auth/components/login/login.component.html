@@ -1,0 +1,88 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <span class="logo-badge">GJ</span>
+      </div>
+      <h1 class="auth-title">GamiJira</h1>
+      <p class="auth-subtitle">Inicia sesión para continuar tu aventura</p>
+    </div>
+
+    @if (justRegistered) {
+      <div class="alert alert-success">
+        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Registro completado con éxito. Ahora puedes iniciar sesión.</span>
+      </div>
+    }
+
+    @if (error$ | async; as error) {
+      <div class="alert alert-error">
+        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
+      <div class="form-group">
+        <label for="email" class="form-label">Correo Electrónico</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="tu@email.com"
+          class="form-input"
+          [class.input-error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+          autocomplete="email"
+        />
+        @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+          <span class="field-error">
+            @if (loginForm.get('email')?.hasError('required')) {
+              El correo es requerido.
+            } @else if (loginForm.get('email')?.hasError('email')) {
+              Ingresa un correo electrónico válido.
+            }
+          </span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          class="form-input"
+          [class.input-error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+          autocomplete="current-password"
+        />
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <span class="field-error">La contraseña es requerida.</span>
+        }
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="(isLoading$ | async) || loginForm.invalid"
+        class="btn-primary"
+      >
+        @if (isLoading$ | async) {
+          <span class="spinner"></span>
+          <span>Iniciando sesión...</span>
+        } @else {
+          <span>Ingresar</span>
+        }
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <span class="footer-text">¿No tienes una cuenta?</span>
+      <a routerLink="/auth/register" class="footer-link">Regístrate aquí</a>
+    </div>
+  </div>
+</div>
+
