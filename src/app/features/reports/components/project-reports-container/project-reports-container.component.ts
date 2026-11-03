@@ -1,0 +1,108 @@
+import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+} from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { ChartData } from 'chart.js';
+import {
+  DateRangeFilter,
+  PredefinedDateRange,
+  ProjectSummary,
+} from '../../../../core/models/report.model';
+import {
+  AlertComponent,
+  ButtonComponent,
+  NavbarComponent,
+  SpinnerComponent,
+} from '../../../../shared/components';
+import { ReportsPageActions } from '../../state/reports.actions';
+import {
+  selectDateRange,
+  selectDonutChartData,
+  selectIsReportsLoading,
+  selectLineTrendChartData,
+  selectMemberBarChartData,
+  selectProjectSummary,
+  selectReportsError,
+} from '../../state/reports.selectors';
+import { DonutChartComponent } from '../donut-chart/donut-chart.component';
+import { KpiStatCardComponent } from '../kpi-stat-card/kpi-stat-card.component';
+import { LineTrendChartComponent } from '../line-trend-chart/line-trend-chart.component';
+import { MemberBarChartComponent } from '../member-bar-chart/member-bar-chart.component';
+
+@Component({
+  selector: 'app-project-reports-container',
+  standalone: true,
+  imports: [
+    CommonModule,
+    NavbarComponent,
+    ButtonComponent,
+    SpinnerComponent,
+    AlertComponent,
+    KpiStatCardComponent,
+    DonutChartComponent,
+    LineTrendChartComponent,
+    MemberBarChartComponent,
+  ],
+  templateUrl: './project-reports-container.component.html',
+  styleUrl: './project-reports-container.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProjectReportsContainerComponent implements OnInit {
+  private readonly store = inject(Store);
+  private readonly route = inject(ActivatedRoute);
+
+  public projectId = '';
+
+  public readonly summary$: Observable<ProjectSummary | null> =
+    this.store.select(selectProjectSummary);
+  public readonly donutData$: Observable<ChartData<'doughnut'> | null> =
+    this.store.select(selectDonutChartData);
+  public readonly trendData$: Observable<ChartData<'line'> | null> =
+    this.store.select(selectLineTrendChartData);
+  public readonly memberData$: Observable<ChartData<'bar'> | null> =
+    this.store.select(selectMemberBarChartData);
+  public readonly dateRange$: Observable<DateRangeFilter> =
+    this.store.select(selectDateRange);
+  public readonly isLoading$: Observable<boolean> = this.store.select(
+    selectIsReportsLoading
+  );
+  public readonly error$: Observable<string | null> =
+    this.store.select(selectReportsError);
+
+  ngOnInit(): void {
+    const id =
+      this.route.snapshot.paramMap.get('id') ||
+      this.route.parent?.snapshot.paramMap.get('id') ||
+      '';
+    this.projectId = id;
+
+    if (this.projectId) {
+      this.store.dispatch(ReportsPageActions.enter({ projectId: this.projectId }));
+    }
+  }
+
+  public onRangeChange(preset: PredefinedDateRange): void {
+    if (this.projectId) {
+      this.store.dispatch(
+        ReportsPageActions.changeDatePreset({
+          projectId: this.projectId,
+          preset,
+        })
+      );
+    }
+  }
+
+  public onRefresh(): void {
+    if (this.projectId) {
+      this.store.dispatch(
+        ReportsPageActions.refreshData({ projectId: this.projectId })
+      );
+    }
+  }
+}

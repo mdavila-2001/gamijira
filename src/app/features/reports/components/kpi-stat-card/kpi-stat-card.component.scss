@@ -1,0 +1,81 @@
+.kpi-card {
+  background-color: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: #475569;
+  }
+}
+
+.kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpi-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kpi-icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  .kpi-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  &.icon-emerald {
+    background-color: rgba(16, 185, 129, 0.12);
+    color: #10B981;
+  }
+
+  &.icon-amber {
+    background-color: rgba(245, 158, 11, 0.12);
+    color: #F59E0B;
+  }
+
+  &.icon-indigo {
+    background-color: rgba(99, 102, 241, 0.12);
+    color: #6366F1;
+  }
+
+  &.icon-orange {
+    background-color: rgba(249, 115, 22, 0.12);
+    color: #FB923C;
+  }
+}
+
+.kpi-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #F8FAFC;
+  line-height: 1.2;
+}
+
+.kpi-subtitle {
+  font-size: 0.75rem;
+  color: #64748B;
+}
+

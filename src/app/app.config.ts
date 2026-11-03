@@ -18,6 +18,8 @@ import { AuthEffects } from './features/auth/state/auth.effects';
 import { authFeature } from './features/auth/state/auth.feature';
 import { ProjectsEffects } from './features/projects/state/projects.effects';
 import { projectsFeature } from './features/projects/state/projects.feature';
+import { ReportsEffects } from './features/reports/state/reports.effects';
+import { reportsFeature } from './features/reports/state/reports.feature';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,8 +29,14 @@ export const appConfig: ApplicationConfig = {
       auth: authFeature.reducer,
       projects: projectsFeature.reducer,
       activities: activitiesFeature.reducer,
+      reports: reportsFeature.reducer,
     }),
-    provideEffects([AuthEffects, ProjectsEffects, ActivitiesEffects]),
+    provideEffects([
+      AuthEffects,
+      ProjectsEffects,
+      ActivitiesEffects,
+      ReportsEffects,
+    ]),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
     provideAppInitializer(() => {
       const store = inject(Store);

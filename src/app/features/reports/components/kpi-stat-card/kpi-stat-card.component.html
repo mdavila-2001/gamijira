@@ -1,0 +1,43 @@
+<div class="kpi-card" [class]="'color-' + statusColor">
+  <div class="kpi-header">
+    <span class="kpi-title">{{ title }}</span>
+    <div class="kpi-icon-wrap" [class]="'icon-' + statusColor">
+      @switch (iconName.toLowerCase()) {
+        @case ('percent') {
+          <svg class="kpi-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm8 5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+          </svg>
+        }
+        @case ('check') {
+          <svg class="kpi-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+        }
+        @case ('zap') {
+          <svg class="kpi-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        }
+        @case ('users') {
+          <svg class="kpi-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        }
+        @default {
+          <svg class="kpi-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="kpi-value-row">
+    <span class="kpi-value">{{ value }}</span>
+  </div>
+
+  @if (subtitle) {
+    <div class="kpi-subtitle">{{ subtitle }}</div>
+  }
+</div>
+

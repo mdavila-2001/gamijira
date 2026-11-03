@@ -51,6 +51,14 @@ export const routes: Routes = [
       ).then((m) => m.WorkspaceActivitiesComponent),
   },
   {
+    path: 'projects/:id/reports',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import(
+        './features/reports/components/project-reports-container/project-reports-container.component'
+      ).then((m) => m.ProjectReportsContainerComponent),
+  },
+  {
     path: 'my-activities',
     canActivate: [authGuard],
     loadComponent: () =>
