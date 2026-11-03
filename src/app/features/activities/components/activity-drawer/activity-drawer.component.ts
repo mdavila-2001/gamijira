@@ -22,11 +22,13 @@ import {
   CreateActivityPayload,
   RecurrenceFrequency,
 } from '../../../../core/models/activity.model';
+import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { DrawerComponent } from '../../../../shared/components/organisms/drawer/drawer.component';
 
 @Component({
   selector: 'app-activity-drawer',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, DrawerComponent, ButtonComponent],
   templateUrl: './activity-drawer.component.html',
   styleUrl: './activity-drawer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,12 +87,6 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
     this.close.emit();
   }
 
-  onBackdropClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).classList.contains('drawer-backdrop')) {
-      this.onClose();
-    }
-  }
-
   resetForm(): void {
     this.activityForm.reset({
       title: '',
@@ -135,4 +131,3 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
     this.submitActivity.emit(payload);
   }
 }
-

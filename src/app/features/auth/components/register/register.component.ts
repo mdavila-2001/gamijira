@@ -12,6 +12,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { RegisterPayload } from '../../../../core/models/auth.model';
+import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { AuthActions } from '../../state/auth.actions';
 import { selectError, selectIsLoading } from '../../state/auth.feature';
 
@@ -30,7 +32,14 @@ export const passwordMatchValidator: ValidatorFn = (
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, AsyncPipe],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    AsyncPipe,
+    AlertComponent,
+    ButtonComponent,
+  ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,4 +86,3 @@ export class RegisterComponent {
     this.store.dispatch(AuthActions.register({ payload }));
   }
 }
-

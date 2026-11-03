@@ -35,7 +35,8 @@ describe('ActivityCardComponent', () => {
     let emittedId: string | null = null;
     component.complete.subscribe((id) => (emittedId = id));
 
-    const btn: HTMLButtonElement =
+    const btn: HTMLElement =
+      fixture.nativeElement.querySelector('.btn-complete button') ||
       fixture.nativeElement.querySelector('.btn-complete');
     btn.click();
 
@@ -46,7 +47,8 @@ describe('ActivityCardComponent', () => {
     let emittedId: string | null = null;
     component.complete.subscribe((id) => (emittedId = id));
 
-    const checkboxBtn: HTMLButtonElement =
+    const checkboxBtn: HTMLElement =
+      fixture.nativeElement.querySelector('.checkbox-btn button') ||
       fixture.nativeElement.querySelector('.checkbox-btn');
     checkboxBtn.click();
 
@@ -64,7 +66,8 @@ describe('ActivityCardComponent', () => {
     let emitted = false;
     component.complete.subscribe(() => (emitted = true));
 
-    const checkboxBtn: HTMLButtonElement =
+    const checkboxBtn: HTMLElement =
+      fixture.nativeElement.querySelector('.checkbox-btn button') ||
       fixture.nativeElement.querySelector('.checkbox-btn');
     checkboxBtn.click();
 

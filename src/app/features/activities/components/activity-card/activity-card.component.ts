@@ -7,11 +7,21 @@ import {
   Output,
 } from '@angular/core';
 import { ActivityItem } from '../../../../core/models/activity.model';
+import { AvatarComponent } from '../../../../shared/components/atoms/avatar/avatar.component';
+import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
+import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { CheckboxComponent } from '../../../../shared/components/atoms/checkbox/checkbox.component';
 
 @Component({
   selector: 'app-activity-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    CheckboxComponent,
+    BadgeComponent,
+    AvatarComponent,
+    ButtonComponent,
+  ],
   templateUrl: './activity-card.component.html',
   styleUrl: './activity-card.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,17 +46,9 @@ export class ActivityCardComponent {
     return 'Única';
   }
 
-  get assigneeInitials(): string {
-    if (this.activity.assignedUsername) {
-      return this.activity.assignedUsername.slice(0, 2).toUpperCase();
-    }
-    return 'NA';
-  }
-
   onCompleteClick(): void {
     if (!this.isCompleted && !this.isCompleting && this.canComplete) {
       this.complete.emit(this.activity.activityId);
     }
   }
 }
-

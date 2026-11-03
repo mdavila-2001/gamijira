@@ -1,36 +1,11 @@
 <div class="workspace-container">
-  <!-- Top Navbar -->
-  <header class="navbar">
-    <div class="nav-brand">
-      <a routerLink="/projects" class="back-link" title="Volver a Proyectos">
-        <svg class="back-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
-      </a>
-      <span class="brand-badge">GJ</span>
-      <span class="brand-title">GamiJira</span>
-    </div>
-
-    <div class="nav-links">
-      <a routerLink="/projects" class="nav-tab">Proyectos</a>
-      <a routerLink="/my-activities" class="nav-tab">Mis Tareas del Día</a>
-    </div>
-
-    <div class="user-menu">
-      @if (user$ | async; as user) {
-        <div class="user-stats">
-          <span class="streak-badge" title="Racha actual">
-            🔥 {{ user.currentStreak }}d
-          </span>
-          <div class="user-info">
-            <span class="user-name">{{ user.firstName }}</span>
-            <span class="user-level">Nivel {{ user.currentLevel }} · {{ user.totalXp }} XP</span>
-          </div>
-        </div>
-      }
-      <button (click)="logout()" class="btn-logout" title="Cerrar sesión">Salir</button>
-    </div>
-  </header>
+  <!-- Organism Navbar -->
+  <app-navbar
+    [user]="user$ | async"
+    activeTab="projects"
+    backUrl="/projects"
+    (logout)="logout()"
+  />
 
   <!-- Level-Up Non-Intrusive Notification Banner -->
   @if (levelUpInfo$ | async; as lvl) {
@@ -42,7 +17,9 @@
           <span class="levelup-desc">Ahora eres Nivel {{ lvl.level }} con {{ lvl.totalXp }} XP acumulados.</span>
         </div>
       </div>
-      <button (click)="dismissLevelUp()" class="btn-levelup-dismiss">Continuar</button>
+      <app-button variant="primary" size="sm" (clicked)="dismissLevelUp()">
+        Continuar
+      </app-button>
     </div>
   }
 
@@ -60,15 +37,15 @@
         <p class="page-subtitle">Monitorea y completa las actividades diarias del proyecto</p>
       </div>
 
-      <button (click)="openDrawer()" class="btn-new-activity">
+      <app-button variant="primary" size="md" (clicked)="openDrawer()">
         <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         <span>Nueva Actividad</span>
-      </button>
+      </app-button>
     </div>
 
-    <!-- Progress Stats Card -->
+    <!-- Progress Stats Card with ProgressBar atom -->
     @if (stats$ | async; as stats) {
       @if (stats.total > 0) {
         <div class="progress-card">
@@ -78,9 +55,7 @@
             </span>
             <span class="progress-pct">{{ stats.percentage }}%</span>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" [style.width.%]="stats.percentage"></div>
-          </div>
+          <app-progress-bar [value]="stats.percentage" color="emerald" height="6px" />
         </div>
       }
     }
@@ -113,11 +88,9 @@
       </button>
     </div>
 
-    <!-- Error notice -->
+    <!-- Alert error molecule -->
     @if (error$ | async; as err) {
-      <div class="alert alert-error">
-        <span>{{ err }}</span>
-      </div>
+      <app-alert variant="error">{{ err }}</app-alert>
     }
 
     <!-- Loading Skeleton -->
@@ -135,30 +108,21 @@
         }
       </div>
     } @else {
-      <!-- Activities List or Empty State -->
+      <!-- Activities List or Empty State Molecule -->
       @if ((filteredActivities$ | async)?.length === 0) {
-        <div class="empty-state">
-          <div class="empty-icon-wrap">
-            <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-          </div>
-          <h3 class="empty-title">Sin actividades en este filtro</h3>
-          <p class="empty-desc">
-            @if (currentFilter() === 'ALL') {
-              Este proyecto no tiene actividades registradas aún. Crea la primera para comenzar a sumar puntos.
-            } @else if (currentFilter() === 'PENDING') {
-              ¡Excelente trabajo! No hay tareas pendientes por resolver.
-            } @else {
-              Aún no has completado actividades en este ciclo.
-            }
-          </p>
-          @if (currentFilter() === 'ALL') {
-            <button (click)="openDrawer()" class="btn-empty-action">
-              + Crear Primera Actividad
-            </button>
-          }
-        </div>
+        <app-empty-state
+          title="Sin actividades en este filtro"
+          [description]="
+            currentFilter() === 'ALL'
+              ? 'Este proyecto no tiene actividades registradas aún. Crea la primera para comenzar a sumar puntos.'
+              : (currentFilter() === 'PENDING'
+                  ? '¡Excelente trabajo! No hay tareas pendientes por resolver.'
+                  : 'Aún no has completado actividades en este ciclo.')
+          "
+          [actionLabel]="currentFilter() === 'ALL' ? '+ Crear Primera Actividad' : undefined"
+          icon="checklist"
+          (actionClick)="openDrawer()"
+        />
       } @else {
         <div class="activities-list">
           @for (item of (filteredActivities$ | async); track item.activityId) {
@@ -182,4 +146,3 @@
     (submitActivity)="handleCreate($event)"
   />
 </div>
-

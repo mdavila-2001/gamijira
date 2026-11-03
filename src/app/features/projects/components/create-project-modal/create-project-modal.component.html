@@ -1,98 +1,76 @@
-<div class="modal-backdrop" (click)="onBackdropClick($event)">
-  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <!-- Header -->
-    <div class="modal-header">
-      <h2 id="modal-title" class="modal-title">Crear Nuevo Proyecto</h2>
-      <button
-        type="button"
-        (click)="onClose()"
-        class="btn-close"
-        aria-label="Cerrar modal"
-        [disabled]="isSubmitting"
-      >
-        <svg class="close-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+<app-modal
+  [isOpen]="true"
+  title="Crear Nuevo Proyecto"
+  maxWidth="520px"
+  [isSubmitting]="isSubmitting"
+  (close)="onClose()"
+>
+  @if (error) {
+    <app-alert variant="error">{{ error }}</app-alert>
+  }
+
+  <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" novalidate class="modal-form">
+    <!-- Project Name -->
+    <div class="form-group">
+      <label for="projectName" class="form-label">Nombre del Proyecto *</label>
+      <input
+        id="projectName"
+        type="text"
+        formControlName="name"
+        placeholder="Ej. Sistema de Gamificación"
+        class="form-input"
+        [class.input-error]="projectForm.get('name')?.invalid && projectForm.get('name')?.touched"
+        autocomplete="off"
+      />
+      @if (projectForm.get('name')?.invalid && projectForm.get('name')?.touched) {
+        <span class="field-error">
+          @if (projectForm.get('name')?.hasError('required')) {
+            El nombre del proyecto es obligatorio.
+          } @else if (projectForm.get('name')?.hasError('maxlength')) {
+            Máximo 150 caracteres permitidos.
+          } @else if (projectForm.get('name')?.hasError('pattern')) {
+            Solo se permiten caracteres alfanuméricos, espacios, guiones y guiones bajos.
+          }
+        </span>
+      }
     </div>
 
-    <!-- Error Alert -->
-    @if (error) {
-      <div class="alert alert-error">
-        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>{{ error }}</span>
-      </div>
-    }
+    <!-- Description -->
+    <div class="form-group">
+      <label for="projectDescription" class="form-label">Descripción</label>
+      <textarea
+        id="projectDescription"
+        rows="4"
+        formControlName="description"
+        placeholder="Detalla los objetivos, alcance o contexto del proyecto (opcional)"
+        class="form-input form-textarea"
+        [class.input-error]="projectForm.get('description')?.invalid && projectForm.get('description')?.touched"
+      ></textarea>
+      @if (projectForm.get('description')?.invalid && projectForm.get('description')?.touched) {
+        <span class="field-error">Máximo 1000 caracteres permitidos.</span>
+      }
+    </div>
 
-    <!-- Form -->
-    <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" novalidate class="modal-form">
-      <!-- Project Name -->
-      <div class="form-group">
-        <label for="projectName" class="form-label">Nombre del Proyecto *</label>
-        <input
-          id="projectName"
-          type="text"
-          formControlName="name"
-          placeholder="Ej. Sistema de Gamificación"
-          class="form-input"
-          [class.input-error]="projectForm.get('name')?.invalid && projectForm.get('name')?.touched"
-          autocomplete="off"
-        />
-        @if (projectForm.get('name')?.invalid && projectForm.get('name')?.touched) {
-          <span class="field-error">
-            @if (projectForm.get('name')?.hasError('required')) {
-              El nombre del proyecto es obligatorio.
-            } @else if (projectForm.get('name')?.hasError('maxlength')) {
-              Máximo 150 caracteres permitidos.
-            } @else if (projectForm.get('name')?.hasError('pattern')) {
-              Solo se permiten caracteres alfanuméricos, espacios, guiones y guiones bajos.
-            }
-          </span>
-        }
-      </div>
-
-      <!-- Description -->
-      <div class="form-group">
-        <label for="projectDescription" class="form-label">Descripción</label>
-        <textarea
-          id="projectDescription"
-          rows="4"
-          formControlName="description"
-          placeholder="Detalla los objetivos, alcance o contexto del proyecto (opcional)"
-          class="form-input form-textarea"
-          [class.input-error]="projectForm.get('description')?.invalid && projectForm.get('description')?.touched"
-        ></textarea>
-        @if (projectForm.get('description')?.invalid && projectForm.get('description')?.touched) {
-          <span class="field-error">Máximo 1000 caracteres permitidos.</span>
-        }
-      </div>
-
-      <!-- Actions -->
-      <div class="modal-actions">
-        <button
-          type="button"
-          (click)="onClose()"
-          class="btn-secondary"
-          [disabled]="isSubmitting"
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          class="btn-primary"
-          [disabled]="projectForm.invalid || isSubmitting"
-        >
-          @if (isSubmitting) {
-            <span class="spinner"></span>
-            <span>Creando...</span>
-          } @else {
-            <span>Crear Proyecto</span>
-          }
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
+    <!-- Actions -->
+    <div class="modal-actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        size="md"
+        [disabled]="isSubmitting"
+        (clicked)="onClose()"
+      >
+        Cancelar
+      </app-button>
+      <app-button
+        type="submit"
+        variant="primary"
+        size="md"
+        [isLoading]="isSubmitting"
+        [disabled]="projectForm.invalid || isSubmitting"
+      >
+        Crear Proyecto
+      </app-button>
+    </div>
+  </form>
+</app-modal>

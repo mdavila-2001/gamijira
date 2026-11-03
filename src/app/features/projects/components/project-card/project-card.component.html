@@ -3,9 +3,9 @@
   <div class="card-header">
     <h3 class="project-title" [title]="project.name">{{ project.name }}</h3>
     @if (project.myRole === 'OWNER') {
-      <span class="role-badge badge-owner">Owner</span>
+      <app-badge variant="indigo" size="sm" class="badge-owner">Owner</app-badge>
     } @else {
-      <span class="role-badge badge-member">{{ project.myRole }}</span>
+      <app-badge variant="slate" size="sm" class="badge-member">{{ project.myRole }}</app-badge>
     }
   </div>
 
@@ -20,16 +20,7 @@
       <span class="progress-label">Progreso de tareas</span>
       <span class="progress-val">{{ progressPercentage }}%</span>
     </div>
-    <div class="progress-track">
-      <div
-        class="progress-bar"
-        [style.width.%]="progressPercentage"
-        role="progressbar"
-        [attr.aria-valuenow]="progressPercentage"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      ></div>
-    </div>
+    <app-progress-bar [value]="progressPercentage" color="emerald" height="6px" />
   </div>
 
   <!-- Footer: Members and Creation Date -->
@@ -48,4 +39,3 @@
     </div>
   </div>
 </div>
-

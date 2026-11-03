@@ -9,12 +9,7 @@
     </div>
 
     @if (error$ | async; as error) {
-      <div class="alert alert-error">
-        <svg class="alert-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>{{ error }}</span>
-      </div>
+      <app-alert variant="error">{{ error }}</app-alert>
     }
 
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
@@ -170,18 +165,16 @@
         </div>
       </div>
 
-      <button
+      <app-button
         type="submit"
-        [disabled]="(isLoading$ | async) || registerForm.invalid"
-        class="btn-primary"
+        variant="primary"
+        size="md"
+        [fullWidth]="true"
+        [isLoading]="(isLoading$ | async) ?? false"
+        [disabled]="((isLoading$ | async) ?? false) || registerForm.invalid"
       >
-        @if (isLoading$ | async) {
-          <span class="spinner"></span>
-          <span>Registrando cuenta...</span>
-        } @else {
-          <span>Crear Cuenta</span>
-        }
-      </button>
+        Crear Cuenta
+      </app-button>
     </form>
 
     <div class="auth-footer">
@@ -190,4 +183,3 @@
     </div>
   </div>
 </div>
-

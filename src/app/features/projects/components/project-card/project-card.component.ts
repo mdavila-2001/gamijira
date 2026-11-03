@@ -7,11 +7,13 @@ import {
   Output,
 } from '@angular/core';
 import { Project } from '../../../../core/models/project.model';
+import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
+import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
 
 @Component({
   selector: 'app-project-card',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  imports: [CommonModule, DatePipe, BadgeComponent, ProgressBarComponent],
   templateUrl: './project-card.component.html',
   styleUrl: './project-card.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,4 +33,3 @@ export class ProjectCardComponent {
     this.select.emit(this.project.id);
   }
 }
-

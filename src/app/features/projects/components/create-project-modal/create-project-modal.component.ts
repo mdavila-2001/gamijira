@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  HostListener,
   inject,
   Input,
   Output,
@@ -15,11 +14,20 @@ import {
   Validators,
 } from '@angular/forms';
 import { CreateProjectPayload } from '../../../../core/models/project.model';
+import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
+import { ModalComponent } from '../../../../shared/components/organisms/modal/modal.component';
 
 @Component({
   selector: 'app-create-project-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ModalComponent,
+    AlertComponent,
+    ButtonComponent,
+  ],
   templateUrl: './create-project-modal.component.html',
   styleUrl: './create-project-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,21 +52,8 @@ export class CreateProjectModalComponent {
     description: ['', [Validators.maxLength(1000)]],
   });
 
-  @HostListener('window:keydown.escape')
-  onEscape(): void {
-    if (!this.isSubmitting) {
-      this.onClose();
-    }
-  }
-
   onClose(): void {
     this.close.emit();
-  }
-
-  onBackdropClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).classList.contains('modal-backdrop')) {
-      this.onClose();
-    }
   }
 
   onSubmit(): void {

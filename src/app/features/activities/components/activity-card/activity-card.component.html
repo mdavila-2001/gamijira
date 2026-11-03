@@ -1,22 +1,13 @@
 <div class="activity-card" [class.completed]="isCompleted">
-  <!-- Checkbox Button -->
-  <button
-    type="button"
+  <!-- Atom Checkbox -->
+  <app-checkbox
     class="checkbox-btn"
-    [class.checked]="isCompleted"
-    [class.loading]="isCompleting"
+    [checked]="isCompleted"
+    [loading]="isCompleting"
     [disabled]="isCompleted || isCompleting || !canComplete"
-    (click)="onCompleteClick()"
-    [attr.aria-label]="isCompleted ? 'Tarea completada' : 'Marcar tarea como completada'"
-  >
-    @if (isCompleting) {
-      <span class="mini-spinner"></span>
-    } @else if (isCompleted) {
-      <svg class="check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-      </svg>
-    }
-  </button>
+    [ariaLabel]="isCompleted ? 'Tarea completada' : 'Marcar tarea como completada'"
+    (toggled)="onCompleteClick()"
+  />
 
   <!-- Center Content -->
   <div class="activity-content">
@@ -34,26 +25,24 @@
 
     <!-- Badges Row -->
     <div class="badges-row">
-      <span class="badge badge-type">
-        {{ typeLabel }}
-      </span>
+      <app-badge variant="sky" size="sm">{{ typeLabel }}</app-badge>
 
-      <span class="badge badge-xp">
+      <app-badge variant="amber" size="sm">
         +{{ isCompleted && activity.xpEarned ? activity.xpEarned : activity.xpReward }} XP
-      </span>
+      </app-badge>
 
       @if (activity.dueDate && !isCompleted) {
-        <span class="badge badge-due">
+        <app-badge variant="slate" size="sm">
           <svg class="badge-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           {{ activity.dueDate }}
-        </span>
+        </app-badge>
       }
 
       @if (activity.assignedUsername) {
         <div class="assignee-wrap" [title]="'Asignado a ' + activity.assignedUsername">
-          <span class="assignee-avatar">{{ assigneeInitials }}</span>
+          <app-avatar [name]="activity.assignedUsername" size="sm" />
           <span class="assignee-name">{{ activity.assignedUsername }}</span>
         </div>
       }
@@ -70,23 +59,19 @@
         <span>Completada</span>
       </span>
     } @else {
-      <button
-        type="button"
+      <app-button
         class="btn-complete"
+        variant="outline"
+        size="sm"
+        [isLoading]="isCompleting"
         [disabled]="isCompleting || !canComplete"
-        (click)="onCompleteClick()"
+        (clicked)="onCompleteClick()"
       >
-        @if (isCompleting) {
-          <span class="mini-spinner"></span>
-          <span>Guardando...</span>
-        } @else {
-          <svg class="check-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-          </svg>
-          <span>Completar</span>
-        }
-      </button>
+        <svg class="check-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Completar</span>
+      </app-button>
     }
   </div>
 </div>
-

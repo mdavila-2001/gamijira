@@ -11,6 +11,10 @@ import { Router } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { CreateProjectPayload } from '../../../../core/models/project.model';
+import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
+import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
+import { NavbarComponent } from '../../../../shared/components/organisms/navbar/navbar.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
 import {
@@ -32,6 +36,10 @@ import { ProjectCardComponent } from '../project-card/project-card.component';
   imports: [
     CommonModule,
     AsyncPipe,
+    NavbarComponent,
+    AlertComponent,
+    EmptyStateComponent,
+    ButtonComponent,
     ProjectCardComponent,
     CreateProjectModalComponent,
   ],
@@ -88,4 +96,3 @@ export class ProjectsHubComponent implements OnInit {
     this.store.dispatch(AuthActions.logout());
   }
 }
-

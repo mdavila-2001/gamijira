@@ -11,10 +11,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
-import {
-  ActivityItem,
-  CreateActivityPayload,
-} from '../../../../core/models/activity.model';
+import { CreateActivityPayload } from '../../../../core/models/activity.model';
+import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
+import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
+import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
+import { NavbarComponent } from '../../../../shared/components/organisms/navbar/navbar.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
 import {
@@ -40,6 +42,11 @@ import { ActivityDrawerComponent } from '../activity-drawer/activity-drawer.comp
     CommonModule,
     AsyncPipe,
     RouterLink,
+    NavbarComponent,
+    AlertComponent,
+    EmptyStateComponent,
+    ButtonComponent,
+    ProgressBarComponent,
     ActivityCardComponent,
     ActivityDrawerComponent,
   ],
@@ -134,4 +141,3 @@ export class WorkspaceActivitiesComponent implements OnInit {
     return !!completingIds?.includes(activityId);
   }
 }
-

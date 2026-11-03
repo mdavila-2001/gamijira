@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of, Subject } from 'rxjs';
@@ -18,9 +18,7 @@ describe('ProjectsHubComponent', () => {
     select: ReturnType<typeof vi.fn>;
     dispatch: ReturnType<typeof vi.fn>;
   };
-  let routerMock: {
-    navigate: ReturnType<typeof vi.fn>;
-  };
+  let router: Router;
   let actionsSubject: Subject<unknown>;
 
   beforeEach(async () => {
@@ -29,18 +27,18 @@ describe('ProjectsHubComponent', () => {
       select: vi.fn().mockReturnValue(of([])),
       dispatch: vi.fn(),
     };
-    routerMock = {
-      navigate: vi.fn(),
-    };
 
     await TestBed.configureTestingModule({
       imports: [ProjectsHubComponent],
       providers: [
+        provideRouter([]),
         { provide: Store, useValue: storeMock },
-        { provide: Router, useValue: routerMock },
         { provide: Actions, useValue: actionsSubject },
       ],
     }).compileComponents();
+
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     fixture = TestBed.createComponent(ProjectsHubComponent);
     component = fixture.componentInstance;
@@ -98,7 +96,7 @@ describe('ProjectsHubComponent', () => {
 
   it('Given handleSelectProject call, Then router navigates to /projects/:id', () => {
     component.handleSelectProject('proj-99');
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/projects', 'proj-99']);
+    expect(router.navigate).toHaveBeenCalledWith(['/projects', 'proj-99']);
   });
 
   it('Given logout call, Then AuthActions.logout is dispatched', () => {
