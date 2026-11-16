@@ -84,7 +84,7 @@
         [class.active]="currentFilter() === 'ALL'"
         (click)="setFilter('ALL')"
       >
-        Todas
+        Hoy
       </button>
       <button
         type="button"
@@ -102,6 +102,15 @@
       >
         Completadas
       </button>
+      <button
+        type="button"
+        class="filter-tab"
+        data-testid="tab-schedule"
+        [class.active]="currentFilter() === 'SCHEDULE'"
+        (click)="setFilter('SCHEDULE')"
+      >
+        Programación
+      </button>
     </div>
 
     <!-- Alert error molecule -->
@@ -109,6 +118,29 @@
       <app-alert variant="error">{{ err }}</app-alert>
     }
 
+    @if (currentFilter() === 'SCHEDULE') {
+      <!-- Todas las actividades del proyecto con su programación -->
+      @if (isLoadingSchedule$ | async) {
+        <p class="schedule-empty">Cargando programación...</p>
+      } @else if ((schedule$ | async)?.length === 0) {
+        <p class="schedule-empty">Este proyecto no tiene actividades registradas.</p>
+      } @else {
+        <div class="schedule-list" data-testid="schedule-list">
+          @for (a of (schedule$ | async); track a.activityId) {
+            <div class="schedule-row" data-testid="schedule-row">
+              <div class="schedule-main">
+                <span class="schedule-title">{{ a.title }}</span>
+                <span class="schedule-when">{{ describeSchedule(a) }}</span>
+              </div>
+              <div class="schedule-meta">
+                <span>{{ a.assignedUsername ? '@' + a.assignedUsername : 'Sin asignar' }}</span>
+                <span class="schedule-xp">{{ a.xpReward }} XP</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    } @else {
     <!-- Loading Skeleton -->
     @if (isLoading$ | async) {
       <div class="activities-list">
@@ -150,6 +182,7 @@
           }
         </div>
       }
+    }
     }
   </main>
 

@@ -37,11 +37,16 @@ import {
   selectCompletionStats,
   selectError,
   selectIsLoading,
+  selectIsLoadingSchedule,
+  selectProjectActivities,
   selectIsSubmitting,
   selectLevelUpInfo,
 } from '../../state/activities.feature';
 import { ActivityCardComponent } from '../activity-card/activity-card.component';
+import { describeSchedule } from '../../utils/schedule.util';
 import { ActivityDrawerComponent } from '../activity-drawer/activity-drawer.component';
+
+const MIN_USER_SEARCH_LENGTH = 2;
 
 @Component({
   selector: 'app-workspace-activities',
@@ -87,7 +92,10 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly userSearchResults = signal<UserSearchItem[]>([]);
   readonly isMembersSubmitting = signal(false);
   readonly membersError = signal<string | null>(null);
-  readonly currentFilter = signal<'ALL' | 'PENDING' | 'COMPLETED'>('ALL');
+  readonly currentFilter = signal<'ALL' | 'PENDING' | 'COMPLETED' | 'SCHEDULE'>('ALL');
+  readonly schedule$ = this.store.select(selectProjectActivities);
+  readonly isLoadingSchedule$ = this.store.select(selectIsLoadingSchedule);
+  readonly describeSchedule = describeSchedule;
 
   readonly assignableMembers = computed(() =>
     this.projectMembers().map((m) => ({
@@ -138,8 +146,13 @@ export class WorkspaceActivitiesComponent implements OnInit {
     });
   }
 
-  setFilter(filter: 'ALL' | 'PENDING' | 'COMPLETED'): void {
+  setFilter(filter: 'ALL' | 'PENDING' | 'COMPLETED' | 'SCHEDULE'): void {
     this.currentFilter.set(filter);
+    if (filter === 'SCHEDULE' && this.projectId) {
+      this.store.dispatch(
+        ActivitiesPageActions.loadProjectActivities({ projectId: this.projectId })
+      );
+    }
   }
 
   openDrawer(): void {
@@ -159,7 +172,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
   openMembersModal(): void {
     this.membersError.set(null);
     this.loadProjectMembers();
-    this.onSearchUsers('');
+    this.userSearchResults.set([]);
     this.isMembersModalOpen.set(true);
   }
 
@@ -169,6 +182,10 @@ export class WorkspaceActivitiesComponent implements OnInit {
 
   onSearchUsers(term: string): void {
     if (!this.projectsService) return;
+    if (term.trim().length < MIN_USER_SEARCH_LENGTH) {
+      this.userSearchResults.set([]);
+      return;
+    }
     this.projectsService.searchUsers(term).subscribe({
       next: (users) => this.userSearchResults.set(users),
       error: () => this.userSearchResults.set([]),

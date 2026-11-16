@@ -11,7 +11,7 @@ export const authFeature = createFeature({
       isLoading: true,
       error: null,
     })),
-    on(AuthApiActions.loginSuccess, (state, { response }) => ({
+    on(AuthApiActions.loginSuccess, AuthApiActions.sessionRestored, (state, { response }) => ({
       ...state,
       user: response.user,
       token: response.accessToken,

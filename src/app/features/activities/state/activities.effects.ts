@@ -34,6 +34,35 @@ export class ActivitiesEffects {
     )
   );
 
+  loadProjectActivities$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ActivitiesPageActions.loadProjectActivities),
+      switchMap(({ projectId }) =>
+        this.activitiesService.getProjectActivities(projectId).pipe(
+          map((activities) =>
+            ActivitiesApiActions.loadProjectActivitiesSuccess({ activities })
+          ),
+          catchError((err: { error?: { message?: string }; message?: string }) =>
+            of(
+              ActivitiesApiActions.loadProjectActivitiesFailure({
+                error: err.error?.message || err.message || 'Error al cargar la programación',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  refreshScheduleAfterCreate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ActivitiesApiActions.createActivitySuccess),
+      map(({ activity }) =>
+        ActivitiesPageActions.loadProjectActivities({ projectId: activity.projectId })
+      )
+    )
+  );
+
   loadDailyFocus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ActivitiesPageActions.enterDailyFocus),

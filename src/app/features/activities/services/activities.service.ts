@@ -2,10 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { todayUtc } from '../../../core/utils/date.utils';
 import {
   ActivityItem,
   CompletionResponse,
   CreateActivityPayload,
+  ProjectActivityItem,
 } from '../../../core/models/activity.model';
 
 @Injectable({
@@ -29,6 +31,12 @@ export class ActivitiesService {
           }))
         )
       );
+  }
+
+  getProjectActivities(projectId: string): Observable<ProjectActivityItem[]> {
+    return this.http.get<ProjectActivityItem[]>(
+      `${this.baseUrl}/projects/${projectId}/activities`
+    );
   }
 
   getMyDailyActivities(date?: string): Observable<ActivityItem[]> {
@@ -55,7 +63,7 @@ export class ActivitiesService {
             executionDate:
               res.executionDate ??
               payload.dueDate ??
-              new Date().toISOString().split('T')[0],
+              todayUtc(),
             status: res.status ?? 'PENDING',
             xpEarned: res.xpEarned ?? 0,
           };

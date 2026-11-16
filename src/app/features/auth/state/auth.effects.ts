@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { catchError, exhaustMap, map, tap } from 'rxjs/operators';
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthActions, AuthApiActions } from './auth.actions';
@@ -89,14 +89,19 @@ export class AuthEffects {
         const user = this.authService.getStoredUser();
 
         if (token && user) {
+          // Restaurar la sesión NO es un login: no debe navegar a /projects, para
+          // que recargar una pantalla (p. ej. un proyecto) se quede donde está.
           return of(
-            AuthApiActions.loginSuccess({
+            AuthApiActions.sessionRestored({
               response: { accessToken: token, user },
             })
           );
         }
 
-        return of(AuthActions.logout());
+        // Sin sesión válida: se limpian restos y NO se navega. Las rutas públicas
+        // (/auth/register, /auth/login) deben seguir accesibles; authGuard protege el resto.
+        this.authService.clearStoredSession();
+        return EMPTY;
       })
     )
   );

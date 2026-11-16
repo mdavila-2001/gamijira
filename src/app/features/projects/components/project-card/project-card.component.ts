@@ -21,12 +21,24 @@ import { ProgressBarComponent } from '../../../../shared/components/atoms/progre
 export class ProjectCardComponent {
   @Input({ required: true }) project!: Project;
   @Output() select = new EventEmitter<string>();
+  @Output() edit = new EventEmitter<Project>();
+  @Output() archive = new EventEmitter<Project>();
 
   get progressPercentage(): number {
     const total = this.project.totalTasksCount ?? 0;
     const completed = this.project.completedTasksCount ?? 0;
     if (total <= 0) return 0;
     return Math.min(100, Math.round((completed / total) * 100));
+  }
+
+  onEdit(event: Event): void {
+    event.stopPropagation();
+    this.edit.emit(this.project);
+  }
+
+  onArchive(event: Event): void {
+    event.stopPropagation();
+    this.archive.emit(this.project);
   }
 
   onCardClick(): void {

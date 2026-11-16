@@ -33,6 +33,10 @@
         </select>
       </div>
 
+      @if (searchTerm.trim().length < 2) {
+        <p class="empty-msg" data-testid="search-hint">Escribe al menos 2 caracteres para buscar.</p>
+      }
+
       @if (searchResults.length > 0) {
         <div class="search-results">
           @for (u of searchResults; track u.id) {

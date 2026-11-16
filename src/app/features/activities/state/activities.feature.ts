@@ -83,6 +83,20 @@ export const activitiesFeature = createFeature({
         error,
       })
     ),
+    on(ActivitiesPageActions.loadProjectActivities, (state) => ({
+      ...state,
+      isLoadingSchedule: true,
+    })),
+    on(ActivitiesApiActions.loadProjectActivitiesSuccess, (state, { activities }) => ({
+      ...state,
+      projectActivities: activities,
+      isLoadingSchedule: false,
+    })),
+    on(ActivitiesApiActions.loadProjectActivitiesFailure, (state, { error }) => ({
+      ...state,
+      isLoadingSchedule: false,
+      error,
+    })),
     on(ActivitiesPageActions.dismissLevelUp, (state) => ({
       ...state,
       levelUpInfo: null,
@@ -139,6 +153,8 @@ export const {
   selectCompletingIds,
   selectError,
   selectLevelUpInfo,
+  selectProjectActivities,
+  selectIsLoadingSchedule,
   selectAll: selectAllActivities,
   selectEntities: selectActivityEntities,
   selectIds: selectActivityIds,

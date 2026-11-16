@@ -23,6 +23,13 @@
     <app-progress-bar [value]="progressPercentage" color="emerald" height="6px" />
   </div>
 
+  @if (project.myRole === 'OWNER') {
+    <div class="card-actions" (keydown.enter)="$event.stopPropagation()">
+      <button type="button" class="card-action" data-testid="edit-project" (click)="onEdit($event)">Editar</button>
+      <button type="button" class="card-action danger" data-testid="archive-project" (click)="onArchive($event)">Archivar</button>
+    </div>
+  }
+
   <!-- Footer: Members and Creation Date -->
   <div class="card-footer">
     <div class="meta-item">

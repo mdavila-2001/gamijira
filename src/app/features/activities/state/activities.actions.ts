@@ -4,6 +4,7 @@ import {
   CompleteActivityPayload,
   CompletionResponse,
   CreateActivityPayload,
+  ProjectActivityItem,
 } from '../../../core/models/activity.model';
 
 export const ActivitiesPageActions = createActionGroup({
@@ -11,6 +12,7 @@ export const ActivitiesPageActions = createActionGroup({
   events: {
     'Enter Project Workspace': props<{ projectId: string; date?: string }>(),
     'Enter Daily Focus': props<{ date?: string } | void>(),
+    'Load Project Activities': props<{ projectId: string }>(),
     'Open Create Drawer': emptyProps(),
     'Close Create Drawer': emptyProps(),
     'Create Activity': props<{ payload: CreateActivityPayload }>(),
@@ -25,6 +27,8 @@ export const ActivitiesApiActions = createActionGroup({
   events: {
     'Load Activities Success': props<{ activities: ActivityItem[] }>(),
     'Load Activities Failure': props<{ error: string }>(),
+    'Load Project Activities Success': props<{ activities: ProjectActivityItem[] }>(),
+    'Load Project Activities Failure': props<{ error: string }>(),
     'Create Activity Success': props<{ activity: ActivityItem }>(),
     'Create Activity Failure': props<{ error: string }>(),
     'Complete Activity Success': props<{ response: CompletionResponse }>(),

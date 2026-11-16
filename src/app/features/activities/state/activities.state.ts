@@ -1,5 +1,5 @@
 import { createEntityAdapter, EntityState } from '@ngrx/entity';
-import { ActivityItem } from '../../../core/models/activity.model';
+import { ActivityItem, ProjectActivityItem } from '../../../core/models/activity.model';
 
 export interface ActivitiesState extends EntityState<ActivityItem> {
   selectedActivityId: string | null;
@@ -8,6 +8,8 @@ export interface ActivitiesState extends EntityState<ActivityItem> {
   completingIds: string[];
   error: string | null;
   levelUpInfo: { level: number; totalXp: number } | null;
+  projectActivities: ProjectActivityItem[];
+  isLoadingSchedule: boolean;
 }
 
 export const activityAdapter = createEntityAdapter<ActivityItem>({
@@ -28,5 +30,7 @@ export const initialActivitiesState: ActivitiesState = activityAdapter.getInitia
   completingIds: [],
   error: null,
   levelUpInfo: null,
+  projectActivities: [],
+  isLoadingSchedule: false,
 });
 

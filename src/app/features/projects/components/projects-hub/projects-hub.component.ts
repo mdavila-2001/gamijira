@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { CreateProjectPayload } from '../../../../core/models/project.model';
+import { CreateProjectPayload, Project } from '../../../../core/models/project.model';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
@@ -59,15 +59,17 @@ export class ProjectsHubComponent implements OnInit {
   readonly user$ = this.store.select(selectUser);
 
   readonly isModalOpen = signal(false);
+  readonly editingProject = signal<Project | null>(null);
 
   constructor() {
     this.actions$
       .pipe(
-        ofType(ProjectsApiActions.createProjectSuccess),
+        ofType(ProjectsApiActions.createProjectSuccess, ProjectsApiActions.updateProjectSuccess),
         takeUntilDestroyed()
       )
       .subscribe(() => {
         this.isModalOpen.set(false);
+        this.editingProject.set(null);
       });
   }
 
@@ -76,16 +78,37 @@ export class ProjectsHubComponent implements OnInit {
   }
 
   openCreateModal(): void {
+    this.editingProject.set(null);
     this.isModalOpen.set(true);
   }
 
   closeCreateModal(): void {
     this.isModalOpen.set(false);
+    this.editingProject.set(null);
     this.store.dispatch(ProjectsPageActions.dismissError());
   }
 
   handleCreateProject(payload: CreateProjectPayload): void {
     this.store.dispatch(ProjectsPageActions.createProject({ payload }));
+  }
+
+  handleEditProject(project: Project): void {
+    this.store.dispatch(ProjectsPageActions.dismissError());
+    this.editingProject.set(project);
+    this.isModalOpen.set(true);
+  }
+
+  handleUpdateProject(payload: CreateProjectPayload): void {
+    const project = this.editingProject();
+    if (!project) return;
+    this.store.dispatch(ProjectsPageActions.updateProject({ projectId: project.id, payload }));
+  }
+
+  handleArchiveProject(project: Project): void {
+    if (!window.confirm(`¿Archivar el proyecto "${project.name}"? Dejará de aparecer en tu lista.`)) {
+      return;
+    }
+    this.store.dispatch(ProjectsPageActions.archiveProject({ projectId: project.id }));
   }
 
   handleSelectProject(id: string): void {

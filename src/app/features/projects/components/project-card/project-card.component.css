@@ -128,3 +128,32 @@
   flex-shrink: 0;
 }
 
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-action {
+  background: transparent;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.card-action:hover {
+  background: #334155;
+}
+
+.card-action.danger {
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+.card-action.danger:hover {
+  background: #7f1d1d;
+}

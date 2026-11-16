@@ -57,5 +57,33 @@ describe('ProjectCardComponent', () => {
       fixture.nativeElement.querySelector('.badge-owner');
     expect(badgeEl?.textContent?.trim()).toBe('Owner');
   });
+  it('Given OWNER role, When Editar and Archivar are clicked, Then edit and archive emit the project without selecting it', () => {
+    const edited: Project[] = [];
+    const archived: Project[] = [];
+    let selected = false;
+    component.edit.subscribe((p) => edited.push(p));
+    component.archive.subscribe((p) => archived.push(p));
+    component.select.subscribe(() => (selected = true));
+
+    const root: HTMLElement = fixture.nativeElement;
+    (root.querySelector('[data-testid="edit-project"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-testid="archive-project"]') as HTMLButtonElement).click();
+
+    expect(edited).toEqual([mockProject]);
+    expect(archived).toEqual([mockProject]);
+    expect(selected).toBe(false);
+  });
+
+  it('Given a non-owner role, When rendered, Then edit and archive actions are hidden', () => {
+    component.project = { ...mockProject, myRole: 'MEMBER' };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    const other = TestBed.createComponent(ProjectCardComponent);
+    other.componentInstance.project = { ...mockProject, myRole: 'MEMBER' };
+    other.detectChanges();
+
+    const root: HTMLElement = other.nativeElement;
+    expect(root.querySelector('[data-testid="edit-project"]')).toBeNull();
+    expect(root.querySelector('[data-testid="archive-project"]')).toBeNull();
+  });
 });
 

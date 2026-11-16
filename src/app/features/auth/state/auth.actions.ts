@@ -16,6 +16,7 @@ export const AuthApiActions = createActionGroup({
   source: 'Auth API',
   events: {
     'Login Success': props<{ response: AuthResponse }>(),
+    'Session Restored': props<{ response: AuthResponse }>(),
     'Login Failure': props<{ error: string }>(),
     'Register Success': props<{ user: User }>(),
     'Register Failure': props<{ error: string }>(),

@@ -40,6 +40,32 @@ export const projectsFeature = createFeature({
       isSubmitting: false,
       error,
     })),
+    on(ProjectsPageActions.updateProject, ProjectsPageActions.archiveProject, (state) => ({
+      ...state,
+      isSubmitting: true,
+      error: null,
+    })),
+    on(ProjectsApiActions.updateProjectSuccess, (state, { project }) =>
+      projectAdapter.updateOne(
+        {
+          id: project.id,
+          changes: {
+            name: project.name,
+            description: project.description,
+            isArchived: project.isArchived,
+          },
+        },
+        { ...state, isSubmitting: false, error: null }
+      )
+    ),
+    on(ProjectsApiActions.archiveProjectSuccess, (state, { projectId }) =>
+      projectAdapter.removeOne(projectId, { ...state, isSubmitting: false, error: null })
+    ),
+    on(
+      ProjectsApiActions.updateProjectFailure,
+      ProjectsApiActions.archiveProjectFailure,
+      (state, { error }) => ({ ...state, isSubmitting: false, error })
+    ),
     on(ProjectsPageActions.selectProject, (state, { projectId }) => ({
       ...state,
       selectedProjectId: projectId,

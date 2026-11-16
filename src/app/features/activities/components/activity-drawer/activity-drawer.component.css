@@ -142,3 +142,10 @@
   padding-top: 1.5rem;
   border-top: 1px solid #334155;
 }
+
+.field-hint {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}

@@ -1,6 +1,6 @@
 <app-modal
   [isOpen]="true"
-  title="Crear Nuevo Proyecto"
+  [title]="isEditMode ? 'Editar Proyecto' : 'Crear Nuevo Proyecto'"
   maxWidth="520px"
   [isSubmitting]="isSubmitting"
   (close)="onClose()"
@@ -69,7 +69,7 @@
         [isLoading]="isSubmitting"
         [disabled]="projectForm.invalid || isSubmitting"
       >
-        Crear Proyecto
+        {{ isEditMode ? 'Guardar Cambios' : 'Crear Proyecto' }}
       </app-button>
     </div>
   </form>

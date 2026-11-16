@@ -34,6 +34,12 @@ export interface CreateProjectPayload {
   description?: string;
 }
 
+export interface UpdateProjectPayload {
+  name?: string;
+  description?: string;
+  isArchived?: boolean;
+}
+
 export interface AddMemberPayload {
   userId: string;
   role?: ProjectRole;

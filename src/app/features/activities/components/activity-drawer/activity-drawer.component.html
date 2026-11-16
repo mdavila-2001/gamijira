@@ -71,6 +71,7 @@
     @if (activityForm.get('activityType')?.value === 'ONCE') {
       <div class="form-group">
         <label for="dueDate" class="form-label">Fecha Límite (Due Date) *</label>
+        <span class="field-hint">Las fechas se manejan en UTC.</span>
         <input
           id="dueDate"
           type="date"

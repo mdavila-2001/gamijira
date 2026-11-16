@@ -22,6 +22,7 @@ import {
   CreateActivityPayload,
   RecurrenceFrequency,
 } from '../../../../core/models/activity.model';
+import { todayUtc } from '../../../../core/utils/date.utils';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { DrawerComponent } from '../../../../shared/components/organisms/drawer/drawer.component';
 
@@ -69,7 +70,7 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
     description: ['', [Validators.maxLength(2000)]],
     activityType: ['ONCE', [Validators.required]],
     recurrenceFreq: ['DAILY'],
-    dueDate: ['', [Validators.required]],
+    dueDate: [todayUtc(), [Validators.required]],
     xpReward: [50, [Validators.required, Validators.min(10), Validators.max(500)]],
     assignedTo: [null],
   });
@@ -134,7 +135,7 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
       description: '',
       activityType: 'ONCE',
       recurrenceFreq: 'DAILY',
-      dueDate: '',
+      dueDate: todayUtc(),
       xpReward: 50,
       assignedTo: null,
     });

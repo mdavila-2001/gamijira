@@ -25,6 +25,19 @@ export interface ActivityItem {
   dueDate?: string | null;
 }
 
+export interface ProjectActivityItem {
+  activityId: string;
+  title: string;
+  description: string | null;
+  activityType: ActivityType;
+  recurrencePattern: RecurrencePattern | null;
+  dueDate: string | null;
+  xpReward: number;
+  assignedTo: string | null;
+  assignedUsername: string | null;
+  createdAt: string;
+}
+
 export interface CreateActivityPayload {
   projectId: string;
   title: string;

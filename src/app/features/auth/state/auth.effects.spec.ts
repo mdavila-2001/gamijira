@@ -129,7 +129,7 @@ describe('AuthEffects', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/auth/login']);
   });
 
-  it('Given stored session exists, When AuthActions.initSession executes, Then initSession$ emits loginSuccess', () => {
+  it('Given stored session exists, When AuthActions.initSession executes, Then initSession$ emits sessionRestored without navigating', () => {
     authServiceMock.getStoredToken.mockReturnValue('mock-jwt-token-xyz');
     authServiceMock.getStoredUser.mockReturnValue(mockUser);
     actions$ = of(AuthActions.initSession());
@@ -138,8 +138,21 @@ describe('AuthEffects', () => {
     effects.initSession$.subscribe((action) => emittedActions.push(action));
 
     expect(emittedActions).toEqual([
-      AuthApiActions.loginSuccess({ response: mockAuthResponse }),
+      AuthApiActions.sessionRestored({ response: mockAuthResponse }),
     ]);
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+  });
+  it('Given no stored session, When AuthActions.initSession executes, Then it emits nothing and does not navigate (public routes stay reachable)', () => {
+    authServiceMock.getStoredToken.mockReturnValue(null);
+    authServiceMock.getStoredUser.mockReturnValue(null);
+    actions$ = of(AuthActions.initSession());
+
+    const emittedActions: Action[] = [];
+    effects.initSession$.subscribe((action) => emittedActions.push(action));
+
+    expect(emittedActions).toEqual([]);
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(authServiceMock.clearStoredSession).toHaveBeenCalled();
   });
 });
 

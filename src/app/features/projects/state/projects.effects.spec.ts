@@ -90,7 +90,9 @@ describe('ProjectsEffects', () => {
       description: 'Gamified Jira clone',
     });
     expect(emittedActions).toEqual([
-      ProjectsApiActions.createProjectSuccess({ project: mockProject }),
+      ProjectsApiActions.createProjectSuccess({
+        project: { ...mockProject, completedTasksCount: 0, totalTasksCount: 0 },
+      }),
     ]);
   });
 

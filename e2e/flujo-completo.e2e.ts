@@ -1,0 +1,304 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Browser, expect, Page, test } from '@playwright/test';
+
+const WEB = `http://localhost:${process.env['E2E_WEB_PORT'] ?? '4201'}`;
+const BACKEND_DIR = path.resolve(__dirname, '..', '..', 'gamijira_backend');
+const SHOTS = path.resolve(__dirname, 'screenshots');
+const PASSWORD = 'E2e-Pass123!';
+
+const DAY_FULL = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const DAY_SHORT = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+interface TestUser {
+  username: string;
+  email: string;
+  firstName: string;
+}
+
+function newUser(stamp: number, suffix: string): TestUser {
+  const username = `e2e_${stamp}_${suffix}`;
+  return { username, email: `${username}@test.local`, firstName: `E2E${suffix}` };
+}
+
+let shotCounter = 0;
+async function shot(page: Page, name: string): Promise<void> {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  shotCounter += 1;
+  const file = `${String(shotCounter).padStart(2, '0')}-${name}.png`;
+  await page.screenshot({ path: path.join(SHOTS, file), fullPage: true });
+}
+
+async function register(page: Page, user: TestUser): Promise<void> {
+  await page.goto('/auth/register');
+  await page.locator('#firstName').fill(user.firstName);
+  await page.locator('#paternalSurname').fill('Prueba');
+  await page.locator('#username').fill(user.username);
+  await page.locator('#email').fill(user.email);
+  await page.locator('#password').fill(PASSWORD);
+  await page.locator('#confirmPassword').fill(PASSWORD);
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/auth\/login/);
+}
+
+async function login(page: Page, email: string): Promise<void> {
+  await page.goto('/auth/login');
+  await page.locator('#email').fill(email);
+  await page.locator('#password').fill(PASSWORD);
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/projects$/);
+}
+
+async function newSession(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({ baseURL: WEB, viewport: { width: 1360, height: 900 } });
+  return context.newPage();
+}
+
+async function createProject(page: Page, name: string, description: string): Promise<void> {
+  await page.getByRole('button', { name: /Nuevo Proyecto|Crear mi primer proyecto/ }).first().click();
+  const modal = page.locator('app-modal');
+  await modal.locator('#projectName').fill(name);
+  await modal.locator('#projectDescription').fill(description);
+  await modal.getByRole('button', { name: 'Crear Proyecto', exact: true }).click();
+  await expect(page.locator('.project-card', { hasText: name })).toBeVisible();
+}
+
+async function openDrawer(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /Nueva Actividad|Crear Primera Actividad/ }).first().click();
+  await expect(page.locator('#title')).toBeVisible();
+}
+
+async function submitDrawer(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Crear Actividad', exact: true }).click();
+  await expect(page.locator('#title')).toBeHidden();
+}
+
+async function completeAndReadXp(page: Page, title: string): Promise<number> {
+  const card = page.locator('app-activity-card', { hasText: title });
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (r) => /\/activities\/[^/]+\/complete$/.test(r.url()) && r.request().method() === 'POST'
+    ),
+    card.getByRole('button', { name: 'Completar', exact: true }).click(),
+  ]);
+  expect(response.status()).toBe(200);
+  await expect(card.getByText('Completada')).toBeVisible();
+  return ((await response.json()) as { xpEarned: number }).xpEarned;
+}
+
+test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, reportes', async ({
+  browser,
+}) => {
+  const stamp = Date.now();
+  const owner = newUser(stamp, 'a');
+  const member = newUser(stamp, 'b');
+  const admin = newUser(stamp, 'admin');
+  const projectName = `E2E Proyecto ${stamp}`;
+  const projectRenamed = `E2E Renombrado ${stamp}`;
+  const weeklyTitle = `Semanal ${stamp}`;
+  const onceTitle = `Unica ${stamp}`;
+  const dailyTitle = `Diaria de B ${stamp}`;
+  const adminTitle = `Con XP admin ${stamp}`;
+
+  const now = new Date();
+  const todayIsoDay = now.getUTCDay() === 0 ? 7 : now.getUTCDay();
+  const weeklyDay = (todayIsoDay % 7) + 1; // un día distinto de hoy (UTC)
+
+  const ownerPage = await newSession(browser);
+  let projectId = '';
+  const xp = { owner: 0, member: 0, admin: 0 };
+
+  await test.step('el guard redirige al login cuando no hay sesión', async () => {
+    const anon = await newSession(browser);
+    await anon.goto('/projects');
+    await expect(anon).toHaveURL(/auth\/login/);
+    await shot(anon, 'login');
+    await anon.context().close();
+  });
+
+  await test.step('registro e inicio de sesión con correo de tres usuarios', async () => {
+    await register(ownerPage, owner);
+    await login(ownerPage, owner.email);
+    // La barra superior muestra el perfil devuelto por el login (nombre, nivel y XP).
+    await expect(ownerPage.getByText(`${owner.firstName} Prueba`)).toBeVisible();
+    await expect(ownerPage.getByText('Nivel 1 · 0 XP')).toBeVisible();
+
+    for (const user of [member, admin]) {
+      const page = await newSession(browser);
+      await register(page, user);
+      await page.context().close();
+    }
+    // El tercero se promueve a administrador del sistema (equivale a admin@…).
+    execFileSync('node', ['scripts/promote-admin.mjs', admin.email], {
+      cwd: BACKEND_DIR,
+      env: { ...process.env, NODE_NO_WARNINGS: '1' },
+    });
+  });
+
+  await test.step('crear, editar y abrir el proyecto', async () => {
+    await createProject(ownerPage, projectName, 'Proyecto de prueba end to end');
+    await shot(ownerPage, 'proyectos');
+
+    const card = ownerPage.locator('.project-card', { hasText: projectName });
+    await card.getByTestId('edit-project').click();
+    const modal = ownerPage.locator('app-modal');
+    await expect(modal.getByText('Editar Proyecto')).toBeVisible();
+    await modal.locator('#projectName').fill(projectRenamed);
+    await modal.getByRole('button', { name: 'Guardar Cambios', exact: true }).click();
+    await expect(ownerPage.locator('.project-card', { hasText: projectRenamed })).toBeVisible();
+    await expect(ownerPage.locator('.project-card', { hasText: projectName })).toHaveCount(0);
+
+    await ownerPage.locator('.project-card', { hasText: projectRenamed }).click();
+    await expect(ownerPage).toHaveURL(/\/projects\/[0-9a-f-]+\/activities$/);
+    projectId = /\/projects\/([0-9a-f-]+)\//.exec(ownerPage.url())![1];
+  });
+
+  await test.step('vincular miembros con el buscador (mínimo 2 caracteres)', async () => {
+    await ownerPage.getByRole('button', { name: 'Miembros', exact: true }).click();
+    const modal = ownerPage.locator('app-modal');
+    await expect(modal.getByTestId('search-hint')).toBeVisible();
+
+    for (const user of [member, admin]) {
+      await modal.locator('#userSearch').fill('x');
+      await expect(modal.getByTestId('search-hint')).toBeVisible();
+      await modal.locator('#userSearch').fill(user.email);
+      const row = modal.locator('.search-results .user-row', { hasText: user.email });
+      await expect(row).toBeVisible();
+      await row.getByRole('button', { name: 'Vincular' }).click();
+      await expect(row.getByText('Ya vinculado')).toBeVisible();
+    }
+    await shot(ownerPage, 'miembros');
+    await modal.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  });
+
+  await test.step('como usuario normal el campo XP no existe; crear actividades', async () => {
+    await openDrawer(ownerPage);
+    await expect(ownerPage.locator('#xpReward')).toHaveCount(0);
+
+    // 1) única para hoy (UTC), sin asignar
+    await ownerPage.locator('#title').fill(onceTitle);
+    await shot(ownerPage, 'drawer-sin-xp');
+    await submitDrawer(ownerPage);
+
+    // 2) hábito diario asignado a B
+    await openDrawer(ownerPage);
+    await ownerPage.locator('#title').fill(dailyTitle);
+    await ownerPage.getByText('Hábito Recurrente').click();
+    await ownerPage.locator('#recurrenceFreq').selectOption('DAILY');
+    const option = ownerPage.locator('#assignedTo option', { hasText: member.username });
+    await ownerPage.locator('#assignedTo').selectOption({ value: (await option.getAttribute('value'))! });
+    await submitDrawer(ownerPage);
+
+    // 3) hábito semanal en un día distinto de hoy
+    await openDrawer(ownerPage);
+    await ownerPage.locator('#title').fill(weeklyTitle);
+    await ownerPage.getByText('Hábito Recurrente').click();
+    await ownerPage.locator('#recurrenceFreq').selectOption('WEEKLY');
+    if (weeklyDay !== 1) {
+      await ownerPage.locator(`.weekday-chip[title="${DAY_FULL[weeklyDay]}"]`).click();
+      await ownerPage.locator(`.weekday-chip[title="${DAY_FULL[1]}"]`).click();
+    }
+    await submitDrawer(ownerPage);
+  });
+
+  await test.step('la pestaña Programación lista todas las actividades con su programación', async () => {
+    await ownerPage.getByTestId('tab-schedule').click();
+    const rows = ownerPage.getByTestId('schedule-row');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: onceTitle })).toContainText('Única:');
+    await expect(rows.filter({ hasText: dailyTitle })).toContainText('Todos los días');
+    await expect(rows.filter({ hasText: dailyTitle })).toContainText(`@${member.username}`);
+    await expect(rows.filter({ hasText: weeklyTitle })).toContainText(DAY_SHORT[weeklyDay]);
+    await shot(ownerPage, 'programacion');
+    await ownerPage.reload();
+  });
+
+  await test.step('el dueño completa la actividad única', async () => {
+    await expect(ownerPage.locator('app-activity-card', { hasText: onceTitle })).toBeVisible();
+    xp.owner = await completeAndReadXp(ownerPage, onceTitle);
+    expect(xp.owner).toBeGreaterThan(0);
+    await shot(ownerPage, 'actividad-completada');
+  });
+
+  await test.step('el miembro ve y completa su actividad en "Mis Tareas del Día"', async () => {
+    const memberPage = await newSession(browser);
+    await login(memberPage, member.email);
+    await memberPage.goto('/my-activities');
+    await expect(memberPage.locator('app-activity-card', { hasText: dailyTitle })).toBeVisible();
+    await expect(memberPage.locator('app-activity-card', { hasText: weeklyTitle })).toHaveCount(0);
+    await shot(memberPage, 'mis-tareas');
+    xp.member = await completeAndReadXp(memberPage, dailyTitle);
+    await memberPage.context().close();
+  });
+
+  await test.step('el administrador SÍ ve el campo XP y define 300 XP', async () => {
+    const adminPage = await newSession(browser);
+    await login(adminPage, admin.email);
+    await adminPage.goto(`/projects/${projectId}/activities`);
+    await openDrawer(adminPage);
+    await expect(adminPage.locator('#xpReward')).toBeVisible();
+    await adminPage.locator('#title').fill(adminTitle);
+    await adminPage.locator('#xpReward').fill('300');
+    await shot(adminPage, 'drawer-admin-xp');
+    await submitDrawer(adminPage);
+    xp.admin = await completeAndReadXp(adminPage, adminTitle);
+    expect(xp.admin).toBeGreaterThanOrEqual(300);
+    await adminPage.context().close();
+  });
+
+  await test.step('reportes: gráficos visibles y XP total sin multiplicar por miembros', async () => {
+    await ownerPage.goto(`/projects/${projectId}/activities`);
+    const summaryResponse = ownerPage.waitForResponse((r) => r.url().includes('/reports/summary'));
+    const membersResponse = ownerPage.waitForResponse((r) => r.url().includes('/reports/members'));
+    await ownerPage.getByRole('button', { name: 'Ver Reportes', exact: true }).click();
+    await expect(ownerPage).toHaveURL(/\/reports$/);
+
+    const summary = (await (await summaryResponse).json()) as {
+      totalXpGenerated: number;
+      activeMembersCount: number;
+      completedTasks: number;
+    };
+    const members = (await (await membersResponse).json()) as {
+      username: string;
+      totalXpContributed: number;
+      completedTasksCount: number;
+    }[];
+
+    const totalXp = xp.owner + xp.member + xp.admin;
+    expect(summary.totalXpGenerated).toBe(totalXp);
+    expect(summary.activeMembersCount).toBe(3);
+    expect(summary.completedTasks).toBe(3);
+
+    const byUser = new Map(members.map((m) => [m.username, m]));
+    expect(byUser.get(owner.username)?.totalXpContributed).toBe(xp.owner);
+    expect(byUser.get(member.username)?.totalXpContributed).toBe(xp.member);
+    expect(byUser.get(admin.username)?.totalXpContributed).toBe(xp.admin);
+
+    await expect(ownerPage.getByText('% Cumplimiento Total')).toBeVisible();
+    await expect(ownerPage.getByText(`${totalXp} XP`).first()).toBeVisible();
+    await expect(ownerPage.locator('canvas')).toHaveCount(3);
+    await ownerPage.waitForTimeout(1200); // deja terminar la animación de Chart.js
+    await shot(ownerPage, 'reportes');
+  });
+
+  await test.step('la tarjeta del proyecto muestra progreso distinto de 0 %', async () => {
+    await ownerPage.goto('/projects');
+    const card = ownerPage.locator('.project-card', { hasText: projectRenamed });
+    await expect(card).toBeVisible();
+    await expect(card.locator('.progress-val')).not.toHaveText('0%');
+    await shot(ownerPage, 'proyectos-con-progreso');
+  });
+
+  await test.step('archivar un proyecto lo quita de la lista', async () => {
+    const archiveName = `E2E Archivar ${stamp}`;
+    await createProject(ownerPage, archiveName, 'Se archiva');
+    ownerPage.once('dialog', (dialog) => void dialog.accept());
+    await ownerPage
+      .locator('.project-card', { hasText: archiveName })
+      .getByTestId('archive-project')
+      .click();
+    await expect(ownerPage.locator('.project-card', { hasText: archiveName })).toHaveCount(0);
+    await expect(ownerPage.locator('.project-card', { hasText: projectRenamed })).toBeVisible();
+  });
+});

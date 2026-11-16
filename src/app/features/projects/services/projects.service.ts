@@ -6,6 +6,7 @@ import {
   CreateProjectPayload,
   Project,
   ProjectMember,
+  UpdateProjectPayload,
   UserSearchItem,
 } from '../../../core/models/project.model';
 
@@ -26,6 +27,10 @@ export class ProjectsService {
 
   createProject(payload: CreateProjectPayload): Observable<Project> {
     return this.http.post<Project>(this.apiUrl, payload);
+  }
+
+  updateProject(id: string, payload: UpdateProjectPayload): Observable<Project> {
+    return this.http.patch<Project>(`${this.apiUrl}/${id}`, payload);
   }
 
   addMember(projectId: string, payload: AddMemberPayload): Observable<ProjectMember> {

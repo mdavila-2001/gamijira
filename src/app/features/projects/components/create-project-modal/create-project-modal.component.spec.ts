@@ -67,5 +67,32 @@ describe('CreateProjectModalComponent', () => {
 
     expect(closed).toBe(true);
   });
+  it('Given a project input, When opened, Then the form is prefilled and submit emits update instead of create', () => {
+    const edit = TestBed.createComponent(CreateProjectModalComponent);
+    edit.componentInstance.project = {
+      id: 'p1',
+      name: 'Viejo',
+      description: 'desc',
+      ownerId: 'u1',
+      myRole: 'OWNER',
+      isArchived: false,
+      membersCount: 1,
+      createdAt: '2026-11-01T00:00:00Z',
+    };
+    edit.detectChanges();
+
+    let updated: CreateProjectPayload | null = null;
+    let created = false;
+    edit.componentInstance.update.subscribe((p) => (updated = p));
+    edit.componentInstance.create.subscribe(() => (created = true));
+
+    expect(edit.componentInstance.projectForm.value).toEqual({ name: 'Viejo', description: 'desc' });
+
+    edit.componentInstance.projectForm.patchValue({ name: ' Nuevo ' });
+    edit.componentInstance.onSubmit();
+
+    expect(updated).toEqual({ name: 'Nuevo', description: 'desc' });
+    expect(created).toBe(false);
+  });
 });
 

@@ -65,6 +65,8 @@
           <app-project-card
             [project]="project"
             (select)="handleSelectProject($event)"
+            (edit)="handleEditProject($event)"
+            (archive)="handleArchiveProject($event)"
           />
         }
       </div>
@@ -76,8 +78,10 @@
     <app-create-project-modal
       [isSubmitting]="(isSubmitting$ | async) ?? false"
       [error]="error$ | async"
+      [project]="editingProject()"
       (close)="closeCreateModal()"
       (create)="handleCreateProject($event)"
+      (update)="handleUpdateProject($event)"
     />
   }
 </div>
