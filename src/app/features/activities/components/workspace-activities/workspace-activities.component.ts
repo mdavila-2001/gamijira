@@ -2,16 +2,22 @@ import { AsyncPipe, CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import { CreateActivityPayload } from '../../../../core/models/activity.model';
+import {
+  AddMemberPayload,
+  ProjectMember,
+  UserSearchItem,
+} from '../../../../core/models/project.model';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
@@ -19,6 +25,8 @@ import { EmptyStateComponent } from '../../../../shared/components/molecules/emp
 import { NavbarComponent } from '../../../../shared/components/organisms/navbar/navbar.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
+import { ProjectMembersModalComponent } from '../../../projects/components/project-members-modal/project-members-modal.component';
+import { ProjectsService } from '../../../projects/services/projects.service';
 import {
   ActivitiesApiActions,
   ActivitiesPageActions,
@@ -49,6 +57,7 @@ import { ActivityDrawerComponent } from '../activity-drawer/activity-drawer.comp
     ProgressBarComponent,
     ActivityCardComponent,
     ActivityDrawerComponent,
+    ProjectMembersModalComponent,
   ],
   templateUrl: './workspace-activities.component.html',
   styleUrl: './workspace-activities.component.css',
@@ -57,7 +66,9 @@ import { ActivityDrawerComponent } from '../activity-drawer/activity-drawer.comp
 export class WorkspaceActivitiesComponent implements OnInit {
   private readonly store = inject(Store);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly actions$ = inject(Actions);
+  private readonly projectsService = inject(ProjectsService, { optional: true });
 
   projectId = '';
 
@@ -71,7 +82,19 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly user$ = this.store.select(selectUser);
 
   readonly isDrawerOpen = signal(false);
+  readonly isMembersModalOpen = signal(false);
+  readonly projectMembers = signal<ProjectMember[]>([]);
+  readonly userSearchResults = signal<UserSearchItem[]>([]);
+  readonly isMembersSubmitting = signal(false);
+  readonly membersError = signal<string | null>(null);
   readonly currentFilter = signal<'ALL' | 'PENDING' | 'COMPLETED'>('ALL');
+
+  readonly assignableMembers = computed(() =>
+    this.projectMembers().map((m) => ({
+      id: m.userId,
+      username: m.user?.username ?? m.userId,
+    }))
+  );
 
   readonly filteredActivities$ = this.allActivities$.pipe(
     map((activities) => {
@@ -99,7 +122,20 @@ export class WorkspaceActivitiesComponent implements OnInit {
       this.store.dispatch(
         ActivitiesPageActions.enterProjectWorkspace({ projectId: this.projectId })
       );
+      this.loadProjectMembers();
     }
+  }
+
+  loadProjectMembers(): void {
+    if (!this.projectsService || !this.projectId) return;
+    this.projectsService.getProjectById(this.projectId).subscribe({
+      next: (proj) => {
+        this.projectMembers.set(proj.members ?? []);
+      },
+      error: () => {
+        // Ignorar silenciosamente si falla carga secundaria de miembros
+      },
+    });
   }
 
   setFilter(filter: 'ALL' | 'PENDING' | 'COMPLETED'): void {
@@ -112,6 +148,67 @@ export class WorkspaceActivitiesComponent implements OnInit {
 
   closeDrawer(): void {
     this.isDrawerOpen.set(false);
+  }
+
+  goToReports(): void {
+    if (this.projectId) {
+      this.router.navigate(['/projects', this.projectId, 'reports']);
+    }
+  }
+
+  openMembersModal(): void {
+    this.membersError.set(null);
+    this.loadProjectMembers();
+    this.onSearchUsers('');
+    this.isMembersModalOpen.set(true);
+  }
+
+  closeMembersModal(): void {
+    this.isMembersModalOpen.set(false);
+  }
+
+  onSearchUsers(term: string): void {
+    if (!this.projectsService) return;
+    this.projectsService.searchUsers(term).subscribe({
+      next: (users) => this.userSearchResults.set(users),
+      error: () => this.userSearchResults.set([]),
+    });
+  }
+
+  onAddMember(payload: AddMemberPayload): void {
+    if (!this.projectsService || !this.projectId) return;
+    this.isMembersSubmitting.set(true);
+    this.membersError.set(null);
+    this.projectsService.addMember(this.projectId, payload).subscribe({
+      next: () => {
+        this.isMembersSubmitting.set(false);
+        this.loadProjectMembers();
+      },
+      error: (err: { error?: { message?: string }; message?: string }) => {
+        this.isMembersSubmitting.set(false);
+        this.membersError.set(
+          err.error?.message || err.message || 'Error al vincular miembro'
+        );
+      },
+    });
+  }
+
+  onRemoveMember(userId: string): void {
+    if (!this.projectsService || !this.projectId) return;
+    this.isMembersSubmitting.set(true);
+    this.membersError.set(null);
+    this.projectsService.removeMember(this.projectId, userId).subscribe({
+      next: () => {
+        this.isMembersSubmitting.set(false);
+        this.loadProjectMembers();
+      },
+      error: (err: { error?: { message?: string }; message?: string }) => {
+        this.isMembersSubmitting.set(false);
+        this.membersError.set(
+          err.error?.message || err.message || 'Error al remover miembro'
+        );
+      },
+    });
   }
 
   handleComplete(activityId: string): void {

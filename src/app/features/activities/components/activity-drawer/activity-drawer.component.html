@@ -98,6 +98,28 @@
           <option value="WEEKLY">Semanal</option>
         </select>
       </div>
+
+      @if (activityForm.get('recurrenceFreq')?.value === 'WEEKLY') {
+        <div class="form-group">
+          <label class="form-label">Días de la Semana *</label>
+          <div class="weekdays-selector" role="group" aria-label="Días de repetición">
+            @for (day of weekDays; track day.value) {
+              <button
+                type="button"
+                class="weekday-chip"
+                [class.active]="isDaySelected(day.value)"
+                [title]="day.full"
+                (click)="toggleDay(day.value)"
+              >
+                {{ day.label }}
+              </button>
+            }
+          </div>
+          @if (isWeeklyDaysInvalid) {
+            <span class="field-error">Selecciona al menos un día para la recurrencia semanal.</span>
+          }
+        </div>
+      }
     }
 
     <!-- XP Reward (Number/Range) -->
@@ -148,7 +170,7 @@
         variant="primary"
         size="md"
         [isLoading]="isSubmitting"
-        [disabled]="activityForm.invalid || isSubmitting"
+        [disabled]="activityForm.invalid || isWeeklyDaysInvalid || isSubmitting"
       >
         Crear Actividad
       </app-button>

@@ -39,3 +39,11 @@ export interface AddMemberPayload {
   role?: ProjectRole;
 }
 
+export interface UserSearchItem {
+  id: string;
+  username: string;
+  email: string;
+  firstName: string;
+  paternalSurname: string;
+}
+

@@ -1,59 +1,40 @@
-# Gamijira
+# GamiJira — Frontend (Angular + NgRx + Chart.js)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.5.
+Plataforma gamificada para organizar y cumplir actividades individuales y en equipo, con gestión de proyectos y panel de reportes analíticos interactivos.
 
-## Development server
+## Stack Tecnológico
+- **Framework:** Angular Standalone Components (`ChangeDetectionStrategy.OnPush`)
+- **Estado Global (Redux):** NgRx (`@ngrx/store`, `@ngrx/effects`, `@ngrx/entity`, `@ngrx/store-devtools`)
+- **Visualización de Datos:** Chart.js 4 (Dumb Wrappers reactivos con destrucción limpia de canvas)
+- **Sistema de Diseño:** Componentes Atómicos (`atoms`, `molecules`, `organisms`) en paleta oscura Flat UI (`#0F172A`, `#1E293B`, `#334155`)
+- **Testing:** Vitest (`@angular/build:unit-test`)
 
-To start a local development server, run:
+## Requisitos Previos
+- Node.js 20+
+- Yarn 4 (incluido vía Corepack / `.yarnrc.yml`)
+- Backend de GamiJira (`gamijira_backend`) corriendo en `http://localhost:3000`
 
-```bash
-ng serve
-```
+## Instalación y Ejecución
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+1. Instalar dependencias:
+   ```bash
+   yarn install
+   ```
 
-## Code scaffolding
+2. Levantar el servidor de desarrollo (incluye proxy automático de `/api` hacia `http://localhost:3000` mediante `proxy.conf.json`):
+   ```bash
+   yarn start
+   ```
+   La aplicación estará disponible en `http://localhost:4200/`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Scripts Disponibles
 
-```bash
-ng generate component component-name
-```
+- `yarn start` — Inicia el servidor de desarrollo con proxy hacia el backend.
+- `yarn build` — Compila el bundle de producción en `dist/gamijira`.
+- `yarn test --watch=false` — Ejecuta la suite completa de pruebas unitarias con Vitest.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Casos de Uso Cubiertos
+1. **Autenticación (`/auth/login`, `/auth/register`):** Inicio de sesión y registro con JWT, guards e interceptor HTTP.
+2. **Gestión de Proyectos (`/projects`):** Creación de proyectos, visualización de progreso y vinculación de miembros (`OWNER`, `MEMBER`, `VIEWER`).
+3. **Actividades Únicas y Recurrentes (`/projects/:id/activities`, `/my-activities`):** Creación de tareas `ONCE` y hábitos `RECURRING` (`DAILY`, `WEEKDAYS`, `WEEKLY` con selector de días), completado con cálculo de XP, rachas y subida de nivel.
+4. **Reportes Analíticos (`/projects/:id/reports`):** Tarjetas KPI, gráfica de línea de tendencia con doble eje Y (Actividades vs XP), gráfica de dona de distribución de estados y gráfica de barras de contribución por miembro.

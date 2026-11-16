@@ -102,6 +102,38 @@
   margin-top: 0.125rem;
 }
 
+.weekdays-selector {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.375rem;
+}
+
+.weekday-chip {
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background-color: #0F172A;
+  color: #94A3B8;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease-in-out;
+}
+
+.weekday-chip:hover {
+  border-color: #475569;
+  color: #F8FAFC;
+}
+
+.weekday-chip.active {
+  background-color: #6366F1;
+  border-color: #6366F1;
+  color: #FFFFFF;
+}
+
 .drawer-actions {
   display: flex;
   justify-content: flex-end;

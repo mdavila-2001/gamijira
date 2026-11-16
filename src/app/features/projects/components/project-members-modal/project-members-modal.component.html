@@ -1,0 +1,117 @@
+<app-modal
+  [isOpen]="isOpen"
+  title="Miembros del Proyecto"
+  maxWidth="540px"
+  [isSubmitting]="isSubmitting"
+  (close)="onClose()"
+>
+  <div class="members-modal-content">
+    @if (errorMessage) {
+      <app-alert variant="error">{{ errorMessage }}</app-alert>
+    }
+
+    <!-- Search & Invite Section -->
+    <div class="invite-section">
+      <label for="userSearch" class="section-label">Vincular Colaborador</label>
+      <div class="search-controls">
+        <input
+          id="userSearch"
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="onSearchInput()"
+          placeholder="Buscar por nombre, usuario o correo..."
+          class="search-input"
+          autocomplete="off"
+        />
+        <select
+          [(ngModel)]="selectedRole"
+          class="role-select"
+          aria-label="Rol del nuevo miembro"
+        >
+          <option value="MEMBER">Member</option>
+          <option value="VIEWER">Viewer</option>
+        </select>
+      </div>
+
+      @if (searchResults.length > 0) {
+        <div class="search-results">
+          @for (u of searchResults; track u.id) {
+            <div class="user-row">
+              <div class="user-row-info">
+                <app-avatar [name]="u.firstName + ' ' + u.paternalSurname" size="md" />
+                <div class="user-meta">
+                  <span class="user-fullname">{{ u.firstName }} {{ u.paternalSurname }} ({{ '@' + u.username }})</span>
+                  <span class="user-email">{{ u.email }}</span>
+                </div>
+              </div>
+              @if (isAlreadyMember(u.id)) {
+                <app-badge variant="slate" size="sm">Ya vinculado</app-badge>
+              } @else {
+                <app-button
+                  variant="primary"
+                  size="sm"
+                  [disabled]="isSubmitting"
+                  (clicked)="onAddUser(u.id)"
+                >
+                  Vincular
+                </app-button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Current Members List -->
+    <div class="current-members-section">
+      <span class="section-label">Equipo Actual ({{ members.length }})</span>
+      <div class="members-list">
+        @for (m of members; track m.id) {
+          <div class="user-row">
+            <div class="user-row-info">
+              <app-avatar
+                [name]="m.user ? m.user.firstName + ' ' + m.user.paternalSurname : m.userId"
+                size="md"
+              />
+              <div class="user-meta">
+                <span class="user-fullname">
+                  {{ m.user ? m.user.firstName + ' ' + m.user.paternalSurname : m.userId }}
+                  @if (m.user?.username) {
+                    <span class="username-tag">{{ '@' + m.user?.username }}</span>
+                  }
+                </span>
+                @if (m.user?.email) {
+                  <span class="user-email">{{ m.user?.email }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="member-actions">
+              <app-badge [variant]="m.role === 'OWNER' ? 'indigo' : 'slate'" size="sm">
+                {{ m.role }}
+              </app-badge>
+              @if (m.role !== 'OWNER') {
+                <app-button
+                  variant="danger"
+                  size="sm"
+                  [disabled]="isSubmitting"
+                  (clicked)="onRemoveMember(m.userId)"
+                >
+                  Quitar
+                </app-button>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-msg">No se encontraron miembros registrados.</p>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <app-button variant="secondary" size="md" (clicked)="onClose()">
+        Cerrar
+      </app-button>
+    </div>
+  </div>
+</app-modal>

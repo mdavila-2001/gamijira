@@ -6,6 +6,7 @@ import {
   CreateProjectPayload,
   Project,
   ProjectMember,
+  UserSearchItem,
 } from '../../../core/models/project.model';
 
 @Injectable({
@@ -33,6 +34,11 @@ export class ProjectsService {
 
   removeMember(projectId: string, userId: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${projectId}/members/${userId}`);
+  }
+
+  searchUsers(search?: string): Observable<UserSearchItem[]> {
+    const query = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+    return this.http.get<UserSearchItem[]>(`/api/v1/users${query}`);
   }
 }
 

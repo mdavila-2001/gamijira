@@ -25,6 +25,12 @@ import {
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { DrawerComponent } from '../../../../shared/components/organisms/drawer/drawer.component';
 
+export interface WeekDayOption {
+  value: number;
+  label: string;
+  full: string;
+}
+
 @Component({
   selector: 'app-activity-drawer',
   standalone: true,
@@ -43,6 +49,18 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
 
   @Output() close = new EventEmitter<void>();
   @Output() submitActivity = new EventEmitter<CreateActivityPayload>();
+
+  readonly weekDays: WeekDayOption[] = [
+    { value: 1, label: 'L', full: 'Lunes' },
+    { value: 2, label: 'M', full: 'Martes' },
+    { value: 3, label: 'X', full: 'Miércoles' },
+    { value: 4, label: 'J', full: 'Jueves' },
+    { value: 5, label: 'V', full: 'Viernes' },
+    { value: 6, label: 'S', full: 'Sábado' },
+    { value: 7, label: 'D', full: 'Domingo' },
+  ];
+
+  selectedDays: number[] = [1];
 
   readonly activityForm: FormGroup = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
@@ -83,11 +101,32 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
     });
   }
 
+  isDaySelected(day: number): boolean {
+    return this.selectedDays.includes(day);
+  }
+
+  toggleDay(day: number): void {
+    if (this.selectedDays.includes(day)) {
+      this.selectedDays = this.selectedDays.filter((d) => d !== day);
+    } else {
+      this.selectedDays = [...this.selectedDays, day].sort((a, b) => a - b);
+    }
+  }
+
+  get isWeeklyDaysInvalid(): boolean {
+    return (
+      this.activityForm.get('activityType')?.value === 'RECURRING' &&
+      this.activityForm.get('recurrenceFreq')?.value === 'WEEKLY' &&
+      this.selectedDays.length === 0
+    );
+  }
+
   onClose(): void {
     this.close.emit();
   }
 
   resetForm(): void {
+    this.selectedDays = [1];
     this.activityForm.reset({
       title: '',
       description: '',
@@ -103,7 +142,7 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
   }
 
   onSubmit(): void {
-    if (this.activityForm.invalid || this.isSubmitting) {
+    if (this.activityForm.invalid || this.isWeeklyDaysInvalid || this.isSubmitting) {
       this.activityForm.markAllAsTouched();
       return;
     }
@@ -123,8 +162,10 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
     if (type === 'ONCE') {
       payload.dueDate = val.dueDate || undefined;
     } else {
+      const freq = val.recurrenceFreq as RecurrenceFrequency;
       payload.recurrencePattern = {
-        freq: val.recurrenceFreq as RecurrenceFrequency,
+        freq,
+        ...(freq === 'WEEKLY' ? { days: [...this.selectedDays].sort((a, b) => a - b) } : {}),
       };
     }
 

@@ -77,5 +77,36 @@ describe('ActivityDrawerComponent', () => {
 
     expect(closed).toBe(true);
   });
+
+  it('Given RECURRING activity with WEEKLY frequency, When days are toggled and submitted, Then recurrencePattern includes sorted days', () => {
+    let emittedPayload: CreateActivityPayload | null = null;
+    component.submitActivity.subscribe((p) => (emittedPayload = p));
+
+    component.activityForm.patchValue({
+      title: 'Weekly Retro',
+      activityType: 'RECURRING',
+      recurrenceFreq: 'WEEKLY',
+      xpReward: 75,
+    });
+
+    // Default selectedDays is [1], toggle 5 (Viernes) and 3 (Miércoles)
+    component.toggleDay(5);
+    component.toggleDay(3);
+
+    component.onSubmit();
+
+    expect(emittedPayload).toEqual({
+      projectId: 'proj-999',
+      title: 'Weekly Retro',
+      description: undefined,
+      activityType: 'RECURRING',
+      recurrencePattern: {
+        freq: 'WEEKLY',
+        days: [1, 3, 5],
+      },
+      xpReward: 75,
+      assignedTo: null,
+    });
+  });
 });
 

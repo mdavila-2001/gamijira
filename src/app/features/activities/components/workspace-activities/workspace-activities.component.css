@@ -91,6 +91,14 @@
   align-items: flex-start;
   margin-bottom: 1.25rem;
   gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.header-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-wrap: wrap;
 }
 
 .page-title {
