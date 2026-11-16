@@ -10,7 +10,8 @@
       <app-alert variant="error">{{ errorMessage }}</app-alert>
     }
 
-    <!-- Search & Invite Section -->
+    <!-- Search & Invite Section (solo OWNER) -->
+    @if (canManage) {
     <div class="invite-section">
       <label for="userSearch" class="section-label">Vincular Colaborador</label>
       <div class="search-controls">
@@ -65,6 +66,7 @@
         </div>
       }
     </div>
+    }
 
     <!-- Current Members List -->
     <div class="current-members-section">
@@ -94,7 +96,7 @@
               <app-badge [variant]="m.role === 'OWNER' ? 'indigo' : 'slate'" size="sm">
                 {{ m.role }}
               </app-badge>
-              @if (m.role !== 'OWNER') {
+              @if (canManage && m.role !== 'OWNER') {
                 <app-button
                   variant="danger"
                   size="sm"

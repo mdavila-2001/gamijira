@@ -52,12 +52,14 @@
           <span>Ver Reportes</span>
         </app-button>
 
+        @if (canEdit()) {
         <app-button variant="primary" size="md" (clicked)="openDrawer()">
           <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
           </svg>
           <span>Nueva Actividad</span>
         </app-button>
+        }
       </div>
     </div>
 
@@ -162,12 +164,14 @@
           title="Sin actividades en este filtro"
           [description]="
             currentFilter() === 'ALL'
-              ? 'Este proyecto no tiene actividades registradas aún. Crea la primera para comenzar a sumar puntos.'
+              ? (canEdit()
+                  ? 'Este proyecto no tiene actividades registradas aún. Crea la primera para comenzar a sumar puntos.'
+                  : 'Este proyecto no tiene actividades registradas aún.')
               : (currentFilter() === 'PENDING'
                   ? '¡Excelente trabajo! No hay tareas pendientes por resolver.'
                   : 'Aún no has completado actividades en este ciclo.')
           "
-          [actionLabel]="currentFilter() === 'ALL' ? '+ Crear Primera Actividad' : undefined"
+          [actionLabel]="currentFilter() === 'ALL' && canEdit() ? '+ Crear Primera Actividad' : undefined"
           icon="checklist"
           (actionClick)="openDrawer()"
         />
@@ -177,6 +181,7 @@
             <app-activity-card
               [activity]="item"
               [isCompleting]="isItemCompleting(item.activityId, completingIds$ | async)"
+              [canComplete]="canComplete(item)"
               (complete)="handleComplete($event)"
             />
           }
@@ -203,6 +208,7 @@
     [members]="projectMembers()"
     [searchResults]="userSearchResults()"
     [isSubmitting]="isMembersSubmitting()"
+    [canManage]="canManage()"
     [errorMessage]="membersError()"
     (close)="closeMembersModal()"
     (searchUser)="onSearchUsers($event)"

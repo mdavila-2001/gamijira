@@ -7,17 +7,23 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
-import { CreateActivityPayload } from '../../../../core/models/activity.model';
+import { ActivityItem, CreateActivityPayload } from '../../../../core/models/activity.model';
 import {
   AddMemberPayload,
   ProjectMember,
   UserSearchItem,
 } from '../../../../core/models/project.model';
+import {
+  canCompleteActivity,
+  canEditActivities,
+  canManageMembers,
+  resolveProjectAccess,
+} from '../../../../core/permissions/project-access';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
@@ -96,6 +102,18 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly schedule$ = this.store.select(selectProjectActivities);
   readonly isLoadingSchedule$ = this.store.select(selectIsLoadingSchedule);
   readonly describeSchedule = describeSchedule;
+
+  /** Permisos del usuario en este proyecto; sin miembros cargados no hay permisos. */
+  private readonly currentUser = toSignal(this.user$, { initialValue: null });
+  readonly access = computed(() =>
+    resolveProjectAccess(this.projectMembers(), this.currentUser())
+  );
+  readonly canManage = computed(() => canManageMembers(this.access()));
+  readonly canEdit = computed(() => canEditActivities(this.access()));
+
+  canComplete(activity: ActivityItem): boolean {
+    return canCompleteActivity(this.access(), activity);
+  }
 
   readonly assignableMembers = computed(() =>
     this.projectMembers().map((m) => ({

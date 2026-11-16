@@ -42,6 +42,8 @@ export class ProjectMembersModalComponent {
   @Input() isSearching = false;
   @Input() isSubmitting = false;
   @Input() errorMessage: string | null = null;
+  /** Solo el OWNER del proyecto puede vincular y quitar miembros. */
+  @Input() canManage = false;
 
   @Output() close = new EventEmitter<void>();
   @Output() searchUser = new EventEmitter<string>();
