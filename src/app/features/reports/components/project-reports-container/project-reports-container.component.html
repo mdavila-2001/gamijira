@@ -89,7 +89,7 @@
 
         <app-kpi-stat-card
           title="Tareas Cumplidas"
-          [value]="summary.completedTasks + ' / ' + summary.totalActivities"
+          [value]="summary.completedTasks + ' / ' + scheduledTasks(summary)"
           iconName="check"
           statusColor="indigo"
           [subtitle]="summary.pendingTasks + ' pendientes, ' + summary.inProgressTasks + ' en progreso'"

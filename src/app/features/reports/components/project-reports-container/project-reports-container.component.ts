@@ -97,6 +97,15 @@ export class ProjectReportsContainerComponent implements OnInit {
     return Math.max(280, count * 38 + 90);
   }
 
+  /**
+   * Total de tareas programadas (completadas + pendientes + en progreso).
+   * Es la misma base con la que el backend calcula el porcentaje de
+   * cumplimiento, así el KPI "2 / 4" y el "50 %" nunca se contradicen.
+   */
+  public scheduledTasks(summary: ProjectSummary): number {
+    return summary.completedTasks + summary.pendingTasks + summary.inProgressTasks;
+  }
+
   public onRangeChange(preset: PredefinedDateRange): void {
     if (this.projectId) {
       this.store.dispatch(

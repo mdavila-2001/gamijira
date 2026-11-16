@@ -77,4 +77,21 @@ describe('ActivityCardComponent', () => {
       fixture.nativeElement.querySelector('.activity-title');
     expect(titleEl.classList.contains('strike')).toBe(true);
   });
+  describe('typeLabel', () => {
+    const labelFor = (patch: Partial<ActivityItem>): string => {
+      fixture.componentRef.setInput('activity', { ...pendingActivity, ...patch });
+      fixture.detectChanges();
+      return component.typeLabel;
+    };
+
+    it('Given a ONCE activity, Then label is "Única"', () => {
+      expect(labelFor({ activityType: 'ONCE' })).toBe('Única');
+    });
+
+    it('Given recurrence patterns from the API, Then each frequency has its own label', () => {
+      expect(labelFor({ activityType: 'RECURRING', recurrencePattern: { freq: 'DAILY' } })).toBe('Recurrente: Diaria');
+      expect(labelFor({ activityType: 'RECURRING', recurrencePattern: { freq: 'WEEKDAYS' } })).toBe('Recurrente: Lun-Vie');
+      expect(labelFor({ activityType: 'RECURRING', recurrencePattern: { freq: 'WEEKLY', days: [1, 3] } })).toBe('Recurrente: Semanal');
+    });
+  });
 });

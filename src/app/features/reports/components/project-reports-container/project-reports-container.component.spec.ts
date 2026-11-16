@@ -62,6 +62,24 @@ describe('ProjectReportsContainerComponent', () => {
     );
   });
 
+  it('Given a summary, When scheduledTasks is computed, Then it matches the base of completionPercentage (not totalActivities)', () => {
+    const summary = {
+      projectId: 'proj-42',
+      totalActivities: 6,
+      completedTasks: 2,
+      pendingTasks: 2,
+      inProgressTasks: 0,
+      completionPercentage: 50,
+      totalXpGenerated: 104,
+      activeMembersCount: 3,
+    };
+
+    const scheduled = component.scheduledTasks(summary);
+
+    expect(scheduled).toBe(4);
+    expect((summary.completedTasks / scheduled) * 100).toBe(summary.completionPercentage);
+  });
+
   it('Given refresh clicked, When onRefresh is invoked, Then dispatches refreshData', () => {
     component.projectId = 'proj-42';
     component.onRefresh();
