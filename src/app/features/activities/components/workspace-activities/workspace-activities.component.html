@@ -158,6 +158,7 @@
     [isOpen]="isDrawerOpen()"
     [isSubmitting]="(isSubmitting$ | async) ?? false"
     [projectId]="projectId"
+    [canSetXp]="(user$ | async)?.systemRole === 'SUPER_ADMIN'"
     [projectMembers]="assignableMembers()"
     (close)="closeDrawer()"
     (submitActivity)="handleCreate($event)"

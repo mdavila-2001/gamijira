@@ -122,26 +122,28 @@
       }
     }
 
-    <!-- XP Reward (Number/Range) -->
-    <div class="form-group">
-      <div class="label-with-val">
-        <label for="xpReward" class="form-label">Recompensa en Experiencia (XP) *</label>
-        <span class="xp-preview">+{{ activityForm.get('xpReward')?.value }} XP</span>
+    @if (canSetXp) {
+      <!-- XP Reward (Number/Range) -->
+      <div class="form-group">
+        <div class="label-with-val">
+          <label for="xpReward" class="form-label">Recompensa en Experiencia (XP) *</label>
+          <span class="xp-preview">+{{ activityForm.get('xpReward')?.value }} XP</span>
+        </div>
+        <input
+          id="xpReward"
+          type="number"
+          min="10"
+          max="500"
+          step="10"
+          formControlName="xpReward"
+          class="form-input"
+          [class.input-error]="activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched"
+        />
+        @if (activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched) {
+          <span class="field-error">Recompensa permitida entre 10 y 500 XP.</span>
+        }
       </div>
-      <input
-        id="xpReward"
-        type="number"
-        min="10"
-        max="500"
-        step="10"
-        formControlName="xpReward"
-        class="form-input"
-        [class.input-error]="activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched"
-      />
-      @if (activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched) {
-        <span class="field-error">Recompensa permitida entre 10 y 500 XP.</span>
-      }
-    </div>
+    }
 
     <!-- Assigned To -->
     <div class="form-group">

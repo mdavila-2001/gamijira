@@ -43,7 +43,24 @@ describe('ActivityDrawerComponent', () => {
     expect(component.activityForm.get('dueDate')?.hasError('required')).toBeFalsy();
   });
 
+  it('Given a non-admin user, When submitted, Then payload does not include xpReward', () => {
+    let emittedPayload: CreateActivityPayload | null = null;
+    component.submitActivity.subscribe((p) => (emittedPayload = p));
+
+    component.activityForm.patchValue({
+      title: 'Sin XP',
+      activityType: 'ONCE',
+      dueDate: '2026-11-05',
+      xpReward: 500,
+    });
+    component.onSubmit();
+
+    expect(emittedPayload).not.toBeNull();
+    expect(emittedPayload!.xpReward).toBeUndefined();
+  });
+
   it('Given valid form, When submitted, Then submitActivity emits CreateActivityPayload', () => {
+    component.canSetXp = true;
     let emittedPayload: CreateActivityPayload | null = null;
     component.submitActivity.subscribe((p) => (emittedPayload = p));
 
@@ -104,7 +121,6 @@ describe('ActivityDrawerComponent', () => {
         freq: 'WEEKLY',
         days: [1, 3, 5],
       },
-      xpReward: 75,
       assignedTo: null,
     });
   });

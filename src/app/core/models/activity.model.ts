@@ -32,7 +32,8 @@ export interface CreateActivityPayload {
   activityType: ActivityType;
   recurrencePattern?: RecurrencePattern;
   dueDate?: string;
-  xpReward: number;
+  /** Solo lo puede definir un SUPER_ADMIN; si se omite, el backend usa 50. */
+  xpReward?: number;
   assignedTo?: string | null;
 }
 

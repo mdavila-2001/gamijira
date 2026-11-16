@@ -46,6 +46,8 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
   @Input() isSubmitting = false;
   @Input() projectMembers: Array<{ id: string; username: string }> = [];
   @Input({ required: true }) projectId!: string;
+  /** El XP de una actividad solo lo define un administrador del sistema. */
+  @Input() canSetXp = false;
 
   @Output() close = new EventEmitter<void>();
   @Output() submitActivity = new EventEmitter<CreateActivityPayload>();
@@ -155,9 +157,12 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
       title: val.title.trim(),
       description: val.description?.trim() ? val.description.trim() : undefined,
       activityType: type,
-      xpReward: Number(val.xpReward),
       assignedTo: val.assignedTo || null,
     };
+
+    if (this.canSetXp) {
+      payload.xpReward = Number(val.xpReward);
+    }
 
     if (type === 'ONCE') {
       payload.dueDate = val.dueDate || undefined;
