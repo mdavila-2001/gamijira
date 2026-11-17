@@ -359,6 +359,9 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await ownerPage.goto(`/projects/${projectId}/activities`);
     const summaryResponse = ownerPage.waitForResponse((r) => r.url().includes('/reports/summary'));
     const membersResponse = ownerPage.waitForResponse((r) => r.url().includes('/reports/members'));
+    const activitiesResponse = ownerPage.waitForResponse((r) =>
+      r.url().includes('/reports/activities')
+    );
     await ownerPage.getByRole('button', { name: 'Ver Reportes', exact: true }).click();
     await expect(ownerPage).toHaveURL(/\/reports$/);
 
@@ -383,9 +386,29 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     expect(byUser.get(member.username)?.totalXpContributed).toBe(xp.member);
     expect(byUser.get(admin.username)?.totalXpContributed).toBe(xp.admin);
 
+    // Avance por actividad: una fila por actividad con lo programado y completado.
+    const progress = (await (await activitiesResponse).json()) as {
+      title: string;
+      scheduledCount: number;
+      completedCount: number;
+      completionPercentage: number;
+      totalXpEarned: number;
+    }[];
+    const byTitle = new Map(progress.map((p) => [p.title, p]));
+    expect(progress).toHaveLength(4);
+    expect(byTitle.get(onceTitle)).toMatchObject({
+      completedCount: 1,
+      completionPercentage: 100,
+      totalXpEarned: xp.owner,
+    });
+    expect(byTitle.get(dailyTitle)).toMatchObject({ completedCount: 1, totalXpEarned: xp.member });
+    expect(byTitle.get(adminTitle)).toMatchObject({ completedCount: 1, totalXpEarned: xp.admin });
+    expect(byTitle.get(weeklyTitle)?.scheduledCount).toBe(0); // no toca hoy
+    await expect(ownerPage.getByText('Avance por Actividad')).toBeVisible();
+
     await expect(ownerPage.getByText('% Cumplimiento Total')).toBeVisible();
     await expect(ownerPage.getByText(`${totalXp} XP`).first()).toBeVisible();
-    await expect(ownerPage.locator('canvas')).toHaveCount(3);
+    await expect(ownerPage.locator('canvas')).toHaveCount(4);
     await ownerPage.waitForTimeout(1200); // deja terminar la animación de Chart.js
     await shot(ownerPage, 'reportes');
   });
