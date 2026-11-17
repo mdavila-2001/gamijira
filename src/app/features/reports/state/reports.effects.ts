@@ -26,6 +26,7 @@ export class ReportsEffects {
             dateRange.to
           ),
           members: this.reportsService.getMemberContributions(projectId),
+          activities: this.reportsService.getActivityProgress(projectId),
         }).pipe(
           map((data) => ReportsApiActions.loadReportsSuccess(data)),
           catchError((err: { error?: { message?: string }; message?: string }) => {

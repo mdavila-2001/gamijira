@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  ActivityProgress,
   MemberContribution,
   ProjectSummary,
   ProjectTrends,
@@ -37,5 +38,10 @@ export class ReportsService {
       `${this.baseUrl}/${projectId}/reports/members`
     );
   }
-}
 
+  public getActivityProgress(projectId: string): Observable<ActivityProgress[]> {
+    return this.http.get<ActivityProgress[]>(
+      `${this.baseUrl}/${projectId}/reports/activities`
+    );
+  }
+}

@@ -6,6 +6,7 @@ export const selectReportsState = reportsFeature.selectReportsState;
 export const selectProjectSummary = reportsFeature.selectSummary;
 export const selectProjectTrends = reportsFeature.selectTrends;
 export const selectProjectMembers = reportsFeature.selectMembers;
+export const selectActivityProgress = reportsFeature.selectActivities;
 export const selectDateRange = reportsFeature.selectDateRange;
 export const selectIsReportsLoading = reportsFeature.selectIsLoading;
 export const selectReportsError = reportsFeature.selectError;
@@ -100,3 +101,39 @@ export const selectMemberBarChartData = createSelector(
   }
 );
 
+
+// 4. Selector para Gráfica de Barras Apiladas (Avance por Actividad)
+export const selectActivityProgressChartData = createSelector(
+  selectActivityProgress,
+  (activities): ChartData<'bar'> | null => {
+    if (!activities || activities.length === 0) return null;
+
+    const labels = activities.map(
+      (a) => `${a.title} (${a.completionPercentage}%)`
+    );
+
+    return {
+      labels,
+      datasets: [
+        {
+          label: 'Completadas',
+          data: activities.map((a) => a.completedCount),
+          backgroundColor: '#10B981',
+          borderRadius: 4,
+        },
+        {
+          label: 'En Progreso',
+          data: activities.map((a) => a.inProgressCount),
+          backgroundColor: '#0EA5E9',
+          borderRadius: 4,
+        },
+        {
+          label: 'Pendientes',
+          data: activities.map((a) => a.pendingCount),
+          backgroundColor: '#F59E0B',
+          borderRadius: 4,
+        },
+      ],
+    };
+  }
+);

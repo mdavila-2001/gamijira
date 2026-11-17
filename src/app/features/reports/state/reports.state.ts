@@ -1,4 +1,5 @@
 import {
+  ActivityProgress,
   DateRangeFilter,
   MemberContribution,
   PredefinedDateRange,
@@ -12,6 +13,7 @@ export interface ReportsState {
   summary: ProjectSummary | null;
   trends: ProjectTrends | null;
   members: MemberContribution[];
+  activities: ActivityProgress[];
   dateRange: DateRangeFilter;
   isLoading: boolean;
   error: string | null;
@@ -46,6 +48,7 @@ export const initialReportsState: ReportsState = {
   summary: null,
   trends: null,
   members: [],
+  activities: [],
   dateRange: getDefaultDateRange(),
   isLoading: false,
   error: null,

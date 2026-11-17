@@ -6,6 +6,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  ActivityProgress,
   MemberContribution,
   ProjectSummary,
   ProjectTrends,
@@ -105,5 +106,31 @@ describe('ReportsService', () => {
     expect(req.request.method).toBe('GET');
     req.flush(mockMembers);
   });
-});
 
+  it('getActivityProgress should issue a GET request to /api/v1/projects/:id/reports/activities', () => {
+    const mockActivities: ActivityProgress[] = [
+      {
+        activityId: 'act-1',
+        title: 'Leer',
+        activityType: 'ONCE',
+        assignedToUsername: 'alice',
+        xpReward: 50,
+        scheduledCount: 1,
+        completedCount: 1,
+        inProgressCount: 0,
+        pendingCount: 0,
+        completionPercentage: 100,
+        totalXpEarned: 50,
+        lastCompletedAt: '2026-11-15T10:00:00.000Z',
+      },
+    ];
+
+    service.getActivityProgress('proj-1').subscribe((activities) => {
+      expect(activities).toEqual(mockActivities);
+    });
+
+    const req = httpTesting.expectOne('/api/v1/projects/proj-1/reports/activities');
+    expect(req.request.method).toBe('GET');
+    req.flush(mockActivities);
+  });
+});

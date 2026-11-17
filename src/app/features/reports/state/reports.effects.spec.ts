@@ -5,6 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  ActivityProgress,
   MemberContribution,
   ProjectSummary,
   ProjectTrends,
@@ -23,7 +24,25 @@ describe('ReportsEffects', () => {
     getSummary: ReturnType<typeof vi.fn>;
     getTrends: ReturnType<typeof vi.fn>;
     getMemberContributions: ReturnType<typeof vi.fn>;
+    getActivityProgress: ReturnType<typeof vi.fn>;
   };
+
+  const mockActivities: ActivityProgress[] = [
+    {
+      activityId: 'act-1',
+      title: 'Leer',
+      activityType: 'RECURRING',
+      assignedToUsername: null,
+      xpReward: 50,
+      scheduledCount: 4,
+      completedCount: 3,
+      inProgressCount: 0,
+      pendingCount: 1,
+      completionPercentage: 75,
+      totalXpEarned: 150,
+      lastCompletedAt: null,
+    },
+  ];
 
   const mockSummary: ProjectSummary = {
     projectId: 'proj-1',
@@ -68,6 +87,7 @@ describe('ReportsEffects', () => {
       getSummary: vi.fn(),
       getTrends: vi.fn(),
       getMemberContributions: vi.fn(),
+      getActivityProgress: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -92,6 +112,7 @@ describe('ReportsEffects', () => {
       reportsServiceMock.getSummary.mockReturnValue(of(mockSummary));
       reportsServiceMock.getTrends.mockReturnValue(of(mockTrends));
       reportsServiceMock.getMemberContributions.mockReturnValue(of(mockMembers));
+      reportsServiceMock.getActivityProgress.mockReturnValue(of(mockActivities));
 
       actions$ = of(ReportsPageActions.enter({ projectId: 'proj-1' }));
 
@@ -105,11 +126,13 @@ describe('ReportsEffects', () => {
         initialReportsState.dateRange.to
       );
       expect(reportsServiceMock.getMemberContributions).toHaveBeenCalledWith('proj-1');
+      expect(reportsServiceMock.getActivityProgress).toHaveBeenCalledWith('proj-1');
       expect(emitted).toEqual([
         ReportsApiActions.loadReportsSuccess({
           summary: mockSummary,
           trends: mockTrends,
           members: mockMembers,
+          activities: mockActivities,
         }),
       ]);
     });
@@ -120,6 +143,7 @@ describe('ReportsEffects', () => {
       );
       reportsServiceMock.getTrends.mockReturnValue(of(mockTrends));
       reportsServiceMock.getMemberContributions.mockReturnValue(of(mockMembers));
+      reportsServiceMock.getActivityProgress.mockReturnValue(of(mockActivities));
 
       actions$ = of(ReportsPageActions.enter({ projectId: 'proj-1' }));
 
