@@ -1,10 +1,13 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import {
   ActivityItem,
+  ActivityStatusResponse,
   CompleteActivityPayload,
   CompletionResponse,
   CreateActivityPayload,
+  LogStatus,
   ProjectActivityItem,
+  UpdateActivityStatusPayload,
 } from '../../../core/models/activity.model';
 
 export const ActivitiesPageActions = createActionGroup({
@@ -17,6 +20,7 @@ export const ActivitiesPageActions = createActionGroup({
     'Close Create Drawer': emptyProps(),
     'Create Activity': props<{ payload: CreateActivityPayload }>(),
     'Complete Activity': props<{ payload: CompleteActivityPayload }>(),
+    'Move Activity': props<{ payload: UpdateActivityStatusPayload }>(),
     'Dismiss Level Up': emptyProps(),
     'Dismiss Error': emptyProps(),
   },
@@ -31,6 +35,8 @@ export const ActivitiesApiActions = createActionGroup({
     'Load Project Activities Failure': props<{ error: string }>(),
     'Create Activity Success': props<{ activity: ActivityItem }>(),
     'Create Activity Failure': props<{ error: string }>(),
+    'Move Activity Success': props<{ response: ActivityStatusResponse }>(),
+    'Move Activity Failure': props<{ activityId: string; previousStatus: LogStatus; error: string }>(),
     'Complete Activity Success': props<{ response: CompletionResponse }>(),
     'Complete Activity Failure': props<{ activityId: string; error: string }>(),
   },

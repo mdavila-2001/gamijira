@@ -5,8 +5,10 @@ import { map } from 'rxjs/operators';
 import { todayUtc } from '../../../core/utils/date.utils';
 import {
   ActivityItem,
+  ActivityStatusResponse,
   CompletionResponse,
   CreateActivityPayload,
+  MovableStatus,
   ProjectActivityItem,
 } from '../../../core/models/activity.model';
 
@@ -69,6 +71,19 @@ export class ActivitiesService {
           };
         })
       );
+  }
+
+  updateActivityStatus(
+    projectId: string,
+    activityId: string,
+    status: MovableStatus,
+    executionDate?: string
+  ): Observable<ActivityStatusResponse> {
+    const body = executionDate ? { status, executionDate } : { status };
+    return this.http.patch<ActivityStatusResponse>(
+      `${this.baseUrl}/projects/${projectId}/activities/${activityId}/status`,
+      body
+    );
   }
 
   completeActivity(

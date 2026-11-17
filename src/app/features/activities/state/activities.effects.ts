@@ -107,6 +107,34 @@ export class ActivitiesEffects {
     )
   );
 
+  moveActivity$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ActivitiesPageActions.moveActivity),
+      concatMap(({ payload }) =>
+        this.activitiesService
+          .updateActivityStatus(
+            payload.projectId,
+            payload.activityId,
+            payload.status,
+            payload.executionDate
+          )
+          .pipe(
+            map((response) => ActivitiesApiActions.moveActivitySuccess({ response })),
+            catchError((err: { error?: { message?: string }; message?: string }) =>
+              of(
+                ActivitiesApiActions.moveActivityFailure({
+                  activityId: payload.activityId,
+                  previousStatus: payload.previousStatus,
+                  error:
+                    err.error?.message || err.message || 'Error al mover la actividad',
+                })
+              )
+            )
+          )
+      )
+    )
+  );
+
   completeActivity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ActivitiesPageActions.completeActivity),

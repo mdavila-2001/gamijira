@@ -1,0 +1,65 @@
+<div class="board" data-testid="kanban-board">
+  @for (col of columns; track col.status) {
+    <section
+      class="column"
+      [class.over]="overColumn() === col.status"
+      [attr.data-testid]="'kanban-col-' + col.status"
+      [attr.aria-label]="col.label"
+      (dragover)="onDragOver($event, col.status)"
+      (dragleave)="overColumn.set(null)"
+      (drop)="onDrop($event, col.status)"
+    >
+      <header class="column-head">
+        <span class="column-title">{{ col.label }}</span>
+        <span class="column-count num">{{ byColumn().get(col.status)?.length ?? 0 }}</span>
+      </header>
+
+      <div class="column-body">
+        @for (a of byColumn().get(col.status); track a.activityId) {
+          <article
+            class="card"
+            data-testid="kanban-card"
+            [class.dragging]="draggingId() === a.activityId"
+            [class.locked]="isLocked(a)"
+            [attr.draggable]="isLocked(a) ? 'false' : 'true'"
+            (dragstart)="onDragStart($event, a)"
+            (dragend)="onDragEnd()"
+          >
+            <h4 class="card-title">{{ a.title }}</h4>
+            @if (a.description) {
+              <p class="card-desc">{{ a.description }}</p>
+            }
+            <div class="card-meta">
+              @if (a.assignedUsername) {
+                <span class="assignee" [title]="'Asignado a ' + a.assignedUsername">
+                  <app-avatar [name]="a.assignedUsername" size="xs" />
+                  <span class="assignee-name">{{ a.assignedUsername }}</span>
+                </span>
+              } @else {
+                <span class="assignee-name">Sin asignar</span>
+              }
+              <span class="xp num">+{{ a.status === 'COMPLETED' && a.xpEarned ? a.xpEarned : a.xpReward }} XP</span>
+            </div>
+
+            @if (!isLocked(a)) {
+              <!-- Alternativa accesible al arrastre (teclado y táctil) -->
+              <select
+                class="move-select"
+                data-testid="kanban-move-select"
+                aria-label="Mover tarea a otro estado"
+                (change)="onSelectChange(a, $event)"
+              >
+                <option value="">Mover a…</option>
+                @for (t of targetsFor(a); track t.status) {
+                  <option [value]="t.status">{{ t.label }}</option>
+                }
+              </select>
+            }
+          </article>
+        } @empty {
+          <p class="empty">Sin tareas</p>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -1,5 +1,5 @@
 export type ActivityType = 'ONCE' | 'RECURRING';
-export type LogStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'SKIPPED';
+export type LogStatus = 'PENDING' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETED' | 'SKIPPED';
 export type RecurrenceFrequency = 'DAILY' | 'WEEKDAYS' | 'WEEKLY';
 
 export interface RecurrencePattern {
@@ -54,6 +54,25 @@ export interface CompleteActivityPayload {
   projectId: string;
   activityId: string;
   executionDate?: string;
+}
+
+/** Estados a los que se puede mover una tarjeta; COMPLETED va por /complete (otorga XP). */
+export type MovableStatus = 'PENDING' | 'IN_PROGRESS' | 'IN_REVIEW';
+
+export interface UpdateActivityStatusPayload {
+  projectId: string;
+  activityId: string;
+  status: MovableStatus;
+  /** Estado previo, para revertir el movimiento optimista si el API falla. */
+  previousStatus: LogStatus;
+  executionDate?: string;
+}
+
+export interface ActivityStatusResponse {
+  logId: string;
+  activityId: string;
+  status: LogStatus;
+  executionDate: string;
 }
 
 export interface CompletionResponse {

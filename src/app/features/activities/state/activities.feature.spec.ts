@@ -149,5 +149,50 @@ describe('Activities Feature Reducer & Selectors', () => {
     const isCompletingFn = selectIsCompleting(rootState);
     expect(isCompletingFn('act-1')).toBe(false);
   });
-});
 
+  describe('moveActivity (optimistic)', () => {
+    const loaded = activitiesFeature.reducer(
+      initialActivitiesState,
+      ActivitiesApiActions.loadActivitiesSuccess({ activities: [pendingAct1] })
+    );
+
+    it('changes the status immediately', () => {
+      const state = activitiesFeature.reducer(
+        loaded,
+        ActivitiesPageActions.moveActivity({
+          payload: {
+            projectId: 'proj-1',
+            activityId: 'act-1',
+            status: 'IN_REVIEW',
+            previousStatus: 'PENDING',
+          },
+        })
+      );
+      expect(state.entities['act-1']?.status).toBe('IN_REVIEW');
+    });
+
+    it('reverts the status and stores the error on failure', () => {
+      const moved = activitiesFeature.reducer(
+        loaded,
+        ActivitiesPageActions.moveActivity({
+          payload: {
+            projectId: 'proj-1',
+            activityId: 'act-1',
+            status: 'IN_PROGRESS',
+            previousStatus: 'PENDING',
+          },
+        })
+      );
+      const state = activitiesFeature.reducer(
+        moved,
+        ActivitiesApiActions.moveActivityFailure({
+          activityId: 'act-1',
+          previousStatus: 'PENDING',
+          error: 'boom',
+        })
+      );
+      expect(state.entities['act-1']?.status).toBe('PENDING');
+      expect(state.error).toBe('boom');
+    });
+  });
+});

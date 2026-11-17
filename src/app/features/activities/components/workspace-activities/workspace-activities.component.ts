@@ -54,9 +54,12 @@ import {
 } from '../../state/activities.feature';
 import { describeSchedule } from '../../utils/schedule.util';
 import { ActivityCardComponent } from '../activity-card/activity-card.component';
+import { KanbanBoardComponent, KanbanMoveEvent } from '../kanban-board/kanban-board.component';
 import { ActivityDrawerComponent } from '../activity-drawer/activity-drawer.component';
 
 const MIN_USER_SEARCH_LENGTH = 2;
+
+type WorkspaceFilter = 'ALL' | 'PENDING' | 'COMPLETED' | 'SCHEDULE' | 'BOARD';
 
 @Component({
   selector: 'app-workspace-activities',
@@ -72,6 +75,7 @@ const MIN_USER_SEARCH_LENGTH = 2;
     ProgressBarComponent,
     ActivityCardComponent,
     ActivityDrawerComponent,
+    KanbanBoardComponent,
     ProjectMembersModalComponent,
   ],
   templateUrl: './workspace-activities.component.html',
@@ -103,7 +107,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly userSearchResults = signal<UserSearchItem[]>([]);
   readonly isMembersSubmitting = signal(false);
   readonly membersError = signal<string | null>(null);
-  readonly currentFilter = signal<'ALL' | 'PENDING' | 'COMPLETED' | 'SCHEDULE'>('ALL');
+  readonly currentFilter = signal<WorkspaceFilter>('ALL');
   readonly schedule$ = this.store.select(selectProjectActivities);
   readonly isLoadingSchedule$ = this.store.select(selectIsLoadingSchedule);
   readonly describeSchedule = describeSchedule;
@@ -120,6 +124,29 @@ export class WorkspaceActivitiesComponent implements OnInit {
   );
   readonly canManage = computed(() => canManageMembers(this.access()));
   readonly canEdit = computed(() => canEditActivities(this.access()));
+
+  /** Mismas reglas que completar: editar el proyecto y, si está asignada a otra persona, ser OWNER. */
+  readonly canMoveCard = (activity: ActivityItem): boolean => this.canComplete(activity);
+
+  handleMove({ activity, target }: KanbanMoveEvent): void {
+    if (target === 'COMPLETED') {
+      // Completar otorga XP y racha: reutiliza el flujo existente.
+      this.handleComplete(activity.activityId);
+      return;
+    }
+    if (target === 'SKIPPED') return;
+    this.store.dispatch(
+      ActivitiesPageActions.moveActivity({
+        payload: {
+          projectId: this.projectId,
+          activityId: activity.activityId,
+          status: target,
+          previousStatus: activity.status,
+          executionDate: activity.executionDate,
+        },
+      })
+    );
+  }
 
   canComplete(activity: ActivityItem): boolean {
     return canCompleteActivity(this.access(), activity);
@@ -177,7 +204,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
     });
   }
 
-  setFilter(filter: 'ALL' | 'PENDING' | 'COMPLETED' | 'SCHEDULE'): void {
+  setFilter(filter: WorkspaceFilter): void {
     this.currentFilter.set(filter);
     if (filter === 'SCHEDULE' && this.projectId) {
       this.store.dispatch(

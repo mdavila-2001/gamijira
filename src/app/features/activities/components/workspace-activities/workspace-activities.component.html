@@ -69,6 +69,15 @@
         <button
           type="button"
           class="seg-btn"
+          data-testid="tab-board"
+          [class.active]="currentFilter() === 'BOARD'"
+          (click)="setFilter('BOARD')"
+        >
+          <span>Tablero</span>
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
           data-testid="tab-schedule"
           [class.active]="currentFilter() === 'SCHEDULE'"
           (click)="setFilter('SCHEDULE')"
@@ -95,7 +104,18 @@
       <app-alert variant="error">{{ err }}</app-alert>
     }
 
-    @if (currentFilter() === 'SCHEDULE') {
+    @if (currentFilter() === 'BOARD') {
+      @if (isLoading$ | async) {
+        <p class="schedule-empty">Cargando tablero...</p>
+      } @else {
+        <app-kanban-board
+          [activities]="(allActivities$ | async) ?? []"
+          [canMove]="canMoveCard"
+          [busyIds]="(completingIds$ | async) ?? []"
+          (move)="handleMove($event)"
+        />
+      }
+    } @else if (currentFilter() === 'SCHEDULE') {
       @if (isLoadingSchedule$ | async) {
         <p class="schedule-empty">Cargando programación...</p>
       } @else if ((schedule$ | async)?.length === 0) {
