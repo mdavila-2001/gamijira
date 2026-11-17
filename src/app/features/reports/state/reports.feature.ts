@@ -22,11 +22,12 @@ export const reportsFeature = createFeature({
     })),
     on(
       ReportsApiActions.loadReportsSuccess,
-      (state, { summary, trends, members }) => ({
+      (state, { summary, trends, members, activities }) => ({
         ...state,
         summary,
         trends,
         members,
+        activities,
         isLoading: false,
         error: null,
       })

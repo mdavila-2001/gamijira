@@ -34,6 +34,21 @@ export interface MemberContribution {
   totalXpContributed: number;
 }
 
+export interface ActivityProgress {
+  activityId: string;
+  title: string;
+  activityType: 'ONCE' | 'RECURRING';
+  assignedToUsername: string | null;
+  xpReward: number;
+  scheduledCount: number;
+  completedCount: number;
+  inProgressCount: number;
+  pendingCount: number;
+  completionPercentage: number;
+  totalXpEarned: number;
+  lastCompletedAt: string | null;
+}
+
 export type PredefinedDateRange = 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_MONTH';
 
 export interface DateRangeFilter {

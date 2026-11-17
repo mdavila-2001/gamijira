@@ -1,5 +1,6 @@
 import { createActionGroup, props } from '@ngrx/store';
 import {
+  ActivityProgress,
   MemberContribution,
   PredefinedDateRange,
   ProjectSummary,
@@ -25,6 +26,7 @@ export const ReportsApiActions = createActionGroup({
       summary: ProjectSummary;
       trends: ProjectTrends;
       members: MemberContribution[];
+      activities: ActivityProgress[];
     }>(),
     'Load Reports Failure': props<{ error: string }>(),
     'Load Trends Success': props<{ trends: ProjectTrends }>(),

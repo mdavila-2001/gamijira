@@ -148,6 +148,23 @@
         </div>
       </div>
     </section>
+
+    <!-- Row 4: Progress per Activity -->
+    <section class="members-row">
+      <div class="chart-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Avance por Actividad</h2>
+          <span class="panel-badge">Cada actividad</span>
+        </div>
+        @let activityData = activityData$ | async;
+        <div
+          class="panel-body"
+          [style.height.px]="activityChartHeight(activityData?.labels?.length ?? 0)"
+        >
+          <app-activity-progress-chart [data]="activityData"></app-activity-progress-chart>
+        </div>
+      </div>
+    </section>
   }
 </div>
 

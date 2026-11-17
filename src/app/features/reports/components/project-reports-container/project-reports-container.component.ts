@@ -22,6 +22,7 @@ import {
 } from '../../../../shared/components';
 import { ReportsPageActions } from '../../state/reports.actions';
 import {
+  selectActivityProgressChartData,
   selectDateRange,
   selectDonutChartData,
   selectIsReportsLoading,
@@ -30,6 +31,7 @@ import {
   selectProjectSummary,
   selectReportsError,
 } from '../../state/reports.selectors';
+import { ActivityProgressChartComponent } from '../activity-progress-chart/activity-progress-chart.component';
 import { DonutChartComponent } from '../donut-chart/donut-chart.component';
 import { KpiStatCardComponent } from '../kpi-stat-card/kpi-stat-card.component';
 import { LineTrendChartComponent } from '../line-trend-chart/line-trend-chart.component';
@@ -48,6 +50,7 @@ import { MemberBarChartComponent } from '../member-bar-chart/member-bar-chart.co
     DonutChartComponent,
     LineTrendChartComponent,
     MemberBarChartComponent,
+    ActivityProgressChartComponent,
   ],
   templateUrl: './project-reports-container.component.html',
   styleUrl: './project-reports-container.component.scss',
@@ -67,6 +70,8 @@ export class ProjectReportsContainerComponent implements OnInit {
     this.store.select(selectLineTrendChartData);
   public readonly memberData$: Observable<ChartData<'bar'> | null> =
     this.store.select(selectMemberBarChartData);
+  public readonly activityData$: Observable<ChartData<'bar'> | null> =
+    this.store.select(selectActivityProgressChartData);
   public readonly dateRange$: Observable<DateRangeFilter> =
     this.store.select(selectDateRange);
   public readonly isLoading$: Observable<boolean> = this.store.select(
@@ -85,6 +90,11 @@ export class ProjectReportsContainerComponent implements OnInit {
     if (this.projectId) {
       this.store.dispatch(ReportsPageActions.enter({ projectId: this.projectId }));
     }
+  }
+
+  /** Altura del gráfico horizontal: crece con la cantidad de actividades. */
+  public activityChartHeight(count: number): number {
+    return Math.max(280, count * 38 + 90);
   }
 
   public onRangeChange(preset: PredefinedDateRange): void {

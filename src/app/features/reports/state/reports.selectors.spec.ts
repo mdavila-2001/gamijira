@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ActivityProgress,
   MemberContribution,
   ProjectSummary,
   ProjectTrends,
 } from '../../../core/models/report.model';
 import {
+  selectActivityProgressChartData,
   selectDonutChartData,
   selectLineTrendChartData,
   selectMemberBarChartData,
@@ -138,5 +140,50 @@ describe('Reports Selectors', () => {
       expect(selectMemberBarChartData.projector([])).toBeNull();
     });
   });
-});
 
+  describe('selectActivityProgressChartData', () => {
+    const activity = (over: Partial<ActivityProgress>): ActivityProgress => ({
+      activityId: 'a',
+      title: 'Leer',
+      activityType: 'RECURRING',
+      assignedToUsername: null,
+      xpReward: 50,
+      scheduledCount: 4,
+      completedCount: 3,
+      inProgressCount: 0,
+      pendingCount: 1,
+      completionPercentage: 75,
+      totalXpEarned: 150,
+      lastCompletedAt: null,
+      ...over,
+    });
+
+    it('Given activities, When selector runs, Then builds stacked datasets and labels with the completion percentage', () => {
+      const data = selectActivityProgressChartData.projector([
+        activity({}),
+        activity({
+          activityId: 'b',
+          title: 'Correr',
+          completedCount: 0,
+          pendingCount: 2,
+          inProgressCount: 1,
+          completionPercentage: 0,
+        }),
+      ]);
+
+      expect(data?.labels).toEqual(['Leer (75%)', 'Correr (0%)']);
+      expect(data?.datasets.map((d) => d.label)).toEqual([
+        'Completadas',
+        'En Progreso',
+        'Pendientes',
+      ]);
+      expect(data?.datasets[0].data).toEqual([3, 0]);
+      expect(data?.datasets[1].data).toEqual([0, 1]);
+      expect(data?.datasets[2].data).toEqual([1, 2]);
+    });
+
+    it('Given an empty list, When selector runs, Then returns null', () => {
+      expect(selectActivityProgressChartData.projector([])).toBeNull();
+    });
+  });
+});
