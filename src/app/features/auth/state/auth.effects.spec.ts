@@ -120,6 +120,17 @@ describe('AuthEffects', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/projects']);
   });
 
+  it('Given AuthApiActions.loginSuccess for SUPER_ADMIN, When loginSuccess$ executes, Then it saves session and navigates to /admin', () => {
+    const adminUser: User = { ...mockUser, systemRole: 'SUPER_ADMIN' };
+    const adminResponse: AuthResponse = { accessToken: 'admin-jwt', user: adminUser };
+    actions$ = of(AuthApiActions.loginSuccess({ response: adminResponse }));
+
+    effects.loginSuccess$.subscribe();
+
+    expect(authServiceMock.setStoredSession).toHaveBeenCalledWith('admin-jwt', adminUser);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/admin']);
+  });
+
   it('Given AuthActions.logout, When logout$ executes, Then it clears session and navigates to /auth/login', () => {
     actions$ = of(AuthActions.logout());
 

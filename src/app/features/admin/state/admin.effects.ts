@@ -56,7 +56,10 @@ export class AdminEffects {
             ),
           this.adminService
             .getSettings()
-            .pipe(map((settings) => AdminApiActions.loadSettingsSuccess({ settings })), this.failure('Error al cargar las reglas'))
+            .pipe(map((settings) => AdminApiActions.loadSettingsSuccess({ settings })), this.failure('Error al cargar las reglas')),
+          this.adminService
+            .getStats()
+            .pipe(map((stats) => AdminApiActions.loadStatsSuccess({ stats })), this.failure('Error al cargar estadísticas'))
         )
       )
     )

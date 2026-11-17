@@ -27,12 +27,18 @@ function render(user: User): HTMLElement {
 }
 
 describe('NavbarComponent admin link', () => {
-  it('shows "Administración" only to SUPER_ADMIN users', () => {
+  it('shows only admin link and hides player links and stats for SUPER_ADMIN', () => {
     const admin = render({ ...baseUser, systemRole: 'SUPER_ADMIN' });
     expect(admin.querySelector('[data-testid="nav-admin"]')).not.toBeNull();
+    expect(admin.querySelector('[data-testid="nav-projects"]')).toBeNull();
+    expect(admin.querySelector('[data-testid="nav-daily"]')).toBeNull();
+    expect(admin.querySelector('.user-stats')).toBeNull();
 
     TestBed.resetTestingModule();
     const regular = render(baseUser);
     expect(regular.querySelector('[data-testid="nav-admin"]')).toBeNull();
+    expect(regular.querySelector('[data-testid="nav-projects"]')).not.toBeNull();
+    expect(regular.querySelector('[data-testid="nav-daily"]')).not.toBeNull();
+    expect(regular.querySelector('.user-stats')).not.toBeNull();
   });
 });

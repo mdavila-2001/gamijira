@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard } from './core/guards/admin.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { nonAdminGuard } from './core/guards/non-admin.guard';
 
 export const routes: Routes = [
   {
@@ -27,7 +28,7 @@ export const routes: Routes = [
   },
   {
     path: 'projects',
-    canActivate: [authGuard],
+    canActivate: [authGuard, nonAdminGuard],
     children: [
       {
         path: '',
@@ -45,7 +46,7 @@ export const routes: Routes = [
   },
   {
     path: 'projects/:id/activities',
-    canActivate: [authGuard],
+    canActivate: [authGuard, nonAdminGuard],
     loadComponent: () =>
       import(
         './features/activities/components/workspace-activities/workspace-activities.component'
@@ -53,7 +54,7 @@ export const routes: Routes = [
   },
   {
     path: 'projects/:id/reports',
-    canActivate: [authGuard],
+    canActivate: [authGuard, nonAdminGuard],
     loadComponent: () =>
       import(
         './features/reports/components/project-reports-container/project-reports-container.component'
@@ -61,7 +62,7 @@ export const routes: Routes = [
   },
   {
     path: 'my-activities',
-    canActivate: [authGuard],
+    canActivate: [authGuard, nonAdminGuard],
     loadComponent: () =>
       import(
         './features/activities/components/daily-focus/daily-focus.component'

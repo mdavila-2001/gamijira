@@ -41,20 +41,6 @@ export type NavbarActiveTab = 'projects' | 'daily' | 'admin' | 'none';
       </div>
 
       <nav class="nav-links">
-        <a
-          routerLink="/projects"
-          class="nav-tab"
-          [class.active]="activeTab === 'projects'"
-        >
-          Proyectos
-        </a>
-        <a
-          routerLink="/my-activities"
-          class="nav-tab"
-          [class.active]="activeTab === 'daily'"
-        >
-          Mis Tareas del Día
-        </a>
         @if (user?.systemRole === 'SUPER_ADMIN') {
           <a
             routerLink="/admin"
@@ -62,13 +48,30 @@ export type NavbarActiveTab = 'projects' | 'daily' | 'admin' | 'none';
             data-testid="nav-admin"
             [class.active]="activeTab === 'admin'"
           >
-            Administración
+            Administración y Estadísticas
+          </a>
+        } @else {
+          <a
+            routerLink="/projects"
+            class="nav-tab"
+            data-testid="nav-projects"
+            [class.active]="activeTab === 'projects'"
+          >
+            Proyectos
+          </a>
+          <a
+            routerLink="/my-activities"
+            class="nav-tab"
+            data-testid="nav-daily"
+            [class.active]="activeTab === 'daily'"
+          >
+            Mis Tareas del Día
           </a>
         }
       </nav>
 
       <div class="user-menu">
-        @if (user) {
+        @if (user && user.systemRole !== 'SUPER_ADMIN') {
           <div class="user-stats">
             <app-streak-badge [streak]="user.currentStreak" />
             <app-user-stats [user]="user" />

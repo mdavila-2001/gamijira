@@ -1,6 +1,7 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import {
   AdminActivity,
+  AdminStats,
   AdminUser,
   GamificationSettings,
 } from '../../../core/models/admin.model';
@@ -26,6 +27,7 @@ export const AdminApiActions = createActionGroup({
     'Load Users Success': props<{ users: AdminUser[] }>(),
     'Load Activities Success': props<{ activities: AdminActivity[] }>(),
     'Load Settings Success': props<{ settings: GamificationSettings }>(),
+    'Load Stats Success': props<{ stats: AdminStats }>(),
     'Adjust Xp Success': props<{ user: AdminUser }>(),
     'Set Role Success': props<{ user: AdminUser }>(),
     'Update Activity Xp Success': props<{ activity: AdminActivity }>(),

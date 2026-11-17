@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   AdminActivity,
+  AdminStats,
   AdminUser,
   GamificationSettings,
 } from '../../../core/models/admin.model';
@@ -41,6 +42,10 @@ export class AdminService {
 
   saveSettings(settings: GamificationSettings): Observable<GamificationSettings> {
     return this.http.put<GamificationSettings>(`${this.baseUrl}/gamification`, settings);
+  }
+
+  getStats(): Observable<AdminStats> {
+    return this.http.get<AdminStats>(`${this.baseUrl}/stats`);
   }
 
   private searchParams(search: string): HttpParams {

@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@a
 import { Store } from '@ngrx/store';
 import { firstValueFrom, isObservable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { selectIsAuthenticated } from '../../features/auth/state/auth.feature';
+import { selectIsAuthenticated, selectUser } from '../../features/auth/state/auth.feature';
 import { guestGuard } from './guest.guard';
 
 describe('guestGuard', () => {
@@ -48,6 +48,27 @@ describe('guestGuard', () => {
       const result = isObservable(guardResult) ? await firstValueFrom(guardResult) : guardResult;
       expect(result).toBe(mockUrlTree);
       expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/projects']);
+    });
+  });
+
+  it('Given user is authenticated as SUPER_ADMIN, When guestGuard executes, Then it returns UrlTree pointing to /admin', async () => {
+    const mockUrlTree = {} as UrlTree;
+    routerMock.createUrlTree.mockReturnValue(mockUrlTree);
+    storeMock.select.mockImplementation((selector) => {
+      if (selector === selectIsAuthenticated) {
+        return of(true);
+      }
+      if (selector === selectUser) {
+        return of({ id: 'admin-1', systemRole: 'SUPER_ADMIN' });
+      }
+      return of(null);
+    });
+
+    await TestBed.runInInjectionContext(async () => {
+      const guardResult = guestGuard(dummyRoute, dummyState);
+      const result = isObservable(guardResult) ? await firstValueFrom(guardResult) : guardResult;
+      expect(result).toBe(mockUrlTree);
+      expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/admin']);
     });
   });
 

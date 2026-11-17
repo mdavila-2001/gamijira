@@ -34,7 +34,8 @@ export class AuthEffects {
         ofType(AuthApiActions.loginSuccess),
         tap(({ response }) => {
           this.authService.setStoredSession(response.accessToken, response.user);
-          this.router.navigate(['/projects']);
+          const target = response.user.systemRole === 'SUPER_ADMIN' ? '/admin' : '/projects';
+          this.router.navigate([target]);
         })
       ),
     { dispatch: false }

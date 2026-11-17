@@ -9,9 +9,10 @@ import { AdminPageActions } from '../../state/admin.actions';
 import { selectAdminError, selectAdminIsLoading, selectAdminMessage } from '../../state/admin.feature';
 import { AdminActivitiesComponent } from '../admin-activities/admin-activities.component';
 import { AdminRulesComponent } from '../admin-rules/admin-rules.component';
+import { AdminStatsComponent } from '../admin-stats/admin-stats.component';
 import { AdminUsersComponent } from '../admin-users/admin-users.component';
 
-export type AdminTab = 'users' | 'activities' | 'rules';
+export type AdminTab = 'stats' | 'users' | 'activities' | 'rules';
 
 @Component({
   selector: 'app-admin-page',
@@ -20,6 +21,7 @@ export type AdminTab = 'users' | 'activities' | 'rules';
     AsyncPipe,
     NavbarComponent,
     AlertComponent,
+    AdminStatsComponent,
     AdminUsersComponent,
     AdminActivitiesComponent,
     AdminRulesComponent,
@@ -29,8 +31,8 @@ export type AdminTab = 'users' | 'activities' | 'rules';
 
     <main class="container">
       <header class="header">
-        <h1>Administración</h1>
-        <p>Gestiona la gamificación: puntos de usuarios y actividades, roles y reglas del juego.</p>
+        <h1>Administración y Estadísticas</h1>
+        <p>Panel de métricas globales, gestión de usuarios, actividades y reglas de gamificación.</p>
       </header>
 
       @if (error$ | async; as error) {
@@ -43,6 +45,7 @@ export type AdminTab = 'users' | 'activities' | 'rules';
       }
 
       <nav class="tabs" role="tablist">
+        <button type="button" class="tab" data-testid="admin-tab-stats" [class.active]="tab() === 'stats'" (click)="tab.set('stats')">Estadísticas</button>
         <button type="button" class="tab" data-testid="admin-tab-users" [class.active]="tab() === 'users'" (click)="tab.set('users')">Usuarios</button>
         <button type="button" class="tab" data-testid="admin-tab-activities" [class.active]="tab() === 'activities'" (click)="tab.set('activities')">Actividades</button>
         <button type="button" class="tab" data-testid="admin-tab-rules" [class.active]="tab() === 'rules'" (click)="tab.set('rules')">Reglas</button>
@@ -53,6 +56,7 @@ export type AdminTab = 'users' | 'activities' | 'rules';
       }
 
       @switch (tab()) {
+        @case ('stats') { <app-admin-stats /> }
         @case ('users') { <app-admin-users /> }
         @case ('activities') { <app-admin-activities /> }
         @case ('rules') { <app-admin-rules /> }
@@ -80,7 +84,7 @@ export class AdminPageComponent implements OnInit {
   readonly error$ = this.store.select(selectAdminError);
   readonly message$ = this.store.select(selectAdminMessage);
   readonly isLoading$ = this.store.select(selectAdminIsLoading);
-  readonly tab = signal<AdminTab>('users');
+  readonly tab = signal<AdminTab>('stats');
 
   ngOnInit(): void {
     this.store.dispatch(AdminPageActions.enter());

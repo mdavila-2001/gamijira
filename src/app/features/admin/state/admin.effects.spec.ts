@@ -39,11 +39,30 @@ function setup(actions: Observable<Action>, service: Partial<AdminService>, me: 
 }
 
 describe('AdminEffects', () => {
-  it('enter loads users, activities and settings', async () => {
+  it('enter loads users, activities, settings and stats', async () => {
     const service = {
       getUsers: vi.fn().mockReturnValue(of([adminUser])),
       getActivities: vi.fn().mockReturnValue(of([])),
       getSettings: vi.fn().mockReturnValue(of({ streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1 })),
+      getStats: vi.fn().mockReturnValue(
+        of({
+          totalUsers: 1,
+          activeUsers: 1,
+          superAdmins: 0,
+          totalProjects: 1,
+          activeProjects: 1,
+          totalActivities: 0,
+          onceActivities: 0,
+          recurringActivities: 0,
+          totalCompletions: 0,
+          completionsLast7Days: 0,
+          totalXpAwarded: 150,
+          averageLevel: 2,
+          maxStreak: 3,
+          topUsers: [],
+          topProjects: [],
+        })
+      ),
     };
     const effects = setup(of(AdminPageActions.enter()), service, null);
 
@@ -53,6 +72,7 @@ describe('AdminEffects', () => {
       AdminApiActions.loadUsersSuccess.type,
       AdminApiActions.loadActivitiesSuccess.type,
       AdminApiActions.loadSettingsSuccess.type,
+      AdminApiActions.loadStatsSuccess.type,
     ]);
   });
 
@@ -61,6 +81,7 @@ describe('AdminEffects', () => {
       getUsers: vi.fn().mockReturnValue(throwError(() => ({ error: { message: 'Forbidden' } }))),
       getActivities: vi.fn().mockReturnValue(of([])),
       getSettings: vi.fn().mockReturnValue(of({ streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1 })),
+      getStats: vi.fn().mockReturnValue(of({} as never)),
     };
     const effects = setup(of(AdminPageActions.enter()), service, null);
 

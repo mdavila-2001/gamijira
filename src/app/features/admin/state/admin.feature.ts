@@ -29,6 +29,11 @@ export const adminFeature = createFeature({
       settings,
       isLoading: false,
     })),
+    on(AdminApiActions.loadStatsSuccess, (state, { stats }) => ({
+      ...state,
+      stats,
+      isLoading: false,
+    })),
     on(
       AdminPageActions.adjustXp,
       AdminPageActions.setRole,
@@ -76,6 +81,7 @@ export const {
   selectUsers,
   selectActivities,
   selectSettings,
+  selectStats,
   selectIsLoading: selectAdminIsLoading,
   selectIsSaving: selectAdminIsSaving,
   selectError: selectAdminError,
