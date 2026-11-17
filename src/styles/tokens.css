@@ -1,0 +1,156 @@
+:root,
+:root[data-theme='dark'] {
+  /* Superficies (neutras, sin tinte azul) */
+  --bg-app: #0b0c0e;
+  --bg-surface: #111214;
+  --bg-elevated: #17181b;
+  --bg-hover: #1c1d21;
+  --bg-active: #212227;
+
+  /* Bordes: siempre 1px */
+  --border-subtle: #1f2024;
+  --border-default: #2a2b31;
+  --border-strong: #3a3b42;
+
+  /* Texto */
+  --text-primary: #ededef;
+  --text-secondary: #a0a0a8;
+  --text-tertiary: #6b6b74;
+  --text-disabled: #4a4a52;
+  --text-on-accent: #ffffff;
+
+  /* Acento único */
+  --accent: #6e79d6;
+  --accent-hover: #7f89e0;
+  --accent-subtle: rgba(110, 121, 214, 0.14);
+  --accent-border: rgba(110, 121, 214, 0.35);
+
+  /* Semánticos (función fija) */
+  --success: #3fb97f;
+  --success-subtle: rgba(63, 185, 127, 0.14);
+  --success-border: rgba(63, 185, 127, 0.32);
+
+  --warning: #d9a13a;
+  --warning-subtle: rgba(217, 161, 58, 0.14);
+  --warning-border: rgba(217, 161, 58, 0.32);
+
+  --danger: #e5605e;
+  --danger-hover: #d14c4a;
+  --danger-subtle: rgba(229, 96, 94, 0.14);
+  --danger-border: rgba(229, 96, 94, 0.32);
+
+  --info: #4ea1d3;
+  --info-subtle: rgba(78, 161, 211, 0.14);
+  --info-border: rgba(78, 161, 211, 0.32);
+
+  /* Elevación para capas flotantes */
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-default);
+  --backdrop-bg: rgba(0, 0, 0, 0.62);
+}
+
+:root[data-theme='light'] {
+  /* Superficies claras neutras */
+  --bg-app: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-hover: #eff0f4;
+  --bg-active: #e5e7ed;
+
+  /* Bordes */
+  --border-subtle: #e8e9ee;
+  --border-default: #d8dae2;
+  --border-strong: #bfc2ce;
+
+  /* Texto (contraste >= 4.5:1 verificado) */
+  --text-primary: #141519;
+  --text-secondary: #52545f;
+  --text-tertiary: #737684;
+  --text-disabled: #9fa2af;
+  --text-on-accent: #ffffff;
+
+  /* Acento único */
+  --accent: #515dc2;
+  --accent-hover: #434eb0;
+  --accent-subtle: rgba(81, 93, 194, 0.12);
+  --accent-border: rgba(81, 93, 194, 0.32);
+
+  /* Semánticos */
+  --success: #1d8352;
+  --success-subtle: rgba(29, 131, 82, 0.12);
+  --success-border: rgba(29, 131, 82, 0.28);
+
+  --warning: #a86c0c;
+  --warning-subtle: rgba(168, 108, 12, 0.12);
+  --warning-border: rgba(168, 108, 12, 0.28);
+
+  --danger: #c63937;
+  --danger-hover: #ad2d2b;
+  --danger-subtle: rgba(198, 57, 55, 0.12);
+  --danger-border: rgba(198, 57, 55, 0.28);
+
+  --info: #23709e;
+  --info-subtle: rgba(35, 112, 158, 0.12);
+  --info-border: rgba(35, 112, 158, 0.28);
+
+  --shadow-overlay: 0 8px 24px rgba(15, 17, 26, 0.12), 0 0 0 1px var(--border-default);
+  --backdrop-bg: rgba(15, 17, 26, 0.4);
+}
+
+:root {
+  /* Tipografía: pila del sistema, escala de 7 pasos, base 13px */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-2xs: 0.6875rem; /* 11px */
+  --leading-2xs: 1rem;   /* 16px */
+
+  --text-xs: 0.75rem;    /* 12px */
+  --leading-xs: 1rem;    /* 16px */
+
+  --text-sm: 0.8125rem;  /* 13px (base) */
+  --leading-sm: 1.25rem; /* 20px */
+
+  --text-md: 0.875rem;   /* 14px */
+  --leading-md: 1.25rem; /* 20px */
+
+  --text-lg: 1rem;       /* 16px */
+  --leading-lg: 1.5rem;  /* 24px */
+
+  --text-xl: 1.25rem;    /* 20px */
+  --leading-xl: 1.75rem; /* 28px */
+
+  --text-2xl: 1.5rem;    /* 24px */
+  --leading-2xl: 2rem;   /* 32px */
+
+  /* Rejilla de 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  /* Radios (solo 3 pasos + circular para avatares) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* Alturas de control */
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 36px;
+
+  /* Layout */
+  --sidebar-width: 232px;
+  --sidebar-collapsed-width: 56px;
+  --header-height: 44px;
+  --content-max-width: 1280px;
+
+  /* Micro-interacciones */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+}

@@ -11,6 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Chart, ChartConfiguration, ChartData, registerables } from 'chart.js';
+import { resolveChartTheme } from '../../utils/chart-theme';
 
 Chart.register(...registerables);
 
@@ -19,7 +20,7 @@ Chart.register(...registerables);
   standalone: true,
   imports: [CommonModule],
   templateUrl: './donut-chart.component.html',
-  styleUrl: './donut-chart.component.scss',
+  styleUrl: './donut-chart.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonutChartComponent
@@ -66,24 +67,33 @@ export class DonutChartComponent
     const ctx = this.canvasRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
+    const theme = resolveChartTheme();
+
     const config: ChartConfiguration<'doughnut'> = {
       type: 'doughnut',
       data: this.data,
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '70%',
+        cutout: '72%',
         plugins: {
           legend: {
             position: 'bottom',
             labels: {
-              color: '#94A3B8',
-              boxWidth: 12,
+              color: theme.textSecondary,
+              boxWidth: 10,
               font: {
-                family: 'Inter, sans-serif',
-                size: 12,
+                family: theme.fontSans,
+                size: 11,
               },
             },
+          },
+          tooltip: {
+            backgroundColor: theme.bgElevated,
+            borderColor: theme.borderDefault,
+            borderWidth: 1,
+            titleColor: theme.textSecondary,
+            bodyColor: theme.textSecondary,
           },
         },
       },

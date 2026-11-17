@@ -1,19 +1,9 @@
-<app-navbar
-  [backUrl]="'/projects/' + projectId + '/activities'"
-  activeTab="projects"
-></app-navbar>
-
-<div class="reports-container">
-  <!-- Header with Title and Date Range Controls -->
-  <header class="reports-header">
-    <div class="header-left">
-      <h1 class="page-title">Reportes del Proyecto</h1>
-      <p class="page-subtitle">
-        Métricas de rendimiento, tendencias temporales y aporte del equipo
-      </p>
-    </div>
-
-    <div class="header-actions">
+<div class="reports-shell">
+  <app-page-header
+    title="Reportes del Proyecto"
+    [breadcrumbs]="breadcrumbs()"
+  >
+    <div actions class="reports-header-actions">
       @if (dateRange$ | async; as dateRange) {
         <div class="date-presets" role="group" aria-label="Rango de fechas">
           <button
@@ -22,7 +12,7 @@
             [class.active]="dateRange.preset === 'LAST_7_DAYS'"
             (click)="onRangeChange('LAST_7_DAYS')"
           >
-            Últimos 7 días
+            7 días
           </button>
           <button
             type="button"
@@ -30,7 +20,7 @@
             [class.active]="dateRange.preset === 'LAST_30_DAYS'"
             (click)="onRangeChange('LAST_30_DAYS')"
           >
-            Últimos 30 días
+            30 días
           </button>
           <button
             type="button"
@@ -44,127 +34,169 @@
       }
 
       <app-button
-        variant="outline"
+        variant="secondary"
         size="sm"
         [isLoading]="(isLoading$ | async) === true"
         (clicked)="onRefresh()"
       >
-        <svg class="refresh-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-          />
-        </svg>
-        Actualizar
+        <app-icon name="refresh-cw" [size]="13" />
+        <span>Actualizar</span>
       </app-button>
     </div>
-  </header>
+  </app-page-header>
 
-  <!-- Error Alert -->
-  @if (error$ | async; as error) {
-    <div class="error-wrapper">
+  <main class="view-body">
+    @if (error$ | async; as error) {
       <app-alert variant="error">{{ error }}</app-alert>
-    </div>
-  }
-
-  <!-- Loading State Indicator for Initial Load -->
-  @if ((isLoading$ | async) && !(summary$ | async)) {
-    <div class="initial-loading">
-      <app-spinner size="md" color="indigo"></app-spinner>
-      <span>Cargando analíticas del proyecto...</span>
-    </div>
-  } @else {
-    <!-- Row 1: KPI Stat Cards -->
-    @if (summary$ | async; as summary) {
-      <section class="kpi-grid">
-        <app-kpi-stat-card
-          title="% Cumplimiento Total"
-          [value]="summary.completionPercentage + '%'"
-          iconName="percent"
-          statusColor="emerald"
-          subtitle="Tasa global del proyecto"
-        ></app-kpi-stat-card>
-
-        <app-kpi-stat-card
-          title="Tareas Cumplidas"
-          [value]="summary.completedTasks + ' / ' + scheduledTasks(summary)"
-          iconName="check"
-          statusColor="indigo"
-          [subtitle]="summary.pendingTasks + ' pendientes, ' + summary.inProgressTasks + ' en progreso'"
-        ></app-kpi-stat-card>
-
-        <app-kpi-stat-card
-          title="XP Generado"
-          [value]="summary.totalXpGenerated + ' XP'"
-          iconName="zap"
-          statusColor="amber"
-          subtitle="Puntos acumulados"
-        ></app-kpi-stat-card>
-
-        <app-kpi-stat-card
-          title="Colaboradores Activos"
-          [value]="summary.activeMembersCount"
-          iconName="users"
-          statusColor="orange"
-          subtitle="Miembros con actividades"
-        ></app-kpi-stat-card>
-      </section>
     }
 
-    <!-- Row 2: Central Charts (Line Trend 60% / Donut 40%) -->
-    <section class="charts-row">
-      <div class="chart-panel trend-panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Tendencia de Actividades y XP</h2>
-          <span class="panel-badge">Histórico</span>
-        </div>
-        <div class="panel-body">
-          <app-line-trend-chart [data]="trendData$ | async"></app-line-trend-chart>
-        </div>
+    @if ((isLoading$ | async) && !(summary$ | async)) {
+      <div class="initial-loading">
+        <app-spinner size="md" color="indigo"></app-spinner>
+        <span>Cargando analíticas del proyecto...</span>
       </div>
+    } @else {
+      <!-- Banda 1: 4 KPIs -->
+      @if (summary$ | async; as summary) {
+        <section class="kpi-grid">
+          <app-kpi-stat-card
+            title="% Cumplimiento Total"
+            [value]="summary.completionPercentage + '%'"
+            [primary]="true"
+            statusColor="emerald"
+            subtitle="Tasa global del proyecto"
+          ></app-kpi-stat-card>
 
-      <div class="chart-panel donut-panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Distribución por Estado</h2>
-          <span class="panel-badge">Proporción</span>
-        </div>
-        <div class="panel-body">
-          <app-donut-chart [data]="donutData$ | async"></app-donut-chart>
-        </div>
-      </div>
-    </section>
+          <app-kpi-stat-card
+            title="Tareas Cumplidas"
+            [value]="summary.completedTasks + ' / ' + scheduledTasks(summary)"
+            statusColor="indigo"
+            [subtitle]="summary.pendingTasks + ' pendientes · ' + summary.inProgressTasks + ' en progreso'"
+          ></app-kpi-stat-card>
 
-    <!-- Row 3: Team Contributions -->
-    <section class="members-row">
-      <div class="chart-panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Aporte por Colaborador</h2>
-          <span class="panel-badge">Comparativa</span>
-        </div>
-        <div class="panel-body">
-          <app-member-bar-chart [data]="memberData$ | async"></app-member-bar-chart>
-        </div>
-      </div>
-    </section>
+          <app-kpi-stat-card
+            title="XP Generado"
+            [value]="summary.totalXpGenerated + ' XP'"
+            statusColor="amber"
+            subtitle="Puntos acumulados"
+          ></app-kpi-stat-card>
 
-    <!-- Row 4: Progress per Activity -->
-    <section class="members-row">
-      <div class="chart-panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Avance por Actividad</h2>
-          <span class="panel-badge">Cada actividad</span>
+          <app-kpi-stat-card
+            title="Colaboradores Activos"
+            [value]="summary.activeMembersCount"
+            statusColor="orange"
+            subtitle="Miembros vinculados"
+          ></app-kpi-stat-card>
+        </section>
+      }
+
+      <!-- Banda 2: Gráficos superiores (8 + 4 columnas) -->
+      <section class="charts-top-grid">
+        <div class="chart-panel span-8">
+          <div class="panel-header">
+            <h2 class="panel-title">Tendencia de Actividades y XP</h2>
+            <span class="panel-badge">Histórico</span>
+          </div>
+          <div class="panel-body">
+            <app-line-trend-chart [data]="trendData$ | async"></app-line-trend-chart>
+          </div>
         </div>
-        @let activityData = activityData$ | async;
-        <div
-          class="panel-body"
-          [style.height.px]="activityChartHeight(activityData?.labels?.length ?? 0)"
-        >
-          <app-activity-progress-chart [data]="activityData"></app-activity-progress-chart>
+
+        <div class="chart-panel span-4">
+          <div class="panel-header">
+            <h2 class="panel-title">Distribución por Estado</h2>
+            <span class="panel-badge">Proporción</span>
+          </div>
+          <div class="panel-body">
+            <app-donut-chart [data]="donutData$ | async"></app-donut-chart>
+          </div>
         </div>
-      </div>
-    </section>
-  }
+      </section>
+
+      <!-- Banda 3: Gráficos inferiores (6 + 6 columnas) + Tablas densas -->
+      <section class="charts-bottom-grid">
+        <div class="chart-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Aporte por Colaborador</h2>
+            <span class="panel-badge">Comparativa</span>
+          </div>
+          <div class="panel-body">
+            <app-member-bar-chart [data]="memberData$ | async"></app-member-bar-chart>
+          </div>
+
+          @if (membersList$ | async; as members) {
+            @if (members.length > 0) {
+              <div class="panel-table-wrap">
+                <table class="dense-table">
+                  <thead>
+                    <tr>
+                      <th>Colaborador</th>
+                      <th class="col-num">Asignadas</th>
+                      <th class="col-num">Completadas</th>
+                      <th class="col-num">%</th>
+                      <th class="col-num">XP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (m of members; track m.userId) {
+                      <tr>
+                        <td class="cell-primary">{{ m.fullName }} <span class="cell-sub">&#64;{{ m.username }}</span></td>
+                        <td class="col-num">{{ m.assignedTasksCount }}</td>
+                        <td class="col-num">{{ m.completedTasksCount }}</td>
+                        <td class="col-num">{{ m.completionPercentage }}%</td>
+                        <td class="col-num cell-xp">{{ m.totalXpContributed }} XP</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="chart-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Avance por Actividad</h2>
+            <span class="panel-badge">Cada actividad</span>
+          </div>
+          @let activityData = activityData$ | async;
+          <div
+            class="panel-body"
+            [style.height.px]="activityChartHeight(activityData?.labels?.length ?? 0)"
+          >
+            <app-activity-progress-chart [data]="activityData"></app-activity-progress-chart>
+          </div>
+
+          @if (activitiesList$ | async; as acts) {
+            @if (acts.length > 0) {
+              <div class="panel-table-wrap">
+                <table class="dense-table">
+                  <thead>
+                    <tr>
+                      <th>Actividad</th>
+                      <th class="col-num">Prog.</th>
+                      <th class="col-num">Comp.</th>
+                      <th class="col-num">%</th>
+                      <th class="col-num">XP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (a of acts; track a.activityId) {
+                      <tr>
+                        <td class="cell-primary truncate">{{ a.title }}</td>
+                        <td class="col-num">{{ a.scheduledCount }}</td>
+                        <td class="col-num">{{ a.completedCount }}</td>
+                        <td class="col-num">{{ a.completionPercentage }}%</td>
+                        <td class="col-num cell-xp">{{ a.totalXpEarned }} XP</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+        </div>
+      </section>
+    }
+  </main>
 </div>
-

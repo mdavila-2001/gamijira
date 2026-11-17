@@ -1,163 +1,172 @@
 <app-drawer
   [isOpen]="isOpen"
   title="Nueva Actividad"
-  subtitle="Define una tarea para tu equipo y asigna recompensas de XP"
-  width="440px"
+  subtitle="Configura detalles, programación y asignación del equipo"
+  width="480px"
   [isSubmitting]="isSubmitting"
   (close)="onClose()"
 >
   <form [formGroup]="activityForm" (ngSubmit)="onSubmit()" novalidate class="drawer-form">
-    <!-- Title -->
-    <div class="form-group">
-      <label for="title" class="form-label">Título de la Actividad *</label>
-      <input
-        id="title"
-        type="text"
-        formControlName="title"
-        placeholder="Ej. Realizar Code Review del PR #42"
-        class="form-input"
-        [class.input-error]="activityForm.get('title')?.invalid && activityForm.get('title')?.touched"
-        autocomplete="off"
-      />
-      @if (activityForm.get('title')?.invalid && activityForm.get('title')?.touched) {
-        <span class="field-error">
-          @if (activityForm.get('title')?.hasError('required')) {
-            El título es obligatorio.
-          } @else if (activityForm.get('title')?.hasError('maxlength')) {
-            Máximo 200 caracteres permitidos.
-          }
-        </span>
-      }
-    </div>
+    <div class="drawer-sections">
+      <!-- Sección 1: Detalles -->
+      <section class="drawer-section">
+        <span class="section-heading">Detalles</span>
 
-    <!-- Description -->
-    <div class="form-group">
-      <label for="description" class="form-label">Descripción</label>
-      <textarea
-        id="description"
-        rows="3"
-        formControlName="description"
-        placeholder="Detalles adicionales, criterios de aceptación o enlaces..."
-        class="form-input form-textarea"
-      ></textarea>
-    </div>
-
-    <!-- Activity Type (Segmented control) -->
-    <div class="form-group">
-      <label class="form-label">Tipo de Tarea *</label>
-      <div class="type-toggle">
-        <label class="toggle-option" [class.active]="activityForm.get('activityType')?.value === 'ONCE'">
-          <input
-            type="radio"
-            formControlName="activityType"
-            value="ONCE"
-            class="hidden-radio"
-          />
-          <span>Tarea Única</span>
-        </label>
-        <label class="toggle-option" [class.active]="activityForm.get('activityType')?.value === 'RECURRING'">
-          <input
-            type="radio"
-            formControlName="activityType"
-            value="RECURRING"
-            class="hidden-radio"
-          />
-          <span>Hábito Recurrente</span>
-        </label>
-      </div>
-    </div>
-
-    <!-- Conditional: Due Date for ONCE -->
-    @if (activityForm.get('activityType')?.value === 'ONCE') {
-      <div class="form-group">
-        <label for="dueDate" class="form-label">Fecha Límite (Due Date) *</label>
-        <span class="field-hint">Las fechas se manejan en UTC.</span>
-        <input
-          id="dueDate"
-          type="date"
-          formControlName="dueDate"
-          class="form-input"
-          [class.input-error]="activityForm.get('dueDate')?.invalid && activityForm.get('dueDate')?.touched"
-        />
-        @if (activityForm.get('dueDate')?.invalid && activityForm.get('dueDate')?.touched) {
-          <span class="field-error">La fecha límite es obligatoria para tareas únicas.</span>
-        }
-      </div>
-    }
-
-    <!-- Conditional: Recurrence Frequency for RECURRING -->
-    @if (activityForm.get('activityType')?.value === 'RECURRING') {
-      <div class="form-group">
-        <label for="recurrenceFreq" class="form-label">Frecuencia de Repetición *</label>
-        <select
-          id="recurrenceFreq"
-          formControlName="recurrenceFreq"
-          class="form-input"
-        >
-          <option value="DAILY">Todos los días (Diaria)</option>
-          <option value="WEEKDAYS">Lunes a Viernes (Días laborables)</option>
-          <option value="WEEKLY">Semanal</option>
-        </select>
-      </div>
-
-      @if (activityForm.get('recurrenceFreq')?.value === 'WEEKLY') {
         <div class="form-group">
-          <label class="form-label">Días de la Semana *</label>
-          <div class="weekdays-selector" role="group" aria-label="Días de repetición">
-            @for (day of weekDays; track day.value) {
-              <button
-                type="button"
-                class="weekday-chip"
-                [class.active]="isDaySelected(day.value)"
-                [title]="day.full"
-                (click)="toggleDay(day.value)"
-              >
-                {{ day.label }}
-              </button>
+          <label for="title" class="form-label">Título de la Actividad *</label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            placeholder="Ej. Realizar Code Review del PR #42"
+            class="form-input"
+            [class.input-error]="activityForm.get('title')?.invalid && activityForm.get('title')?.touched"
+            autocomplete="off"
+          />
+          @if (activityForm.get('title')?.invalid && activityForm.get('title')?.touched) {
+            <span class="field-error">
+              @if (activityForm.get('title')?.hasError('required')) {
+                El título es obligatorio.
+              } @else if (activityForm.get('title')?.hasError('maxlength')) {
+                Máximo 200 caracteres permitidos.
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="description" class="form-label">Descripción</label>
+          <textarea
+            id="description"
+            rows="3"
+            formControlName="description"
+            placeholder="Criterios de aceptación o notas breves (opcional)..."
+            class="form-input form-textarea"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- Sección 2: Programación -->
+      <section class="drawer-section">
+        <span class="section-heading">Programación</span>
+
+        <div class="form-group">
+          <label class="form-label">Tipo de Tarea *</label>
+          <div class="type-toggle">
+            <label class="toggle-option" [class.active]="activityForm.get('activityType')?.value === 'ONCE'">
+              <input
+                type="radio"
+                formControlName="activityType"
+                value="ONCE"
+                class="hidden-radio"
+              />
+              <span>Tarea Única</span>
+            </label>
+            <label class="toggle-option" [class.active]="activityForm.get('activityType')?.value === 'RECURRING'">
+              <input
+                type="radio"
+                formControlName="activityType"
+                value="RECURRING"
+                class="hidden-radio"
+              />
+              <span>Hábito Recurrente</span>
+            </label>
+          </div>
+        </div>
+
+        @if (activityForm.get('activityType')?.value === 'ONCE') {
+          <div class="form-group">
+            <label for="dueDate" class="form-label">Fecha Límite *</label>
+            <input
+              id="dueDate"
+              type="date"
+              formControlName="dueDate"
+              class="form-input num"
+              [class.input-error]="activityForm.get('dueDate')?.invalid && activityForm.get('dueDate')?.touched"
+            />
+            <span class="field-hint">Las fechas se manejan en UTC.</span>
+            @if (activityForm.get('dueDate')?.invalid && activityForm.get('dueDate')?.touched) {
+              <span class="field-error">La fecha límite es obligatoria para tareas únicas.</span>
             }
           </div>
-          @if (isWeeklyDaysInvalid) {
-            <span class="field-error">Selecciona al menos un día para la recurrencia semanal.</span>
+        }
+
+        @if (activityForm.get('activityType')?.value === 'RECURRING') {
+          <div class="form-group">
+            <label for="recurrenceFreq" class="form-label">Frecuencia de Repetición *</label>
+            <select
+              id="recurrenceFreq"
+              formControlName="recurrenceFreq"
+              class="form-input"
+            >
+              <option value="DAILY">Todos los días (Diaria)</option>
+              <option value="WEEKDAYS">Lunes a Viernes (Días laborables)</option>
+              <option value="WEEKLY">Semanal</option>
+            </select>
+          </div>
+
+          @if (activityForm.get('recurrenceFreq')?.value === 'WEEKLY') {
+            <div class="form-group">
+              <label class="form-label">Días de la Semana *</label>
+              <div class="weekdays-selector" role="group" aria-label="Días de repetición">
+                @for (day of weekDays; track day.value) {
+                  <button
+                    type="button"
+                    class="weekday-chip"
+                    [class.active]="isDaySelected(day.value)"
+                    [title]="day.full"
+                    (click)="toggleDay(day.value)"
+                  >
+                    {{ day.label }}
+                  </button>
+                }
+              </div>
+              @if (isWeeklyDaysInvalid) {
+                <span class="field-error">Selecciona al menos un día para la recurrencia semanal.</span>
+              }
+            </div>
           }
-        </div>
-      }
-    }
-
-    @if (canSetXp) {
-      <!-- XP Reward (Number/Range) -->
-      <div class="form-group">
-        <div class="label-with-val">
-          <label for="xpReward" class="form-label">Recompensa en Experiencia (XP) *</label>
-          <span class="xp-preview">+{{ activityForm.get('xpReward')?.value }} XP</span>
-        </div>
-        <input
-          id="xpReward"
-          type="number"
-          min="10"
-          max="500"
-          step="10"
-          formControlName="xpReward"
-          class="form-input"
-          [class.input-error]="activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched"
-        />
-        @if (activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched) {
-          <span class="field-error">Recompensa permitida entre 10 y 500 XP.</span>
         }
-      </div>
-    }
+      </section>
 
-    <!-- Assigned To -->
-    <div class="form-group">
-      <label for="assignedTo" class="form-label">Asignar a</label>
-      <select id="assignedTo" formControlName="assignedTo" class="form-input">
-        <option [ngValue]="null">Sin asignar (Disponible para cualquiera)</option>
-        @for (member of projectMembers; track member.id) {
-          <option [ngValue]="member.id">{{ member.username }}</option>
+      <!-- Sección 3: Asignación y Recompensa -->
+      <section class="drawer-section">
+        <span class="section-heading">Asignación</span>
+
+        <div class="form-group">
+          <label for="assignedTo" class="form-label">Asignar a</label>
+          <select id="assignedTo" formControlName="assignedTo" class="form-input">
+            <option [ngValue]="null">Sin asignar (Disponible para cualquiera)</option>
+            @for (member of projectMembers; track member.id) {
+              <option [ngValue]="member.id">{{ member.username }}</option>
+            }
+          </select>
+        </div>
+
+        @if (canSetXp) {
+          <div class="form-group">
+            <div class="label-with-val">
+              <label for="xpReward" class="form-label">Recompensa en Experiencia (XP) *</label>
+              <span class="xp-preview num">+{{ activityForm.get('xpReward')?.value }} XP</span>
+            </div>
+            <input
+              id="xpReward"
+              type="number"
+              min="10"
+              max="500"
+              step="10"
+              formControlName="xpReward"
+              class="form-input num"
+              [class.input-error]="activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched"
+            />
+            @if (activityForm.get('xpReward')?.invalid && activityForm.get('xpReward')?.touched) {
+              <span class="field-error">Recompensa permitida entre 10 y 500 XP.</span>
+            }
+          </div>
         }
-      </select>
+      </section>
     </div>
 
-    <!-- Actions -->
     <div class="drawer-actions">
       <app-button
         type="button"

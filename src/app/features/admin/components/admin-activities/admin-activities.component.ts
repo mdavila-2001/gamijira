@@ -2,6 +2,7 @@ import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AdminActivity } from '../../../../core/models/admin.model';
+import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
 import { AdminPageActions } from '../../state/admin.actions';
 import { selectActivities, selectAdminIsSaving } from '../../state/admin.feature';
 
@@ -11,70 +12,78 @@ const MAX_XP = 500;
 @Component({
   selector: 'app-admin-activities',
   standalone: true,
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, BadgeComponent],
   template: `
-    <input
-      class="search"
-      type="search"
-      placeholder="Buscar por actividad o proyecto..."
-      data-testid="admin-activity-search"
-      (input)="onSearch($any($event.target).value)"
-    />
-    <p class="hint">
-      El XP base se aplica a las próximas veces que se complete la actividad; lo ya ganado no cambia.
-    </p>
+    <div class="activities-toolbar">
+      <input
+        class="ui-input search"
+        type="search"
+        placeholder="Buscar por actividad o proyecto..."
+        data-testid="admin-activity-search"
+        (input)="onSearch($any($event.target).value)"
+      />
+      <span class="hint">
+        El XP base se aplica a las próximas completaciones; el historial ganado no se altera.
+      </span>
+    </div>
 
-    <div class="list">
-      @for (a of activities$ | async; track a.activityId) {
-        <div class="row" data-testid="admin-activity-row">
-          <div class="who">
-            <strong>{{ a.title }}</strong>
-            <small>{{ a.projectName }} · {{ a.activityType === 'ONCE' ? 'Única' : 'Recurrente' }}</small>
+    <div class="dense-table-wrap">
+      <div class="activities-table-head" aria-hidden="true">
+        <span>Actividad</span>
+        <span>Proyecto</span>
+        <span>Tipo</span>
+        <span class="col-right">XP Base</span>
+        <span class="col-right">Acción</span>
+      </div>
+
+      <div class="list">
+        @for (a of activities$ | async; track a.activityId) {
+          <div class="row" data-testid="admin-activity-row">
+            <div class="col-title truncate">
+              <strong>{{ a.title }}</strong>
+            </div>
+
+            <div class="col-project truncate">{{ a.projectName }}</div>
+
+            <div class="col-type">
+              <app-badge variant="slate" size="sm">
+                {{ a.activityType === 'ONCE' ? 'Única' : 'Recurrente' }}
+              </app-badge>
+            </div>
+
+            <div class="xp">
+              <input
+                type="number"
+                step="10"
+                class="ui-input xp-input num"
+                [attr.min]="min"
+                [attr.max]="max"
+                data-testid="activity-xp-input"
+                [value]="draft(a)"
+                (input)="setDraft(a.activityId, $any($event.target).value)"
+                aria-label="XP de la actividad"
+              />
+            </div>
+
+            <div class="col-save">
+              <button
+                type="button"
+                class="btn primary"
+                data-testid="activity-xp-save"
+                [disabled]="!canSave(a) || (saving$ | async)"
+                (click)="save(a)"
+              >
+                Guardar
+              </button>
+            </div>
           </div>
-          <label class="xp">
-            XP
-            <input
-              type="number"
-              step="10"
-              [attr.min]="min"
-              [attr.max]="max"
-              data-testid="activity-xp-input"
-              [value]="draft(a)"
-              (input)="setDraft(a.activityId, $any($event.target).value)"
-            />
-          </label>
-          <button
-            type="button"
-            class="btn primary"
-            data-testid="activity-xp-save"
-            [disabled]="!canSave(a) || (saving$ | async)"
-            (click)="save(a)"
-          >
-            Guardar
-          </button>
-        </div>
-      } @empty {
-        <p class="empty">No se encontraron actividades.</p>
-      }
+        } @empty {
+          <p class="empty">No se encontraron actividades.</p>
+        }
+      </div>
     </div>
   `,
-  styles: [
-    `
-      :host { display: block; }
-      .search { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; }
-      .hint { margin: 0.5rem 0 1rem; font-size: 0.8rem; color: #94a3b8; }
-      .list { display: flex; flex-direction: column; gap: 0.5rem; }
-      .row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #1e293b; border: 1px solid #334155; border-radius: 10px; }
-      .who { display: flex; flex-direction: column; min-width: 0; }
-      .who small { color: #94a3b8; font-size: 0.8rem; }
-      .xp { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: #94a3b8; }
-      .xp input { width: 90px; padding: 0.4rem 0.5rem; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; }
-      .btn { background: transparent; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px; padding: 0.35rem 0.75rem; font-size: 0.8rem; cursor: pointer; }
-      .btn.primary { background: #6366f1; border-color: #6366f1; color: #fff; }
-      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-      .empty { color: #94a3b8; }
-    `,
-  ],
+  styleUrl: './admin-activities.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminActivitiesComponent {

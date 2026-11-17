@@ -11,6 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Chart, ChartConfiguration, ChartData, registerables } from 'chart.js';
+import { resolveChartTheme } from '../../utils/chart-theme';
 
 Chart.register(...registerables);
 
@@ -19,7 +20,7 @@ Chart.register(...registerables);
   standalone: true,
   imports: [CommonModule],
   templateUrl: './line-trend-chart.component.html',
-  styleUrl: './line-trend-chart.component.scss',
+  styleUrl: './line-trend-chart.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LineTrendChartComponent
@@ -66,6 +67,8 @@ export class LineTrendChartComponent
     const ctx = this.canvasRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
+    const theme = resolveChartTheme();
+
     const config: ChartConfiguration<'line'> = {
       type: 'line',
       data: this.data,
@@ -81,40 +84,47 @@ export class LineTrendChartComponent
             position: 'top',
             align: 'end',
             labels: {
-              color: '#94A3B8',
-              boxWidth: 12,
+              color: theme.textSecondary,
+              boxWidth: 10,
               font: {
-                family: 'Inter, sans-serif',
-                size: 12,
+                family: theme.fontSans,
+                size: 11,
               },
             },
+          },
+          tooltip: {
+            backgroundColor: theme.bgElevated,
+            borderColor: theme.borderDefault,
+            borderWidth: 1,
+            titleColor: theme.textSecondary,
+            bodyColor: theme.textSecondary,
           },
         },
         scales: {
           x: {
             ticks: {
-              color: '#94A3B8',
+              color: theme.textTertiary,
               font: { size: 11 },
             },
             grid: {
-              color: 'rgba(51, 65, 85, 0.3)',
+              color: theme.borderSubtle,
             },
           },
           y: {
             type: 'linear',
             position: 'left',
             ticks: {
-              color: '#10B981',
+              color: theme.success,
               precision: 0,
               font: { size: 11 },
             },
             grid: {
-              color: 'rgba(51, 65, 85, 0.3)',
+              color: theme.borderSubtle,
             },
             title: {
               display: true,
               text: 'Tareas Completadas',
-              color: '#10B981',
+              color: theme.success,
               font: { size: 11 },
             },
           },
@@ -122,7 +132,7 @@ export class LineTrendChartComponent
             type: 'linear',
             position: 'right',
             ticks: {
-              color: '#EAB308',
+              color: theme.warning,
               font: { size: 11 },
             },
             grid: {
@@ -131,7 +141,7 @@ export class LineTrendChartComponent
             title: {
               display: true,
               text: 'XP Generado',
-              color: '#EAB308',
+              color: theme.warning,
               font: { size: 11 },
             },
           },

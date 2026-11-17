@@ -31,39 +31,42 @@ import { SpinnerComponent } from '../spinner/spinner.component';
       }
     </button>
   `,
-  styles: [`
-    .checkbox {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      background-color: #0F172A;
-      border: 1px solid #475569;
-      border-radius: 4px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      color: #FFFFFF;
-      transition: all 0.15s ease-in-out;
-      outline: none;
-    }
-    .checkbox:hover:not(:disabled) {
-      border-color: #10B981;
-    }
-    .checkbox.checked {
-      background-color: #10B981;
-      border-color: #10B981;
-    }
-    .checkbox:disabled:not(.checked) {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .check-icon {
-      width: 14px;
-      height: 14px;
-    }
-  `],
+  styles: [
+    `
+      .checkbox {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        color: var(--text-on-accent);
+        transition:
+          background-color var(--dur-fast) var(--ease),
+          border-color var(--dur-fast) var(--ease);
+      }
+      .checkbox:hover:not(:disabled) {
+        border-color: var(--success);
+      }
+      .checkbox.checked {
+        background-color: var(--success);
+        border-color: var(--success);
+      }
+      .checkbox:disabled:not(.checked) {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .check-icon {
+        width: 12px;
+        height: 12px;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxComponent {
@@ -80,4 +83,3 @@ export class CheckboxComponent {
     }
   }
 }
-

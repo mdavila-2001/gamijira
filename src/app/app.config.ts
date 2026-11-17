@@ -11,6 +11,9 @@ import { provideStore, Store } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { UiActions } from './core/state/ui/ui.actions';
+import { UiEffects } from './core/state/ui/ui.effects';
+import { uiFeature } from './core/state/ui/ui.feature';
 import { AdminEffects } from './features/admin/state/admin.effects';
 import { adminFeature } from './features/admin/state/admin.feature';
 import { ActivitiesEffects } from './features/activities/state/activities.effects';
@@ -33,6 +36,7 @@ export const appConfig: ApplicationConfig = {
       activities: activitiesFeature.reducer,
       reports: reportsFeature.reducer,
       admin: adminFeature.reducer,
+      ui: uiFeature.reducer,
     }),
     provideEffects([
       AuthEffects,
@@ -40,11 +44,13 @@ export const appConfig: ApplicationConfig = {
       ActivitiesEffects,
       ReportsEffects,
       AdminEffects,
+      UiEffects,
     ]),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
     provideAppInitializer(() => {
       const store = inject(Store);
       store.dispatch(AuthActions.initSession());
+      store.dispatch(UiActions.initPreferences());
     }),
   ],
 };

@@ -1,111 +1,126 @@
 .activity-card {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  background-color: #1E293B;
-  border: 1px solid #334155;
-  border-radius: 6px;
-  padding: 1rem 1.25rem;
-  transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color var(--dur-fast) var(--ease);
   box-sizing: border-box;
 }
 
 .activity-card:hover {
-  border-color: #475569;
+  background-color: var(--bg-hover);
 }
 
 .activity-card.completed {
-  background-color: #182234;
-  border-color: #27354A;
+  opacity: 0.78;
 }
 
 .checkbox-btn {
-  margin-top: 0.125rem;
   display: inline-flex;
+  flex-shrink: 0;
 }
 
 .activity-content {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
 }
 
 .title-row {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .activity-title {
   margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: #F8FAFC;
-  line-height: 1.35;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: var(--leading-sm);
 }
 
 .activity-title.strike {
   text-decoration: line-through;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .activity-description {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: #94A3B8;
-  line-height: 1.4;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .activity-description.strike {
   text-decoration: line-through;
-  color: #475569;
 }
 
 .badges-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
-.badge-icon {
-  width: 12px;
-  height: 12px;
+.due-date {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
 }
 
 .assignee-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  background-color: #0F172A;
-  border: 1px solid #334155;
-  border-radius: 4px;
-  padding: 0.1rem 0.4rem;
+  gap: var(--space-1);
+  max-width: 120px;
 }
 
 .assignee-name {
-  font-size: 0.6875rem;
-  color: #CBD5E1;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.xp-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 56px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--warning);
+  text-align: right;
 }
 
 .activity-action {
   flex-shrink: 0;
-  align-self: center;
+  min-width: 88px;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .status-completed {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  color: #10B981;
-  font-size: 0.8125rem;
+  gap: var(--space-1);
+  color: var(--success);
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
 .check-sm {
   width: 13px;
   height: 13px;
+}
+
+@media (max-width: 720px) {
+  .activity-card {
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-3);
+  }
+  .activity-description {
+    display: none;
+  }
 }

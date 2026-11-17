@@ -1,55 +1,43 @@
 <div class="daily-container">
-  <!-- Organism Navbar -->
-  <app-navbar
-    [user]="user$ | async"
-    activeTab="daily"
-    backUrl="/projects"
-    (logout)="logout()"
-  />
+  <app-page-header
+    title="Mis Tareas del Día"
+    [badgeCount]="(activities$ | async)?.length ?? 0"
+  >
+    <div actions class="daily-header-meta">
+      <span class="utc-pill num">{{ today | date:'yyyy-MM-dd':'UTC' }} UTC</span>
+      @if (stats$ | async; as stats) {
+        <div class="inline-progress">
+          <span class="progress-summary num">
+            <strong>{{ stats.completed }} de {{ stats.total }}</strong> ({{ stats.percentage }}%)
+          </span>
+          <div class="inline-bar-wrap">
+            <app-progress-bar [value]="stats.percentage" color="emerald" height="4px" />
+          </div>
+        </div>
+      }
+    </div>
+  </app-page-header>
 
-  <!-- Level-Up Notification Banner -->
   @if (levelUpInfo$ | async; as lvl) {
-    <div class="levelup-banner">
+    <div class="levelup-toast" role="status">
       <div class="levelup-content">
-        <span class="levelup-trophy">🏆</span>
-        <div>
+        <app-icon name="award" [size]="16" />
+        <div class="levelup-text">
           <strong class="levelup-title">¡Subiste de Nivel!</strong>
-          <span class="levelup-desc">Ahora eres Nivel {{ lvl.level }} con {{ lvl.totalXp }} XP acumulados.</span>
+          <span class="levelup-desc num">Nivel {{ lvl.level }} · {{ lvl.totalXp }} XP</span>
         </div>
       </div>
-      <app-button variant="primary" size="sm" (clicked)="dismissLevelUp()">
+      <app-button variant="secondary" size="sm" (clicked)="dismissLevelUp()">
         Continuar
       </app-button>
     </div>
   }
 
-  <!-- Main Checklist Container -->
-  <main class="content-container">
-    <div class="focus-header">
-      <span class="date-badge">{{ today | date:'fullDate':'UTC' }}</span>
-      <h1 class="page-title">Daily Focus</h1>
-      <p class="page-subtitle">Tus objetivos clave para hoy. Completa tareas para mantener tu racha activa.</p>
-    </div>
-
-    <!-- Daily Progress Metric with ProgressBar atom -->
-    @if (stats$ | async; as stats) {
-      <div class="progress-box">
-        <div class="progress-info">
-          <span class="progress-label">Progreso del día</span>
-          <span class="progress-val">
-            <strong>{{ stats.completed }} de {{ stats.total }}</strong> ({{ stats.percentage }}%)
-          </span>
-        </div>
-        <app-progress-bar [value]="stats.percentage" color="emerald" height="6px" />
-      </div>
-    }
-
-    <!-- Alert error molecule -->
+  <main class="view-body">
     @if (error$ | async; as err) {
       <app-alert variant="error">{{ err }}</app-alert>
     }
 
-    <!-- Checklist / Empty State Molecule -->
     @if (isLoading$ | async) {
       <div class="activities-list">
         @for (i of [1, 2, 3]; track i) {
@@ -60,7 +48,7 @@
       @if ((activities$ | async)?.length === 0) {
         <app-empty-state
           title="¡Todo listo por hoy!"
-          description="No tienes tareas pendientes asignadas para el día de hoy. Puedes ingresar a tus proyectos para revisar o añadir nuevos desafíos."
+          description="No tienes tareas pendientes asignadas para hoy. Revisa tus proyectos para añadir nuevos objetivos."
           actionLabel="Ir a Mis Proyectos"
           icon="done"
           (actionClick)="handleComplete('', '')"

@@ -7,96 +7,77 @@ import {
   Output,
 } from '@angular/core';
 import { ButtonComponent } from '../../atoms/button/button.component';
+import { IconComponent, IconName } from '../../atoms/icon/icon.component';
 
 export type EmptyStateIcon = 'folder' | 'checklist' | 'done';
 
 @Component({
   selector: 'app-empty-state',
   standalone: true,
-  imports: [CommonModule, ButtonComponent],
+  imports: [CommonModule, ButtonComponent, IconComponent],
   template: `
     <div class="empty-state">
       <div class="empty-icon-wrap" [class.icon-done]="icon === 'done'">
-        @switch (icon) {
-          @case ('checklist') {
-            <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-          }
-          @case ('done') {
-            <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7" />
-            </svg>
-          }
-          @default {
-            <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-            </svg>
-          }
-        }
+        <app-icon [name]="resolvedIconName" [size]="18" />
       </div>
 
       <h3 class="empty-title">{{ title }}</h3>
       <p class="empty-desc">{{ description }}</p>
 
       @if (actionLabel) {
-        <app-button variant="primary" size="md" (clicked)="actionClick.emit()">
+        <app-button variant="primary" size="sm" (clicked)="actionClick.emit()">
           {{ actionLabel }}
         </app-button>
       }
     </div>
   `,
-  styles: [`
-    .empty-state {
-      border: 2px dashed #334155;
-      border-radius: 8px;
-      background-color: #1E293B;
-      padding: 3rem 1.5rem;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      width: 100%;
-    }
-    .empty-icon-wrap {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
-    }
-    .empty-icon-wrap.icon-done {
-      background-color: #064E3B;
-      border-color: #059669;
-    }
-    .empty-icon {
-      width: 26px;
-      height: 26px;
-      color: #818CF8;
-    }
-    .icon-done .empty-icon {
-      color: #34D399;
-    }
-    .empty-title {
-      margin: 0 0 0.375rem 0;
-      font-size: 1.125rem;
-      font-weight: 600;
-      color: #F8FAFC;
-    }
-    .empty-desc {
-      margin: 0 0 1.25rem 0;
-      font-size: 0.8125rem;
-      color: #94A3B8;
-      max-width: 440px;
-      line-height: 1.45;
-    }
-  `],
+  styles: [
+    `
+      .empty-state {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-surface);
+        padding: var(--space-8) var(--space-5);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 100%;
+      }
+      .empty-icon-wrap {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-default);
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--space-3);
+      }
+      .empty-icon-wrap.icon-done {
+        background-color: var(--success-subtle);
+        border-color: var(--success-border);
+        color: var(--success);
+      }
+      .empty-title {
+        margin: 0 0 var(--space-1) 0;
+        font-size: var(--text-md);
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+      .empty-desc {
+        margin: 0 0 var(--space-4) 0;
+        font-size: var(--text-xs);
+        color: var(--text-secondary);
+        max-width: 400px;
+        line-height: var(--leading-xs);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmptyStateComponent {
@@ -106,5 +87,10 @@ export class EmptyStateComponent {
   @Input() icon: EmptyStateIcon = 'folder';
 
   @Output() actionClick = new EventEmitter<void>();
-}
 
+  get resolvedIconName(): IconName {
+    if (this.icon === 'checklist') return 'check-square';
+    if (this.icon === 'done') return 'check';
+    return 'folder';
+  }
+}

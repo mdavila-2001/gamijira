@@ -7,10 +7,11 @@ import {
 } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
-import { NavbarComponent } from '../../../../shared/components/organisms/navbar/navbar.component';
+import { PageHeaderComponent } from '../../../../shared/components/molecules/page-header/page-header.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
 import { ActivitiesPageActions } from '../../state/activities.actions';
@@ -31,10 +32,11 @@ import { ActivityCardComponent } from '../activity-card/activity-card.component'
     CommonModule,
     AsyncPipe,
     DatePipe,
-    NavbarComponent,
+    PageHeaderComponent,
     AlertComponent,
     EmptyStateComponent,
     ButtonComponent,
+    IconComponent,
     ProgressBarComponent,
     ActivityCardComponent,
   ],

@@ -44,67 +44,75 @@ import {
       </div>
     }
   `,
-  styles: [`
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 50;
-      box-sizing: border-box;
-    }
-    .modal-dialog {
-      width: 100%;
-      background-color: #1E293B;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 1.75rem;
-      box-sizing: border-box;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.25rem;
-    }
-    .modal-title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #F8FAFC;
-      letter-spacing: -0.01em;
-    }
-    .btn-close {
-      background: transparent;
-      border: none;
-      color: #94A3B8;
-      cursor: pointer;
-      padding: 0.375rem;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.15s, background-color 0.15s;
-    }
-    .btn-close:hover:not(:disabled) {
-      color: #F8FAFC;
-      background-color: #334155;
-    }
-    .btn-close:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .close-icon {
-      width: 20px;
-      height: 20px;
-    }
-    .modal-body {
-      box-sizing: border-box;
-    }
-  `],
+  styles: [
+    `
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: var(--backdrop-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-4);
+        z-index: 50;
+        box-sizing: border-box;
+      }
+      .modal-dialog {
+        width: 100%;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-overlay);
+        padding: var(--space-5);
+        box-sizing: border-box;
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: var(--space-3);
+        margin-bottom: var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .modal-title {
+        margin: 0;
+        font-size: var(--text-lg);
+        line-height: var(--leading-lg);
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .btn-close {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-tertiary);
+        cursor: pointer;
+        width: var(--control-sm);
+        height: var(--control-sm);
+        border-radius: var(--radius-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          color var(--dur-fast) var(--ease),
+          background-color var(--dur-fast) var(--ease);
+      }
+      .btn-close:hover:not(:disabled) {
+        color: var(--text-primary);
+        background-color: var(--bg-hover);
+      }
+      .btn-close:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .close-icon {
+        width: 16px;
+        height: 16px;
+      }
+      .modal-body {
+        box-sizing: border-box;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalComponent {
@@ -132,4 +140,3 @@ export class ModalComponent {
     }
   }
 }
-

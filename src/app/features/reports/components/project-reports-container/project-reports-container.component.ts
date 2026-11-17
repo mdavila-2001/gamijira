@@ -2,32 +2,39 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
 import { ChartData } from 'chart.js';
+import { Observable } from 'rxjs';
 import {
+  ActivityProgress,
   DateRangeFilter,
+  MemberContribution,
   PredefinedDateRange,
   ProjectSummary,
 } from '../../../../core/models/report.model';
 import {
   AlertComponent,
+  BreadcrumbItem,
   ButtonComponent,
-  NavbarComponent,
+  IconComponent,
+  PageHeaderComponent,
   SpinnerComponent,
 } from '../../../../shared/components';
 import { ReportsPageActions } from '../../state/reports.actions';
 import {
+  selectActivityProgress,
   selectActivityProgressChartData,
   selectDateRange,
   selectDonutChartData,
   selectIsReportsLoading,
   selectLineTrendChartData,
   selectMemberBarChartData,
+  selectProjectMembers,
   selectProjectSummary,
   selectReportsError,
 } from '../../state/reports.selectors';
@@ -42,8 +49,9 @@ import { MemberBarChartComponent } from '../member-bar-chart/member-bar-chart.co
   standalone: true,
   imports: [
     CommonModule,
-    NavbarComponent,
+    PageHeaderComponent,
     ButtonComponent,
+    IconComponent,
     SpinnerComponent,
     AlertComponent,
     KpiStatCardComponent,
@@ -53,7 +61,7 @@ import { MemberBarChartComponent } from '../member-bar-chart/member-bar-chart.co
     ActivityProgressChartComponent,
   ],
   templateUrl: './project-reports-container.component.html',
-  styleUrl: './project-reports-container.component.scss',
+  styleUrl: './project-reports-container.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectReportsContainerComponent implements OnInit {
@@ -72,6 +80,10 @@ export class ProjectReportsContainerComponent implements OnInit {
     this.store.select(selectMemberBarChartData);
   public readonly activityData$: Observable<ChartData<'bar'> | null> =
     this.store.select(selectActivityProgressChartData);
+  public readonly membersList$: Observable<MemberContribution[]> =
+    this.store.select(selectProjectMembers);
+  public readonly activitiesList$: Observable<ActivityProgress[]> =
+    this.store.select(selectActivityProgress);
   public readonly dateRange$: Observable<DateRangeFilter> =
     this.store.select(selectDateRange);
   public readonly isLoading$: Observable<boolean> = this.store.select(
@@ -79,6 +91,12 @@ export class ProjectReportsContainerComponent implements OnInit {
   );
   public readonly error$: Observable<string | null> =
     this.store.select(selectReportsError);
+
+  readonly breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { label: 'Proyectos', url: '/projects' },
+    { label: 'Actividades', url: ['/projects', this.projectId, 'activities'] },
+    { label: 'Reportes' },
+  ]);
 
   ngOnInit(): void {
     const id =
@@ -92,16 +110,10 @@ export class ProjectReportsContainerComponent implements OnInit {
     }
   }
 
-  /** Altura del gráfico horizontal: crece con la cantidad de actividades. */
   public activityChartHeight(count: number): number {
-    return Math.max(280, count * 38 + 90);
+    return Math.max(240, count * 34 + 80);
   }
 
-  /**
-   * Total de tareas programadas (completadas + pendientes + en progreso).
-   * Es la misma base con la que el backend calcula el porcentaje de
-   * cumplimiento, así el KPI "2 / 4" y el "50 %" nunca se contradicen.
-   */
   public scheduledTasks(summary: ProjectSummary): number {
     return summary.completedTasks + summary.pendingTasks + summary.inProgressTasks;
   }

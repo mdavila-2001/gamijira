@@ -1,77 +1,120 @@
-<div class="auth-wrapper">
-  <div class="auth-card">
-    <div class="auth-header">
-      <div class="auth-logo">
+<div class="auth-shell">
+  <!-- Columna izquierda: formulario sobre --bg-app -->
+  <section class="auth-form-pane">
+    <div class="auth-form-box">
+      <div class="auth-brand">
         <span class="logo-badge">GJ</span>
+        <span class="brand-name">GamiJira</span>
       </div>
-      <h1 class="auth-title">GamiJira</h1>
-      <p class="auth-subtitle">Inicia sesión para continuar tu aventura</p>
+
+      <div class="auth-header">
+        <h1 class="auth-title">Iniciar sesión</h1>
+        <p class="auth-subtitle">Accede a tu espacio de proyectos y métricas de ejecución.</p>
+      </div>
+
+      @if (justRegistered) {
+        <app-alert variant="success">
+          Registro completado con éxito. Ahora puedes iniciar sesión.
+        </app-alert>
+      }
+
+      @if (error$ | async; as error) {
+        <app-alert variant="error">{{ error }}</app-alert>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
+        <div class="form-group">
+          <label for="email" class="form-label">Correo electrónico</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="tu@email.com"
+            class="form-input"
+            [class.input-error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+            autocomplete="email"
+          />
+          @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+            <span class="field-error">
+              @if (loginForm.get('email')?.hasError('required')) {
+                El correo es requerido.
+              } @else if (loginForm.get('email')?.hasError('email')) {
+                Ingresa un correo electrónico válido.
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Contraseña</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            class="form-input"
+            [class.input-error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+            autocomplete="current-password"
+          />
+          @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+            <span class="field-error">La contraseña es requerida.</span>
+          }
+        </div>
+
+        <app-button
+          type="submit"
+          variant="primary"
+          size="lg"
+          [fullWidth]="true"
+          [isLoading]="(isLoading$ | async) ?? false"
+          [disabled]="((isLoading$ | async) ?? false) || loginForm.invalid"
+        >
+          Ingresar
+        </app-button>
+      </form>
+
+      <div class="auth-footer">
+        <span class="footer-text">¿No tienes una cuenta?</span>
+        <a routerLink="/auth/register" class="footer-link">Regístrate aquí</a>
+      </div>
     </div>
+  </section>
 
-    @if (justRegistered) {
-      <app-alert variant="success">
-        Registro completado con éxito. Ahora puedes iniciar sesión.
-      </app-alert>
-    }
-
-    @if (error$ | async; as error) {
-      <app-alert variant="error">{{ error }}</app-alert>
-    }
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
-      <div class="form-group">
-        <label for="email" class="form-label">Correo Electrónico</label>
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          placeholder="tu@email.com"
-          class="form-input"
-          [class.input-error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
-          autocomplete="email"
-        />
-        @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
-          <span class="field-error">
-            @if (loginForm.get('email')?.hasError('required')) {
-              El correo es requerido.
-            } @else if (loginForm.get('email')?.hasError('email')) {
-              Ingresa un correo electrónico válido.
-            }
-          </span>
-        }
+  <!-- Columna derecha: panel de vista previa estática -->
+  <aside class="auth-preview-pane" aria-hidden="true">
+    <div class="preview-inner">
+      <div class="preview-copy">
+        <span class="preview-tag">Ejecución gamificada</span>
+        <h2 class="preview-heading">Seguimiento de tareas y hábitos con densidad operativa.</h2>
+        <p class="preview-desc">
+          Convierte cada entrega diaria en progreso medible de equipo: rachas sostenibles, niveles y reportes en tiempo real.
+        </p>
       </div>
 
-      <div class="form-group">
-        <label for="password" class="form-label">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          placeholder="••••••••"
-          class="form-input"
-          [class.input-error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
-          autocomplete="current-password"
-        />
-        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
-          <span class="field-error">La contraseña es requerida.</span>
-        }
+      <div class="preview-widgets">
+        <div class="preview-kpi">
+          <span class="preview-kpi-label">% CUMPLIMIENTO SEMANAL</span>
+          <div class="preview-kpi-row num">
+            <strong class="preview-kpi-val">92%</strong>
+            <span class="preview-kpi-delta">+180 XP hoy</span>
+          </div>
+          <div class="preview-bar"><div class="preview-bar-fill"></div></div>
+        </div>
+
+        <div class="preview-row-card">
+          <span class="preview-check">✓</span>
+          <span class="preview-row-title">Revisión de arquitectura del sprint</span>
+          <span class="preview-row-badge">Diaria</span>
+          <span class="preview-row-xp num">+50 XP</span>
+        </div>
+
+        <div class="preview-row-card">
+          <span class="preview-check pending"></span>
+          <span class="preview-row-title">Publicar métricas de cierre UTC</span>
+          <span class="preview-row-badge">Única</span>
+          <span class="preview-row-xp num">+100 XP</span>
+        </div>
       </div>
-
-      <app-button
-        type="submit"
-        variant="primary"
-        size="md"
-        [fullWidth]="true"
-        [isLoading]="(isLoading$ | async) ?? false"
-        [disabled]="((isLoading$ | async) ?? false) || loginForm.invalid"
-      >
-        Ingresar
-      </app-button>
-    </form>
-
-    <div class="auth-footer">
-      <span class="footer-text">¿No tienes una cuenta?</span>
-      <a routerLink="/auth/register" class="footer-link">Regístrate aquí</a>
     </div>
-  </div>
+  </aside>
 </div>

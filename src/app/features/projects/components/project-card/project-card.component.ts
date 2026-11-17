@@ -8,18 +8,20 @@ import {
 } from '@angular/core';
 import { Project } from '../../../../core/models/project.model';
 import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
+import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
 
 @Component({
   selector: 'app-project-card',
   standalone: true,
-  imports: [CommonModule, DatePipe, BadgeComponent, ProgressBarComponent],
+  imports: [CommonModule, DatePipe, BadgeComponent, IconComponent, ProgressBarComponent],
   templateUrl: './project-card.component.html',
   styleUrl: './project-card.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectCardComponent {
   @Input({ required: true }) project!: Project;
+  @Input() layout: 'list' | 'grid' = 'list';
   @Output() select = new EventEmitter<string>();
   @Output() edit = new EventEmitter<Project>();
   @Output() archive = new EventEmitter<Project>();

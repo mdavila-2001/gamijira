@@ -42,85 +42,97 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
       <ng-content></ng-content>
     </button>
   `,
-  styles: [`
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      border-radius: 6px;
-      font-family: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, opacity 0.15s;
-      box-sizing: border-box;
-      outline: none;
-    }
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .btn-full {
-      width: 100%;
-    }
-    /* Sizes */
-    .btn-sm {
-      font-size: 0.75rem;
-      padding: 0.35rem 0.75rem;
-    }
-    .btn-md {
-      font-size: 0.875rem;
-      padding: 0.625rem 1.15rem;
-    }
-    .btn-lg {
-      font-size: 1rem;
-      padding: 0.75rem 1.5rem;
-    }
-    /* Variants */
-    .btn-primary {
-      background-color: #6366F1;
-      border: 1px solid #6366F1;
-      color: #FFFFFF;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background-color: #4F46E5;
-    }
-    .btn-secondary {
-      background-color: transparent;
-      border: 1px solid #334155;
-      color: #E2E8F0;
-    }
-    .btn-secondary:hover:not(:disabled) {
-      background-color: #334155;
-      border-color: #475569;
-    }
-    .btn-outline {
-      background-color: transparent;
-      border: 1px solid #6366F1;
-      color: #818CF8;
-    }
-    .btn-outline:hover:not(:disabled) {
-      background-color: rgba(99, 102, 241, 0.12);
-    }
-    .btn-danger {
-      background-color: #DC2626;
-      border: 1px solid #DC2626;
-      color: #FFFFFF;
-    }
-    .btn-danger:hover:not(:disabled) {
-      background-color: #B91C1C;
-    }
-    .btn-ghost {
-      background-color: transparent;
-      border: 1px solid transparent;
-      color: #94A3B8;
-    }
-    .btn-ghost:hover:not(:disabled) {
-      background-color: #334155;
-      color: #F8FAFC;
-    }
-  `],
+  styles: [
+    `
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        border-radius: var(--radius-md);
+        font-family: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color var(--dur-fast) var(--ease),
+          border-color var(--dur-fast) var(--ease),
+          color var(--dur-fast) var(--ease),
+          opacity var(--dur-fast) var(--ease);
+        box-sizing: border-box;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-full {
+        width: 100%;
+      }
+      /* Sizes: 28px (sm), 32px (md), 36px (lg) */
+      .btn-sm {
+        height: var(--control-sm);
+        font-size: var(--text-xs);
+        padding: 0 var(--space-3);
+      }
+      .btn-md {
+        height: var(--control-md);
+        font-size: var(--text-sm);
+        padding: 0 var(--space-3);
+      }
+      .btn-lg {
+        height: var(--control-lg);
+        font-size: var(--text-md);
+        padding: 0 var(--space-4);
+      }
+      /* Variants */
+      .btn-primary {
+        background-color: var(--accent);
+        border: 1px solid var(--accent);
+        color: var(--text-on-accent);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+      .btn-secondary {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        color: var(--text-primary);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--bg-hover);
+        border-color: var(--border-strong);
+      }
+      .btn-outline {
+        background-color: transparent;
+        border: 1px solid var(--border-default);
+        color: var(--text-secondary);
+      }
+      .btn-outline:hover:not(:disabled) {
+        background-color: var(--bg-hover);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+      .btn-danger {
+        background-color: var(--danger);
+        border: 1px solid var(--danger);
+        color: var(--text-on-accent);
+      }
+      .btn-danger:hover:not(:disabled) {
+        background-color: var(--danger-hover);
+        border-color: var(--danger-hover);
+      }
+      .btn-ghost {
+        background-color: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover:not(:disabled) {
+        background-color: var(--bg-hover);
+        color: var(--text-primary);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonComponent {
@@ -139,4 +151,3 @@ export class ButtonComponent {
     }
   }
 }
-

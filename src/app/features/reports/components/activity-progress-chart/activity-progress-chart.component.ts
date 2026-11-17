@@ -11,6 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Chart, ChartConfiguration, ChartData, registerables } from 'chart.js';
+import { resolveChartTheme } from '../../utils/chart-theme';
 
 Chart.register(...registerables);
 
@@ -19,7 +20,7 @@ Chart.register(...registerables);
   standalone: true,
   imports: [CommonModule],
   templateUrl: './activity-progress-chart.component.html',
-  styleUrl: './activity-progress-chart.component.scss',
+  styleUrl: './activity-progress-chart.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActivityProgressChartComponent
@@ -66,6 +67,8 @@ export class ActivityProgressChartComponent
     const ctx = this.canvasRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
+    const theme = resolveChartTheme();
+
     const config: ChartConfiguration<'bar'> = {
       type: 'bar',
       data: this.data,
@@ -78,35 +81,42 @@ export class ActivityProgressChartComponent
             position: 'top',
             align: 'end',
             labels: {
-              color: '#94A3B8',
-              boxWidth: 12,
+              color: theme.textSecondary,
+              boxWidth: 10,
               font: {
-                family: 'Inter, sans-serif',
-                size: 12,
+                family: theme.fontSans,
+                size: 11,
               },
             },
+          },
+          tooltip: {
+            backgroundColor: theme.bgElevated,
+            borderColor: theme.borderDefault,
+            borderWidth: 1,
+            titleColor: theme.textSecondary,
+            bodyColor: theme.textSecondary,
           },
         },
         scales: {
           x: {
             stacked: true,
             ticks: {
-              color: '#94A3B8',
+              color: theme.textTertiary,
               precision: 0,
               font: { size: 11 },
             },
             grid: {
-              color: 'rgba(51, 65, 85, 0.2)',
+              color: theme.borderSubtle,
             },
           },
           y: {
             stacked: true,
             ticks: {
-              color: '#94A3B8',
+              color: theme.textTertiary,
               font: { size: 11 },
             },
             grid: {
-              color: 'rgba(51, 65, 85, 0.3)',
+              color: theme.borderSubtle,
             },
           },
         },

@@ -27,54 +27,99 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'projects',
-    canActivate: [authGuard, nonAdminGuard],
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./shared/components/organisms/app-shell/app-shell.component').then(
+        (m) => m.AppShellComponent
+      ),
     children: [
       {
-        path: '',
+        path: 'projects',
+        canActivate: [nonAdminGuard],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import(
+                './features/projects/components/projects-hub/projects-hub.component'
+              ).then((m) => m.ProjectsHubComponent),
+          },
+        ],
+      },
+      {
+        path: 'projects/:id',
+        pathMatch: 'full',
+        redirectTo: 'projects/:id/activities',
+      },
+      {
+        path: 'projects/:id/activities',
+        canActivate: [nonAdminGuard],
         loadComponent: () =>
           import(
-            './features/projects/components/projects-hub/projects-hub.component'
-          ).then((m) => m.ProjectsHubComponent),
+            './features/activities/components/workspace-activities/workspace-activities.component'
+          ).then((m) => m.WorkspaceActivitiesComponent),
+      },
+      {
+        path: 'projects/:id/reports',
+        canActivate: [nonAdminGuard],
+        loadComponent: () =>
+          import(
+            './features/reports/components/project-reports-container/project-reports-container.component'
+          ).then((m) => m.ProjectReportsContainerComponent),
+      },
+      {
+        path: 'my-activities',
+        canActivate: [nonAdminGuard],
+        loadComponent: () =>
+          import(
+            './features/activities/components/daily-focus/daily-focus.component'
+          ).then((m) => m.DailyFocusComponent),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/components/admin-page/admin-page.component').then(
+            (m) => m.AdminPageComponent
+          ),
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'stats',
+          },
+          {
+            path: 'stats',
+            loadComponent: () =>
+              import(
+                './features/admin/components/admin-stats/admin-stats.component'
+              ).then((m) => m.AdminStatsComponent),
+          },
+          {
+            path: 'users',
+            loadComponent: () =>
+              import(
+                './features/admin/components/admin-users/admin-users.component'
+              ).then((m) => m.AdminUsersComponent),
+          },
+          {
+            path: 'activities',
+            loadComponent: () =>
+              import(
+                './features/admin/components/admin-activities/admin-activities.component'
+              ).then((m) => m.AdminActivitiesComponent),
+          },
+          {
+            path: 'rules',
+            loadComponent: () =>
+              import(
+                './features/admin/components/admin-rules/admin-rules.component'
+              ).then((m) => m.AdminRulesComponent),
+          },
+        ],
       },
     ],
-  },
-  {
-    path: 'projects/:id',
-    pathMatch: 'full',
-    redirectTo: 'projects/:id/activities',
-  },
-  {
-    path: 'projects/:id/activities',
-    canActivate: [authGuard, nonAdminGuard],
-    loadComponent: () =>
-      import(
-        './features/activities/components/workspace-activities/workspace-activities.component'
-      ).then((m) => m.WorkspaceActivitiesComponent),
-  },
-  {
-    path: 'projects/:id/reports',
-    canActivate: [authGuard, nonAdminGuard],
-    loadComponent: () =>
-      import(
-        './features/reports/components/project-reports-container/project-reports-container.component'
-      ).then((m) => m.ProjectReportsContainerComponent),
-  },
-  {
-    path: 'my-activities',
-    canActivate: [authGuard, nonAdminGuard],
-    loadComponent: () =>
-      import(
-        './features/activities/components/daily-focus/daily-focus.component'
-      ).then((m) => m.DailyFocusComponent),
-  },
-  {
-    path: 'admin',
-    canActivate: [authGuard, adminGuard],
-    loadComponent: () =>
-      import('./features/admin/components/admin-page/admin-page.component').then(
-        (m) => m.AdminPageComponent
-      ),
   },
   {
     path: '**',

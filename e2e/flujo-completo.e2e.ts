@@ -42,12 +42,12 @@ async function register(page: Page, user: TestUser): Promise<void> {
   await expect(page).toHaveURL(/auth\/login/);
 }
 
-async function login(page: Page, email: string): Promise<void> {
+async function login(page: Page, email: string, expectedUrl = /\/projects$/): Promise<void> {
   await page.goto('/auth/login');
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page).toHaveURL(expectedUrl);
 }
 
 async function newSession(browser: Browser): Promise<Page> {
@@ -232,19 +232,13 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await memberPage.context().close();
   });
 
-  await test.step('el administrador SÍ ve el campo XP y define 300 XP', async () => {
-    const adminPage = await newSession(browser);
-    await login(adminPage, admin.email);
-    await adminPage.goto(`/projects/${projectId}/activities`);
-    await openDrawer(adminPage);
-    await expect(adminPage.locator('#xpReward')).toBeVisible();
-    await adminPage.locator('#title').fill(adminTitle);
-    await adminPage.locator('#xpReward').fill('300');
-    await shot(adminPage, 'drawer-admin-xp');
-    await submitDrawer(adminPage);
-    xp.admin = await completeAndReadXp(adminPage, adminTitle);
-    expect(xp.admin).toBeGreaterThanOrEqual(300);
-    await adminPage.context().close();
+  await test.step('crear actividad adicional cuyo XP ajustará el administrador desde /admin', async () => {
+    await ownerPage.goto(`/projects/${projectId}/activities`);
+    await openDrawer(ownerPage);
+    await expect(ownerPage.locator('#xpReward')).toHaveCount(0);
+    await ownerPage.locator('#title').fill(adminTitle);
+    await shot(ownerPage, 'drawer-admin-xp');
+    await submitDrawer(ownerPage);
   });
 
   await test.step('administración: solo admins entran; el backend rechaza a un usuario normal', async () => {
@@ -264,13 +258,22 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     expect(status).toBe(403);
   });
 
-  await test.step('administración: ajustar XP, cambiar rol y editar XP de actividades', async () => {
+  await test.step('administración: estadísticas, ajustar XP, cambiar rol y editar XP de actividades', async () => {
     const adminPage = await newSession(browser);
-    await login(adminPage, admin.email);
-    await adminPage.getByTestId('nav-admin').click();
-    await expect(adminPage).toHaveURL(/\/admin$/);
+    await login(adminPage, admin.email, /\/admin/);
+    await expect(adminPage.getByTestId('nav-admin')).toBeVisible();
+
+    // El guard nonAdminGuard redirige al SUPER_ADMIN de vuelta a /admin si intenta abrir proyectos.
+    await adminPage.goto(`/projects/${projectId}/activities`);
+    await expect(adminPage).toHaveURL(/\/admin/);
+
+    // --- Estadísticas (pestaña inicial) ---
+    await expect(adminPage.getByTestId('admin-stats-kpis')).toBeVisible();
+    await expect(adminPage.getByTestId('admin-stats-top-users')).toBeVisible();
+    await expect(adminPage.getByTestId('admin-stats-top-projects')).toBeVisible();
 
     // --- Usuarios ---
+    await adminPage.getByTestId('admin-tab-users').click();
     await adminPage.getByTestId('admin-user-search').fill(member.username);
     const memberRow = adminPage.getByTestId('admin-user-row').filter({ hasText: member.username });
     await expect(memberRow).toHaveCount(1);
@@ -303,7 +306,7 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await adminPage.getByTestId('admin-activity-search').fill(adminTitle);
     const activityRow = adminPage.getByTestId('admin-activity-row').filter({ hasText: adminTitle });
     await expect(activityRow).toHaveCount(1);
-    await expect(activityRow.getByTestId('activity-xp-input')).toHaveValue('300');
+    await expect(activityRow.getByTestId('activity-xp-input')).toHaveValue('50');
     await activityRow.getByTestId('activity-xp-input').fill('200');
     await activityRow.getByTestId('activity-xp-save').click();
     await expect(adminPage.getByTestId('admin-message')).toHaveText('XP de la actividad actualizado.');
@@ -355,6 +358,12 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await adminPage.context().close();
   });
 
+  await test.step('completar la actividad cuyo XP fue ajustado a 200 por el administrador', async () => {
+    await ownerPage.goto(`/projects/${projectId}/activities`);
+    xp.admin = await completeAndReadXp(ownerPage, adminTitle);
+    expect(xp.admin).toBeGreaterThanOrEqual(200);
+  });
+
   await test.step('reportes: gráficos visibles y XP total sin multiplicar por miembros', async () => {
     await ownerPage.goto(`/projects/${projectId}/activities`);
     const summaryResponse = ownerPage.waitForResponse((r) => r.url().includes('/reports/summary'));
@@ -382,9 +391,9 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     expect(summary.completedTasks).toBe(3);
 
     const byUser = new Map(members.map((m) => [m.username, m]));
-    expect(byUser.get(owner.username)?.totalXpContributed).toBe(xp.owner);
+    expect(byUser.get(owner.username)?.totalXpContributed).toBe(xp.owner + xp.admin);
     expect(byUser.get(member.username)?.totalXpContributed).toBe(xp.member);
-    expect(byUser.get(admin.username)?.totalXpContributed).toBe(xp.admin);
+    expect(byUser.get(admin.username)?.totalXpContributed).toBe(0);
 
     // Avance por actividad: una fila por actividad con lo programado y completado.
     const progress = (await (await activitiesResponse).json()) as {

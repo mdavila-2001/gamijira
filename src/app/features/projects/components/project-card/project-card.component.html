@@ -1,48 +1,84 @@
-<div class="project-card" (click)="onCardClick()" role="button" tabindex="0" (keydown.enter)="onCardClick()">
-  <!-- Header: Title and Role Badge -->
-  <div class="card-header">
-    <h3 class="project-title" [title]="project.name">{{ project.name }}</h3>
-    @if (project.myRole === 'OWNER') {
-      <app-badge variant="indigo" size="sm" class="badge-owner">Owner</app-badge>
-    } @else {
-      <app-badge variant="slate" size="sm" class="badge-member">{{ project.myRole }}</app-badge>
-    }
-  </div>
-
-  <!-- Description -->
-  <p class="project-description">
-    {{ project.description || 'Sin descripción proporcionada.' }}
-  </p>
-
-  <!-- Progress Bar -->
-  <div class="progress-section">
-    <div class="progress-info">
-      <span class="progress-label">Progreso de tareas</span>
-      <span class="progress-val">{{ progressPercentage }}%</span>
+<div
+  class="project-card"
+  [class.layout-grid]="layout === 'grid'"
+  (click)="onCardClick()"
+  role="button"
+  tabindex="0"
+  (keydown.enter)="onCardClick()"
+>
+  <!-- Col 1: Proyecto (Nombre + Descripción truncada) -->
+  <div class="col-project">
+    <div class="project-title-row">
+      <h3 class="project-title truncate" [title]="project.name">{{ project.name }}</h3>
+      @if (layout === 'grid') {
+        @if (project.myRole === 'OWNER') {
+          <app-badge variant="indigo" size="sm" class="badge-owner">Owner</app-badge>
+        } @else {
+          <app-badge variant="slate" size="sm" class="badge-member">{{ project.myRole }}</app-badge>
+        }
+      }
     </div>
-    <app-progress-bar [value]="progressPercentage" color="emerald" height="6px" />
+    <p class="project-description truncate">
+      {{ project.description || 'Sin descripción proporcionada.' }}
+    </p>
   </div>
 
-  @if (project.myRole === 'OWNER') {
-    <div class="card-actions" (keydown.enter)="$event.stopPropagation()">
-      <button type="button" class="card-action" data-testid="edit-project" (click)="onEdit($event)">Editar</button>
-      <button type="button" class="card-action danger" data-testid="archive-project" (click)="onArchive($event)">Archivar</button>
+  <!-- Col 2: Rol (visible en fila de lista) -->
+  @if (layout === 'list') {
+    <div class="col-role">
+      @if (project.myRole === 'OWNER') {
+        <app-badge variant="indigo" size="sm" class="badge-owner">Owner</app-badge>
+      } @else {
+        <app-badge variant="slate" size="sm" class="badge-member">{{ project.myRole }}</app-badge>
+      }
     </div>
   }
 
-  <!-- Footer: Members and Creation Date -->
-  <div class="card-footer">
-    <div class="meta-item">
-      <svg class="meta-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-      </svg>
-      <span>{{ project.membersCount }} {{ project.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
+  <!-- Col 3: Miembros -->
+  <div class="col-members num">
+    <app-icon name="users" [size]="13" />
+    <span>{{ project.membersCount }}</span>
+  </div>
+
+  <!-- Col 4: Progreso -->
+  <div class="col-progress">
+    <div class="progress-bar-cell">
+      <app-progress-bar [value]="progressPercentage" color="emerald" height="4px" />
     </div>
-    <div class="meta-item">
-      <svg class="meta-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-      <span>{{ project.createdAt | date:'mediumDate' }}</span>
-    </div>
+    <span class="progress-val num">{{ progressPercentage }}%</span>
+    <span class="progress-counts num">
+      {{ project.completedTasksCount ?? 0 }}/{{ project.totalTasksCount ?? 0 }}
+    </span>
+  </div>
+
+  <!-- Col 5: Creado -->
+  <div class="col-date num">
+    <span>{{ project.createdAt | date:'yyyy-MM-dd' }}</span>
+  </div>
+
+  <!-- Col 6: Acciones -->
+  <div class="col-actions" (keydown.enter)="$event.stopPropagation()">
+    @if (project.myRole === 'OWNER') {
+      <button
+        type="button"
+        class="card-action"
+        data-testid="edit-project"
+        (click)="onEdit($event)"
+        title="Editar proyecto"
+      >
+        Editar
+      </button>
+      <button
+        type="button"
+        class="card-action danger"
+        data-testid="archive-project"
+        (click)="onArchive($event)"
+        title="Archivar proyecto"
+      >
+        Archivar
+      </button>
+    } @else {
+      <span class="action-hint">Abrir →</span>
+    }
   </div>
 </div>

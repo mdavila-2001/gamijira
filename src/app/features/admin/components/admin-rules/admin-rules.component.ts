@@ -14,83 +14,108 @@ import { levelForXp, streakMultiplier, xpForLevel } from '../../utils/rules-prev
   imports: [ReactiveFormsModule, AsyncPipe],
   template: `
     @if (settings()) {
-    <form [formGroup]="form" (ngSubmit)="save()" class="rules" novalidate>
-      <div class="field">
-        <label for="streakBonusPerDay">Bono de XP por día de racha</label>
-        <input
-          id="streakBonusPerDay"
-          type="number"
-          step="0.01"
-          min="0"
-          max="0.5"
-          formControlName="streakBonusPerDay"
-        />
-        <small>0.05 equivale a +5 % por cada día de racha (máximo 0.5).</small>
+      <div class="rules-layout">
+        <form [formGroup]="form" (ngSubmit)="save()" class="rules-panel" novalidate>
+          <div class="panel-head">
+            <h3>Parámetros del motor de XP</h3>
+          </div>
+
+          <div class="panel-body">
+            <div class="field">
+              <label for="streakBonusPerDay">Bono de XP por día de racha</label>
+              <input
+                id="streakBonusPerDay"
+                type="number"
+                step="0.01"
+                min="0"
+                max="0.5"
+                class="ui-input num"
+                formControlName="streakBonusPerDay"
+              />
+              <small>0.05 equivale a +5 % por cada día de racha (máximo 0.5).</small>
+            </div>
+
+            <div class="field">
+              <label for="maxStreakDays">Días de racha con bono máximo</label>
+              <input
+                id="maxStreakDays"
+                type="number"
+                step="1"
+                min="1"
+                max="60"
+                class="ui-input num"
+                formControlName="maxStreakDays"
+              />
+              <small>A partir de estos días el bono ya no sigue creciendo.</small>
+            </div>
+
+            <div class="field">
+              <label for="levelFactor">Factor de nivel</label>
+              <input
+                id="levelFactor"
+                type="number"
+                step="0.01"
+                min="0.01"
+                max="1"
+                class="ui-input num"
+                formControlName="levelFactor"
+              />
+              <small>Nivel = parte entera de (factor × √XP) + 1. Un factor mayor sube de nivel más rápido.</small>
+            </div>
+
+            @if (form.invalid) {
+              <p class="invalid">Revisa los valores: bono 0–0.5, días 1–60 y factor 0.01–1.</p>
+            }
+
+            <div class="form-footer">
+              <button
+                type="submit"
+                class="btn primary"
+                data-testid="rules-save"
+                [disabled]="form.invalid || form.pristine || (saving$ | async)"
+              >
+                Guardar reglas
+              </button>
+              <p class="note">
+                Si cambias el factor de nivel, el nivel de todos los usuarios se recalcula con su XP actual.
+              </p>
+            </div>
+          </div>
+        </form>
+
+        <aside class="preview-panel" data-testid="rules-preview">
+          <div class="panel-head">
+            <h3>Vista previa</h3>
+          </div>
+
+          <div class="preview-tables">
+            <div class="preview-block">
+              <span class="block-label">Multiplicadores por racha</span>
+              <ul class="preview-list num">
+                @for (streak of [1, 5, 10]; track streak) {
+                  <li>Racha de {{ streak }} {{ streak === 1 ? 'día' : 'días' }}: XP × {{ multiplier(streak) }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="preview-block">
+              <span class="block-label">Umbrales de XP por nivel</span>
+              <ul class="preview-list num">
+                @for (level of [2, 5, 10]; track level) {
+                  <li>Nivel {{ level }} desde {{ xpFor(level) }} XP</li>
+                }
+              </ul>
+            </div>
+
+            <p class="note num">100 XP = nivel {{ levelAt(100) }}, 1000 XP = nivel {{ levelAt(1000) }}</p>
+          </div>
+        </aside>
       </div>
-
-      <div class="field">
-        <label for="maxStreakDays">Días de racha con bono máximo</label>
-        <input id="maxStreakDays" type="number" step="1" min="1" max="60" formControlName="maxStreakDays" />
-        <small>A partir de estos días el bono ya no sigue creciendo.</small>
-      </div>
-
-      <div class="field">
-        <label for="levelFactor">Factor de nivel</label>
-        <input id="levelFactor" type="number" step="0.01" min="0.01" max="1" formControlName="levelFactor" />
-        <small>Nivel = parte entera de (factor × √XP) + 1. Un factor mayor sube de nivel más rápido.</small>
-      </div>
-
-      @if (form.invalid) {
-        <p class="invalid">Revisa los valores: bono 0–0.5, días 1–60 y factor 0.01–1.</p>
-      }
-
-      <button
-        type="submit"
-        class="btn primary"
-        data-testid="rules-save"
-        [disabled]="form.invalid || form.pristine || (saving$ | async)"
-      >
-        Guardar reglas
-      </button>
-      <p class="note">
-        Si cambias el factor de nivel, el nivel de todos los usuarios se recalcula con su XP actual.
-      </p>
-    </form>
-
-    <aside class="preview" data-testid="rules-preview">
-      <h3>Vista previa</h3>
-      <ul>
-        @for (streak of [1, 5, 10]; track streak) {
-          <li>Racha de {{ streak }} {{ streak === 1 ? 'día' : 'días' }}: XP × {{ multiplier(streak) }}</li>
-        }
-      </ul>
-      <ul>
-        @for (level of [2, 5, 10]; track level) {
-          <li>Nivel {{ level }} desde {{ xpFor(level) }} XP</li>
-        }
-      </ul>
-      <p class="note">100 XP = nivel {{ levelAt(100) }}, 1000 XP = nivel {{ levelAt(1000) }}</p>
-    </aside>
     } @else {
       <p class="note" data-testid="rules-loading">Cargando reglas...</p>
     }
   `,
-  styles: [
-    `
-      :host { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-      .rules, .preview { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; }
-      .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
-      .field label { font-weight: 600; font-size: 0.85rem; }
-      .field input { padding: 0.5rem 0.7rem; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; max-width: 200px; }
-      .field small, .note { color: #94a3b8; font-size: 0.75rem; }
-      .invalid { color: #fca5a5; font-size: 0.8rem; }
-      .btn { background: #6366f1; border: 1px solid #6366f1; color: #fff; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; }
-      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-      .preview h3 { margin: 0 0 0.75rem; font-size: 1rem; }
-      .preview ul { margin: 0 0 0.75rem; padding-left: 1.1rem; color: #cbd5e1; font-size: 0.85rem; }
-      @media (max-width: 800px) { :host { grid-template-columns: 1fr; } }
-    `,
-  ],
+  styleUrl: './admin-rules.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminRulesComponent {

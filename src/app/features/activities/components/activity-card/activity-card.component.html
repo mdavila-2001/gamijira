@@ -1,5 +1,5 @@
 <div class="activity-card" [class.completed]="isCompleted">
-  <!-- Atom Checkbox -->
+  <!-- Casilla de completar -->
   <app-checkbox
     class="checkbox-btn"
     [checked]="isCompleted"
@@ -9,47 +9,43 @@
     (toggled)="onCompleteClick()"
   />
 
-  <!-- Center Content -->
+  <!-- Título y descripción breve en línea -->
   <div class="activity-content">
     <div class="title-row">
-      <h4 class="activity-title" [class.strike]="isCompleted">
+      <h4 class="activity-title truncate" [class.strike]="isCompleted" [title]="activity.title">
         {{ activity.title }}
       </h4>
-    </div>
-
-    @if (activity.description) {
-      <p class="activity-description" [class.strike]="isCompleted">
-        {{ activity.description }}
-      </p>
-    }
-
-    <!-- Badges Row -->
-    <div class="badges-row">
-      <app-badge variant="sky" size="sm">{{ typeLabel }}</app-badge>
-
-      <app-badge variant="amber" size="sm">
-        +{{ isCompleted && activity.xpEarned ? activity.xpEarned : activity.xpReward }} XP
-      </app-badge>
-
-      @if (activity.dueDate && !isCompleted) {
-        <app-badge variant="slate" size="sm">
-          <svg class="badge-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          {{ activity.dueDate }}
-        </app-badge>
-      }
-
-      @if (activity.assignedUsername) {
-        <div class="assignee-wrap" [title]="'Asignado a ' + activity.assignedUsername">
-          <app-avatar [name]="activity.assignedUsername" size="sm" />
-          <span class="assignee-name">{{ activity.assignedUsername }}</span>
-        </div>
+      @if (activity.description) {
+        <span class="activity-description truncate" [class.strike]="isCompleted">
+          — {{ activity.description }}
+        </span>
       }
     </div>
   </div>
 
-  <!-- Right Action / Status -->
+  <!-- Metadatos compactos a la derecha -->
+  <div class="badges-row">
+    <app-badge variant="slate" size="sm">{{ typeLabel }}</app-badge>
+
+    @if (activity.dueDate && !isCompleted) {
+      <span class="due-date num" [title]="'Fecha límite: ' + activity.dueDate">
+        {{ activity.dueDate }}
+      </span>
+    }
+
+    @if (activity.assignedUsername) {
+      <div class="assignee-wrap" [title]="'Asignado a ' + activity.assignedUsername">
+        <app-avatar [name]="activity.assignedUsername" size="xs" />
+        <span class="assignee-name truncate">{{ activity.assignedUsername }}</span>
+      </div>
+    }
+
+    <span class="xp-pill num">
+      +{{ isCompleted && activity.xpEarned ? activity.xpEarned : activity.xpReward }} XP
+    </span>
+  </div>
+
+  <!-- Acción Completar / Estado Completada -->
   <div class="activity-action">
     @if (isCompleted) {
       <span class="status-completed">
@@ -61,15 +57,12 @@
     } @else {
       <app-button
         class="btn-complete"
-        variant="outline"
+        variant="secondary"
         size="sm"
         [isLoading]="isCompleting"
         [disabled]="isCompleting || !canComplete"
         (clicked)="onCompleteClick()"
       >
-        <svg class="check-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-        </svg>
         <span>Completar</span>
       </app-button>
     }

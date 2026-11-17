@@ -17,45 +17,48 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
       aria-label="Cargando"
     ></span>
   `,
-  styles: [`
-    .spinner {
-      display: inline-block;
-      border-radius: 50%;
-      border-style: solid;
-      animation: spin 0.6s linear infinite;
-      box-sizing: border-box;
-      vertical-align: middle;
-    }
-    .spinner-sm {
-      width: 14px;
-      height: 14px;
-      border-width: 2px;
-    }
-    .spinner-md {
-      width: 20px;
-      height: 20px;
-      border-width: 2.5px;
-    }
-    .spinner-white {
-      border-color: rgba(255, 255, 255, 0.3);
-      border-top-color: #FFFFFF;
-    }
-    .spinner-emerald {
-      border-color: rgba(16, 185, 129, 0.3);
-      border-top-color: #10B981;
-    }
-    .spinner-indigo {
-      border-color: rgba(99, 102, 241, 0.3);
-      border-top-color: #6366F1;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-  `],
+  styles: [
+    `
+      .spinner {
+        display: inline-block;
+        border-radius: var(--radius-full);
+        border-style: solid;
+        animation: spin 0.6s linear infinite;
+        box-sizing: border-box;
+        vertical-align: middle;
+      }
+      .spinner-sm {
+        width: 14px;
+        height: 14px;
+        border-width: 2px;
+      }
+      .spinner-md {
+        width: 18px;
+        height: 18px;
+        border-width: 2px;
+      }
+      .spinner-white {
+        border-color: var(--border-strong);
+        border-top-color: var(--text-on-accent);
+      }
+      .spinner-emerald {
+        border-color: var(--success-border);
+        border-top-color: var(--success);
+      }
+      .spinner-indigo {
+        border-color: var(--accent-border);
+        border-top-color: var(--accent);
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpinnerComponent {
   @Input() size: 'sm' | 'md' = 'sm';
   @Input() color: 'white' | 'emerald' | 'indigo' = 'white';
 }
-

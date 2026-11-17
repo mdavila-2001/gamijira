@@ -49,84 +49,94 @@ import {
       </div>
     }
   `,
-  styles: [`
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.8);
-      display: flex;
-      justify-content: flex-end;
-      z-index: 100;
-      box-sizing: border-box;
-    }
-    .drawer-panel {
-      height: 100vh;
-      background-color: #1E293B;
-      border-left: 1px solid #334155;
-      display: flex;
-      flex-direction: column;
-      box-sizing: border-box;
-      overflow-y: auto;
-    }
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 1.5rem 1.5rem 1rem 1.5rem;
-      border-bottom: 1px solid #334155;
-      gap: 1rem;
-    }
-    .drawer-title {
-      margin: 0 0 0.25rem 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #F8FAFC;
-      letter-spacing: -0.01em;
-    }
-    .drawer-subtitle {
-      margin: 0;
-      font-size: 0.8125rem;
-      color: #94A3B8;
-      line-height: 1.4;
-    }
-    .btn-close {
-      background: transparent;
-      border: none;
-      color: #94A3B8;
-      cursor: pointer;
-      padding: 0.375rem;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease-in-out;
-    }
-    .btn-close:hover:not(:disabled) {
-      color: #F8FAFC;
-      background-color: #334155;
-    }
-    .btn-close:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .close-icon {
-      width: 20px;
-      height: 20px;
-    }
-    .drawer-body {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      box-sizing: border-box;
-    }
-  `],
+  styles: [
+    `
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: var(--backdrop-bg);
+        display: flex;
+        justify-content: flex-end;
+        z-index: 100;
+        box-sizing: border-box;
+      }
+      .drawer-panel {
+        height: 100vh;
+        background-color: var(--bg-elevated);
+        border-left: 1px solid var(--border-default);
+        box-shadow: var(--shadow-overlay);
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        overflow-y: auto;
+      }
+      .drawer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: var(--space-4) var(--space-5);
+        border-bottom: 1px solid var(--border-subtle);
+        gap: var(--space-3);
+        position: sticky;
+        top: 0;
+        background-color: var(--bg-elevated);
+        z-index: 2;
+      }
+      .drawer-title {
+        margin: 0 0 2px 0;
+        font-size: var(--text-lg);
+        line-height: var(--leading-lg);
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .drawer-subtitle {
+        margin: 0;
+        font-size: var(--text-xs);
+        color: var(--text-secondary);
+        line-height: var(--leading-xs);
+      }
+      .btn-close {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-tertiary);
+        cursor: pointer;
+        width: var(--control-sm);
+        height: var(--control-sm);
+        border-radius: var(--radius-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          color var(--dur-fast) var(--ease),
+          background-color var(--dur-fast) var(--ease);
+      }
+      .btn-close:hover:not(:disabled) {
+        color: var(--text-primary);
+        background-color: var(--bg-hover);
+      }
+      .btn-close:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .close-icon {
+        width: 16px;
+        height: 16px;
+      }
+      .drawer-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        box-sizing: border-box;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DrawerComponent {
   @Input() isOpen = false;
   @Input() title = '';
   @Input() subtitle?: string;
-  @Input() width = '440px';
+  @Input() width = '480px';
   @Input() isSubmitting = false;
 
   @Output() close = new EventEmitter<void>();
@@ -148,4 +158,3 @@ export class DrawerComponent {
     }
   }
 }
-

@@ -60,68 +60,71 @@ export type AlertVariant = 'error' | 'success' | 'warning' | 'info';
       }
     </div>
   `,
-  styles: [`
-    .alert {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.75rem 1rem;
-      border-radius: 6px;
-      font-size: 0.875rem;
-      line-height: 1.45;
-      box-sizing: border-box;
-      margin-bottom: 1rem;
-    }
-    .alert-icon-wrap {
-      flex-shrink: 0;
-      margin-top: 0.125rem;
-    }
-    .alert-icon {
-      width: 18px;
-      height: 18px;
-    }
-    .alert-body {
-      flex: 1;
-    }
-    .btn-dismiss {
-      background: transparent;
-      border: none;
-      color: inherit;
-      opacity: 0.7;
-      cursor: pointer;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      transition: opacity 0.15s;
-    }
-    .btn-dismiss:hover {
-      opacity: 1;
-    }
-    .dismiss-icon {
-      width: 16px;
-      height: 16px;
-    }
-    .alert-error {
-      background-color: #450A0A;
-      border: 1px solid #DC2626;
-      color: #FECACA;
-    }
-    .alert-success {
-      background-color: #064E3B;
-      border: 1px solid #059669;
-      color: #A7F3D0;
-    }
-    .alert-warning {
-      background-color: #451A03;
-      border: 1px solid #D97706;
-      color: #FDE68A;
-    }
-    .alert-info {
-      background-color: #082F49;
-      border: 1px solid #0284C7;
-      color: #BAE6FD;
-    }
-  `],
+  styles: [
+    `
+      .alert {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm);
+        line-height: var(--leading-sm);
+        box-sizing: border-box;
+      }
+      .alert-icon-wrap {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .alert-icon {
+        width: 16px;
+        height: 16px;
+      }
+      .alert-body {
+        flex: 1;
+      }
+      .btn-dismiss {
+        background: transparent;
+        border: none;
+        color: inherit;
+        opacity: 0.7;
+        cursor: pointer;
+        padding: var(--space-1);
+        border-radius: var(--radius-sm);
+        display: inline-flex;
+        align-items: center;
+        transition: opacity var(--dur-fast) var(--ease);
+      }
+      .btn-dismiss:hover {
+        opacity: 1;
+      }
+      .dismiss-icon {
+        width: 14px;
+        height: 14px;
+      }
+      .alert-error {
+        background-color: var(--danger-subtle);
+        border: 1px solid var(--danger-border);
+        color: var(--danger);
+      }
+      .alert-success {
+        background-color: var(--success-subtle);
+        border: 1px solid var(--success-border);
+        color: var(--success);
+      }
+      .alert-warning {
+        background-color: var(--warning-subtle);
+        border: 1px solid var(--warning-border);
+        color: var(--warning);
+      }
+      .alert-info {
+        background-color: var(--info-subtle);
+        border: 1px solid var(--info-border);
+        color: var(--info);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AlertComponent {
@@ -129,4 +132,3 @@ export class AlertComponent {
   @Input() dismissible = false;
   @Output() dismiss = new EventEmitter<void>();
 }
-

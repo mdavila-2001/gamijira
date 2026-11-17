@@ -23,38 +23,39 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
       ></div>
     </div>
   `,
-  styles: [`
-    .progress-track {
-      width: 100%;
-      background-color: #0F172A;
-      border-radius: 3px;
-      overflow: hidden;
-      box-sizing: border-box;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width 0.3s ease;
-    }
-    .fill-emerald {
-      background-color: #10B981;
-    }
-    .fill-indigo {
-      background-color: #6366F1;
-    }
-    .fill-amber {
-      background-color: #F59E0B;
-    }
-  `],
+  styles: [
+    `
+      .progress-track {
+        width: 100%;
+        background-color: var(--bg-active);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: var(--radius-sm);
+        transition: width var(--dur-base) var(--ease);
+      }
+      .fill-emerald {
+        background-color: var(--success);
+      }
+      .fill-indigo {
+        background-color: var(--accent);
+      }
+      .fill-amber {
+        background-color: var(--warning);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgressBarComponent {
   @Input() value = 0;
   @Input() color: 'emerald' | 'indigo' | 'amber' = 'emerald';
-  @Input() height = '6px';
+  @Input() height = '4px';
 
   get clampedValue(): number {
     return Math.min(100, Math.max(0, Math.round(this.value)));
   }
 }
-

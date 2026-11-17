@@ -8,6 +8,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   template: `
     <span
       class="avatar"
+      [class.avatar-xs]="size === 'xs'"
       [class.avatar-sm]="size === 'sm'"
       [class.avatar-md]="size === 'md'"
       [title]="name"
@@ -15,34 +16,42 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
       {{ initials }}
     </span>
   `,
-  styles: [`
-    .avatar {
-      border-radius: 50%;
-      background-color: #6366F1;
-      color: #FFFFFF;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      flex-shrink: 0;
-    }
-    .avatar-sm {
-      width: 20px;
-      height: 20px;
-      font-size: 0.625rem;
-    }
-    .avatar-md {
-      width: 32px;
-      height: 32px;
-      font-size: 0.8125rem;
-    }
-  `],
+  styles: [
+    `
+      .avatar {
+        border-radius: var(--radius-full);
+        background-color: var(--accent-subtle);
+        border: 1px solid var(--accent-border);
+        color: var(--accent);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        flex-shrink: 0;
+      }
+      .avatar-xs {
+        width: 16px;
+        height: 16px;
+        font-size: var(--text-2xs);
+      }
+      .avatar-sm {
+        width: 20px;
+        height: 20px;
+        font-size: var(--text-2xs);
+      }
+      .avatar-md {
+        width: 28px;
+        height: 28px;
+        font-size: var(--text-xs);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvatarComponent {
   @Input() name = '';
-  @Input() size: 'sm' | 'md' = 'sm';
+  @Input() size: 'xs' | 'sm' | 'md' = 'sm';
 
   get initials(): string {
     if (!this.name) return 'NA';
@@ -53,4 +62,3 @@ export class AvatarComponent {
     return this.name.slice(0, 2).toUpperCase();
   }
 }
-

@@ -7,14 +7,18 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { map } from 'rxjs';
 import { CreateProjectPayload, Project } from '../../../../core/models/project.model';
+import { ProjectsViewMode, UiActions } from '../../../../core/state/ui/ui.actions';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
-import { NavbarComponent } from '../../../../shared/components/organisms/navbar/navbar.component';
+import { PageHeaderComponent } from '../../../../shared/components/molecules/page-header/page-header.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
 import {
@@ -36,10 +40,12 @@ import { ProjectCardComponent } from '../project-card/project-card.component';
   imports: [
     CommonModule,
     AsyncPipe,
-    NavbarComponent,
+    FormsModule,
+    PageHeaderComponent,
     AlertComponent,
     EmptyStateComponent,
     ButtonComponent,
+    IconComponent,
     ProjectCardComponent,
     CreateProjectModalComponent,
   ],
@@ -60,6 +66,20 @@ export class ProjectsHubComponent implements OnInit {
 
   readonly isModalOpen = signal(false);
   readonly editingProject = signal<Project | null>(null);
+  readonly searchQuery = signal('');
+  readonly viewMode = signal<ProjectsViewMode>('list');
+
+  readonly filteredProjects$ = this.projects$.pipe(
+    map((projects) => {
+      const q = this.searchQuery().trim().toLowerCase();
+      if (!q) return projects;
+      return projects.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.description ?? '').toLowerCase().includes(q)
+      );
+    })
+  );
 
   constructor() {
     this.actions$
@@ -75,6 +95,11 @@ export class ProjectsHubComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.dispatch(ProjectsPageActions.enter());
+  }
+
+  setViewMode(mode: ProjectsViewMode): void {
+    this.viewMode.set(mode);
+    this.store.dispatch(UiActions.setProjectsViewMode({ mode }));
   }
 
   openCreateModal(): void {

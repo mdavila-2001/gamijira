@@ -8,7 +8,7 @@ export type KpiStatusColor = 'emerald' | 'amber' | 'indigo' | 'orange';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './kpi-stat-card.component.html',
-  styleUrl: './kpi-stat-card.component.scss',
+  styleUrl: './kpi-stat-card.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KpiStatCardComponent {
@@ -17,5 +17,5 @@ export class KpiStatCardComponent {
   @Input() subtitle?: string;
   @Input() iconName: string = 'Activity';
   @Input() statusColor: KpiStatusColor = 'indigo';
+  @Input() primary = false;
 }
-

@@ -1,197 +1,173 @@
 <div class="workspace-container">
-  <!-- Organism Navbar -->
-  <app-navbar
-    [user]="user$ | async"
-    activeTab="projects"
-    backUrl="/projects"
-    (logout)="logout()"
-  />
+  <app-page-header
+    title="Actividades"
+    [breadcrumbs]="breadcrumbs()"
+  >
+    <div actions class="header-actions-group">
+      <app-button variant="secondary" size="sm" (clicked)="openMembersModal()">
+        <app-icon name="users" [size]="14" />
+        <span>Miembros</span>
+      </app-button>
 
-  <!-- Level-Up Non-Intrusive Notification Banner -->
+      <app-button variant="secondary" size="sm" (clicked)="goToReports()">
+        <app-icon name="bar-chart-2" [size]="14" />
+        <span>Ver Reportes</span>
+      </app-button>
+
+      @if (canEdit()) {
+        <app-button variant="primary" size="sm" (clicked)="openDrawer()">
+          <app-icon name="plus" [size]="14" />
+          <span>Nueva Actividad</span>
+        </app-button>
+      }
+    </div>
+  </app-page-header>
+
   @if (levelUpInfo$ | async; as lvl) {
-    <div class="levelup-banner">
+    <div class="levelup-toast" role="status">
       <div class="levelup-content">
-        <span class="levelup-trophy">🏆</span>
-        <div>
+        <app-icon name="award" [size]="16" />
+        <div class="levelup-text">
           <strong class="levelup-title">¡Subiste de Nivel!</strong>
-          <span class="levelup-desc">Ahora eres Nivel {{ lvl.level }} con {{ lvl.totalXp }} XP acumulados.</span>
+          <span class="levelup-desc num">Nivel {{ lvl.level }} · {{ lvl.totalXp }} XP</span>
         </div>
       </div>
-      <app-button variant="primary" size="sm" (clicked)="dismissLevelUp()">
+      <app-button variant="secondary" size="sm" (clicked)="dismissLevelUp()">
         Continuar
       </app-button>
     </div>
   }
 
-  <!-- Main View -->
-  <main class="content-container">
-    <!-- Board Header -->
-    <div class="page-header">
-      <div>
-        <div class="breadcrumb">
-          <a routerLink="/projects" class="breadcrumb-link">Proyectos</a>
-          <span class="breadcrumb-sep">/</span>
-          <span class="breadcrumb-current">Actividades</span>
-        </div>
-        <h1 class="page-title">Tablero Operativo</h1>
-        <p class="page-subtitle">Monitorea y completa las actividades diarias del proyecto</p>
+  <main class="view-body">
+    <!-- Barra de filtros y resumen compacto de progreso -->
+    <div class="toolbar-row">
+      <div class="segmented-bar" role="tablist" aria-label="Filtro de actividades">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="currentFilter() === 'ALL'"
+          (click)="setFilter('ALL')"
+        >
+          <span>Hoy</span>
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="currentFilter() === 'PENDING'"
+          (click)="setFilter('PENDING')"
+        >
+          <span>Pendientes</span>
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="currentFilter() === 'COMPLETED'"
+          (click)="setFilter('COMPLETED')"
+        >
+          <span>Completadas</span>
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          data-testid="tab-schedule"
+          [class.active]="currentFilter() === 'SCHEDULE'"
+          (click)="setFilter('SCHEDULE')"
+        >
+          <span>Programación</span>
+        </button>
       </div>
 
-      <div class="header-actions-group">
-        <app-button variant="outline" size="md" (clicked)="openMembersModal()">
-          <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <span>Miembros</span>
-        </app-button>
-
-        <app-button variant="secondary" size="md" (clicked)="goToReports()">
-          <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          <span>Ver Reportes</span>
-        </app-button>
-
-        @if (canEdit()) {
-        <app-button variant="primary" size="md" (clicked)="openDrawer()">
-          <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Nueva Actividad</span>
-        </app-button>
-        }
-      </div>
-    </div>
-
-    <!-- Progress Stats Card with ProgressBar atom -->
-    @if (stats$ | async; as stats) {
-      @if (stats.total > 0) {
-        <div class="progress-card">
-          <div class="progress-meta">
-            <span class="progress-text">
-              Avance del equipo: <strong>{{ stats.completed }} de {{ stats.total }} tareas completadas</strong>
+      @if (stats$ | async; as stats) {
+        @if (stats.total > 0) {
+          <div class="inline-progress">
+            <span class="progress-summary num">
+              {{ stats.completed }} / {{ stats.total }} · <strong>{{ stats.percentage }}%</strong>
             </span>
-            <span class="progress-pct">{{ stats.percentage }}%</span>
+            <div class="inline-bar-wrap">
+              <app-progress-bar [value]="stats.percentage" color="emerald" height="4px" />
+            </div>
           </div>
-          <app-progress-bar [value]="stats.percentage" color="emerald" height="6px" />
-        </div>
+        }
       }
-    }
-
-    <!-- Filter Tabs -->
-    <div class="filter-tabs">
-      <button
-        type="button"
-        class="filter-tab"
-        [class.active]="currentFilter() === 'ALL'"
-        (click)="setFilter('ALL')"
-      >
-        Hoy
-      </button>
-      <button
-        type="button"
-        class="filter-tab"
-        [class.active]="currentFilter() === 'PENDING'"
-        (click)="setFilter('PENDING')"
-      >
-        Pendientes
-      </button>
-      <button
-        type="button"
-        class="filter-tab"
-        [class.active]="currentFilter() === 'COMPLETED'"
-        (click)="setFilter('COMPLETED')"
-      >
-        Completadas
-      </button>
-      <button
-        type="button"
-        class="filter-tab"
-        data-testid="tab-schedule"
-        [class.active]="currentFilter() === 'SCHEDULE'"
-        (click)="setFilter('SCHEDULE')"
-      >
-        Programación
-      </button>
     </div>
 
-    <!-- Alert error molecule -->
     @if (error$ | async; as err) {
       <app-alert variant="error">{{ err }}</app-alert>
     }
 
     @if (currentFilter() === 'SCHEDULE') {
-      <!-- Todas las actividades del proyecto con su programación -->
       @if (isLoadingSchedule$ | async) {
         <p class="schedule-empty">Cargando programación...</p>
       } @else if ((schedule$ | async)?.length === 0) {
         <p class="schedule-empty">Este proyecto no tiene actividades registradas.</p>
       } @else {
-        <div class="schedule-list" data-testid="schedule-list">
-          @for (a of (schedule$ | async); track a.activityId) {
-            <div class="schedule-row" data-testid="schedule-row">
-              <div class="schedule-main">
-                <span class="schedule-title">{{ a.title }}</span>
-                <span class="schedule-when">{{ describeSchedule(a) }}</span>
-              </div>
-              <div class="schedule-meta">
-                <span>{{ a.assignedUsername ? '@' + a.assignedUsername : 'Sin asignar' }}</span>
-                <span class="schedule-xp">{{ a.xpReward }} XP</span>
-              </div>
-            </div>
-          }
+        <div class="dense-table-wrap" data-testid="schedule-list">
+          <table class="dense-table">
+            <thead>
+              <tr>
+                <th>Actividad</th>
+                <th>Programación</th>
+                <th>Asignado</th>
+                <th class="col-num">XP</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of (schedule$ | async); track a.activityId) {
+                <tr class="schedule-row" data-testid="schedule-row">
+                  <td class="schedule-title">{{ a.title }}</td>
+                  <td class="schedule-when num">{{ describeSchedule(a) }}</td>
+                  <td>{{ a.assignedUsername ? '@' + a.assignedUsername : 'Sin asignar' }}</td>
+                  <td class="col-num schedule-xp">{{ a.xpReward }} XP</td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       }
     } @else {
-    <!-- Loading Skeleton -->
-    @if (isLoading$ | async) {
-      <div class="activities-list">
-        @for (i of [1, 2, 3, 4]; track i) {
-          <div class="skeleton-activity">
-            <div class="skeleton-box skeleton-check"></div>
-            <div class="skeleton-body">
+      @if (isLoading$ | async) {
+        <div class="activities-panel">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="skeleton-activity">
+              <div class="skeleton-box skeleton-check"></div>
               <div class="skeleton-box skeleton-title"></div>
-              <div class="skeleton-box skeleton-sub"></div>
+              <div class="skeleton-box skeleton-btn"></div>
             </div>
-            <div class="skeleton-box skeleton-btn"></div>
+          }
+        </div>
+      } @else {
+        @if ((filteredActivities$ | async)?.length === 0) {
+          <app-empty-state
+            title="Sin actividades en este filtro"
+            [description]="
+              currentFilter() === 'ALL'
+                ? (canEdit()
+                    ? 'Este proyecto no tiene actividades registradas aún. Crea la primera para comenzar a sumar puntos.'
+                    : 'Este proyecto no tiene actividades registradas aún.')
+                : (currentFilter() === 'PENDING'
+                    ? 'No hay tareas pendientes por resolver.'
+                    : 'Aún no has completado actividades en este ciclo.')
+            "
+            [actionLabel]="currentFilter() === 'ALL' && canEdit() ? '+ Crear Primera Actividad' : undefined"
+            icon="checklist"
+            (actionClick)="openDrawer()"
+          />
+        } @else {
+          <div class="activities-panel">
+            @for (item of (filteredActivities$ | async); track item.activityId) {
+              <app-activity-card
+                [activity]="item"
+                [isCompleting]="isItemCompleting(item.activityId, completingIds$ | async)"
+                [canComplete]="canComplete(item)"
+                (complete)="handleComplete($event)"
+              />
+            }
           </div>
         }
-      </div>
-    } @else {
-      <!-- Activities List or Empty State Molecule -->
-      @if ((filteredActivities$ | async)?.length === 0) {
-        <app-empty-state
-          title="Sin actividades en este filtro"
-          [description]="
-            currentFilter() === 'ALL'
-              ? (canEdit()
-                  ? 'Este proyecto no tiene actividades registradas aún. Crea la primera para comenzar a sumar puntos.'
-                  : 'Este proyecto no tiene actividades registradas aún.')
-              : (currentFilter() === 'PENDING'
-                  ? '¡Excelente trabajo! No hay tareas pendientes por resolver.'
-                  : 'Aún no has completado actividades en este ciclo.')
-          "
-          [actionLabel]="currentFilter() === 'ALL' && canEdit() ? '+ Crear Primera Actividad' : undefined"
-          icon="checklist"
-          (actionClick)="openDrawer()"
-        />
-      } @else {
-        <div class="activities-list">
-          @for (item of (filteredActivities$ | async); track item.activityId) {
-            <app-activity-card
-              [activity]="item"
-              [isCompleting]="isItemCompleting(item.activityId, completingIds$ | async)"
-              [canComplete]="canComplete(item)"
-              (complete)="handleComplete($event)"
-            />
-          }
-        </div>
       }
-    }
     }
   </main>
 
-  <!-- Create Activity Drawer -->
   <app-activity-drawer
     [isOpen]="isDrawerOpen()"
     [isSubmitting]="(isSubmitting$ | async) ?? false"
@@ -202,7 +178,6 @@
     (submitActivity)="handleCreate($event)"
   />
 
-  <!-- Project Members Modal -->
   <app-project-members-modal
     [isOpen]="isMembersModalOpen()"
     [members]="projectMembers()"

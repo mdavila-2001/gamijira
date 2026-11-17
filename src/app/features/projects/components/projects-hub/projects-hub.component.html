@@ -1,79 +1,119 @@
 <div class="hub-container">
-  <!-- Top Organism Navbar -->
-  <app-navbar
-    [user]="user$ | async"
-    activeTab="projects"
-    (logout)="logout()"
-  />
-
-  <!-- Main Content -->
-  <main class="content-container">
-    <!-- Page Header -->
-    <div class="page-header">
-      <div>
-        <h1 class="page-title">Proyectos</h1>
-        <p class="page-subtitle">Gestiona tus espacios de trabajo colaborativos y objetivos de equipo</p>
+  <app-page-header
+    title="Proyectos"
+    [badgeCount]="(projects$ | async)?.length ?? 0"
+  >
+    <div actions class="hub-header-actions">
+      <div class="search-box">
+        <app-icon name="search" [size]="13" />
+        <input
+          type="search"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Filtrar proyectos..."
+          class="search-field"
+          aria-label="Filtrar proyectos por nombre"
+        />
       </div>
 
-      <app-button variant="primary" size="md" (clicked)="openCreateModal()">
-        <svg class="plus-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-        </svg>
+      <div class="view-toggle" role="group" aria-label="Modo de vista">
+        <button
+          type="button"
+          class="toggle-btn"
+          [class.active]="viewMode() === 'list'"
+          (click)="setViewMode('list')"
+          title="Vista de lista densa"
+          aria-label="Vista de lista"
+        >
+          <app-icon name="layout-list" [size]="14" />
+        </button>
+        <button
+          type="button"
+          class="toggle-btn"
+          [class.active]="viewMode() === 'grid'"
+          (click)="setViewMode('grid')"
+          title="Vista de rejilla"
+          aria-label="Vista de rejilla"
+        >
+          <app-icon name="layout-grid" [size]="14" />
+        </button>
+      </div>
+
+      <app-button variant="primary" size="sm" (clicked)="openCreateModal()">
+        <app-icon name="plus" [size]="14" />
         <span>Nuevo Proyecto</span>
       </app-button>
     </div>
+  </app-page-header>
 
-    <!-- Global Error Notice (when not modal) -->
+  <main class="view-body">
     @if (!isModalOpen() && (error$ | async); as error) {
       <app-alert variant="error">{{ error }}</app-alert>
     }
 
-    <!-- Loading Skeleton Grid -->
     @if (isLoading$ | async) {
-      <div class="projects-grid">
-        @for (i of [1, 2, 3]; track i) {
-          <div class="skeleton-card">
-            <div class="skeleton-header">
-              <div class="skeleton-box skeleton-title"></div>
-              <div class="skeleton-box skeleton-badge"></div>
-            </div>
-            <div class="skeleton-box skeleton-text"></div>
-            <div class="skeleton-box skeleton-text short"></div>
-            <div class="skeleton-progress">
-              <div class="skeleton-box skeleton-bar"></div>
-            </div>
-            <div class="skeleton-footer">
-              <div class="skeleton-box skeleton-meta"></div>
-              <div class="skeleton-box skeleton-meta"></div>
-            </div>
+      <div class="skeleton-list">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton-row">
+            <div class="skeleton-bar w-40"></div>
+            <div class="skeleton-bar w-20"></div>
+            <div class="skeleton-bar w-30"></div>
           </div>
         }
       </div>
     } @else if ((projects$ | async)?.length === 0) {
-      <!-- Empty State Molecule -->
       <app-empty-state
         title="No tienes proyectos aún"
-        description="Crea tu primer proyecto para comenzar a colaborar con tu equipo, gestionar tareas y ganar puntos de experiencia."
+        description="Crea tu primer proyecto para organizar actividades y medir el avance de tu equipo."
         actionLabel="Crear mi primer proyecto"
         icon="folder"
         (actionClick)="openCreateModal()"
       />
-    } @else {
-      <!-- Projects Grid -->
-      <div class="projects-grid">
-        @for (project of (projects$ | async); track project.id) {
-          <app-project-card
-            [project]="project"
-            (select)="handleSelectProject($event)"
-            (edit)="handleEditProject($event)"
-            (archive)="handleArchiveProject($event)"
-          />
-        }
-      </div>
+    } @else if ((filteredProjects$ | async); as list) {
+      @if (list.length === 0) {
+        <app-empty-state
+          title="Sin coincidencias"
+          description="Ningún proyecto coincide con el filtro ingresado."
+          icon="folder"
+        />
+      } @else if (viewMode() === 'list') {
+        <div class="projects-table-shell">
+          <div class="projects-table-head" aria-hidden="true">
+            <span>Proyecto</span>
+            <span>Rol</span>
+            <span>Miembros</span>
+            <span>Progreso</span>
+            <span>Creado</span>
+            <span class="col-right">Acciones</span>
+          </div>
+          <div class="projects-rows">
+            @for (project of list; track project.id) {
+              <app-project-card
+                [project]="project"
+                layout="list"
+                (select)="handleSelectProject($event)"
+                (edit)="handleEditProject($event)"
+                (archive)="handleArchiveProject($event)"
+              />
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="projects-grid">
+          @for (project of list; track project.id) {
+            <app-project-card
+              [project]="project"
+              layout="grid"
+              (select)="handleSelectProject($event)"
+              (edit)="handleEditProject($event)"
+              (archive)="handleArchiveProject($event)"
+            />
+          }
+        </div>
+      }
     }
   </main>
 
-  <!-- Create Modal Dumb Component -->
   @if (isModalOpen()) {
     <app-create-project-modal
       [isSubmitting]="(isSubmitting$ | async) ?? false"

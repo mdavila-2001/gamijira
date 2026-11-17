@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
@@ -25,10 +25,14 @@ import {
   resolveProjectAccess,
 } from '../../../../core/permissions/project-access';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
-import { NavbarComponent } from '../../../../shared/components/organisms/navbar/navbar.component';
+import {
+  BreadcrumbItem,
+  PageHeaderComponent,
+} from '../../../../shared/components/molecules/page-header/page-header.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
 import { ProjectMembersModalComponent } from '../../../projects/components/project-members-modal/project-members-modal.component';
@@ -44,12 +48,12 @@ import {
   selectError,
   selectIsLoading,
   selectIsLoadingSchedule,
-  selectProjectActivities,
   selectIsSubmitting,
   selectLevelUpInfo,
+  selectProjectActivities,
 } from '../../state/activities.feature';
-import { ActivityCardComponent } from '../activity-card/activity-card.component';
 import { describeSchedule } from '../../utils/schedule.util';
+import { ActivityCardComponent } from '../activity-card/activity-card.component';
 import { ActivityDrawerComponent } from '../activity-drawer/activity-drawer.component';
 
 const MIN_USER_SEARCH_LENGTH = 2;
@@ -60,11 +64,11 @@ const MIN_USER_SEARCH_LENGTH = 2;
   imports: [
     CommonModule,
     AsyncPipe,
-    RouterLink,
-    NavbarComponent,
+    PageHeaderComponent,
     AlertComponent,
     EmptyStateComponent,
     ButtonComponent,
+    IconComponent,
     ProgressBarComponent,
     ActivityCardComponent,
     ActivityDrawerComponent,
@@ -82,6 +86,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
   private readonly projectsService = inject(ProjectsService, { optional: true });
 
   projectId = '';
+  readonly projectName = signal<string>('Proyecto');
 
   readonly allActivities$ = this.store.select(selectAllActivities);
   readonly isLoading$ = this.store.select(selectIsLoading);
@@ -103,7 +108,12 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly isLoadingSchedule$ = this.store.select(selectIsLoadingSchedule);
   readonly describeSchedule = describeSchedule;
 
-  /** Permisos del usuario en este proyecto; sin miembros cargados no hay permisos. */
+  readonly breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { label: 'Proyectos', url: '/projects' },
+    { label: this.projectName() },
+    { label: 'Actividades' },
+  ]);
+
   private readonly currentUser = toSignal(this.user$, { initialValue: null });
   readonly access = computed(() =>
     resolveProjectAccess(this.projectMembers(), this.currentUser())
@@ -156,6 +166,9 @@ export class WorkspaceActivitiesComponent implements OnInit {
     if (!this.projectsService || !this.projectId) return;
     this.projectsService.getProjectById(this.projectId).subscribe({
       next: (proj) => {
+        if (proj.name) {
+          this.projectName.set(proj.name);
+        }
         this.projectMembers.set(proj.members ?? []);
       },
       error: () => {
