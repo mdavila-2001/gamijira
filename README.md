@@ -31,15 +31,26 @@ Plataforma SaaS gamificada para organizar y cumplir actividades individuales y e
 
 - `yarn start` — Inicia el servidor de desarrollo con proxy hacia el backend.
 - `yarn build` — Compila el bundle de producción en `dist/gamijira`.
-- `yarn test --watch=false` — Ejecuta la suite completa de pruebas unitarias con Vitest (`198` tests en `55` suites).
-- `yarn e2e` — Prueba end to end con Playwright.
+- `yarn test --watch=false` — Ejecuta la suite completa de pruebas unitarias con Vitest (`208` tests en `56` suites).
+- `yarn e2e` — Pruebas end to end con Playwright (2 recorridos: flujo completo y tablero kanban).
 
 ## Prueba end to end (Playwright)
 
-`yarn e2e` recorre la aplicación en un navegador real: registro e inicio de sesión con correo, crear/editar/archivar proyecto, vincular miembros, crear actividades (única, diaria y semanal), pestaña Programación, completar actividades como dueño y miembro, administración global (estadísticas, usuarios, actividades, reglas) y reportes (gráficos, tablas densas y XP total sin multiplicar por miembros). Guarda capturas en `e2e/screenshots/`.
+`yarn e2e` ejecuta dos recorridos en un navegador real. `e2e/kanban.e2e.ts` comprueba el tablero (arrastrar entre estados, selector accesible, completar con XP, bloqueo de tareas completadas y que una tarea en revisión cuente en el reporte). `e2e/flujo-completo.e2e.ts` recorre la aplicación: registro e inicio de sesión con correo, crear/editar/archivar proyecto, vincular miembros, crear actividades (única, diaria y semanal), pestaña Programación, completar actividades como dueño y miembro, administración global (estadísticas, usuarios, actividades, reglas) y reportes (gráficos, tablas densas y XP total sin multiplicar por miembros). Guarda capturas en `e2e/screenshots/`.
 
 - Usa la base definida en `../gamijira_backend/.env` y **crea datos de prueba** (usuarios `e2e_*@test.local`). Al terminar, `e2e/global-teardown.ts` los borra con `../gamijira_backend/scripts/cleanup-e2e.mjs`.
 - Levanta el backend y el frontend por su cuenta (o reutiliza los que ya estén arriba) en los puertos `3001` y `4201`, para no chocar con otros servicios en `3000`/`4200`. Se pueden cambiar con `E2E_API_PORT` y `E2E_WEB_PORT`.
+
+## Navegación por rol
+
+El `AppShell` (sidebar + header contextual) muestra una navegación distinta según el rol:
+
+- **Jugador (`USER`):** Proyectos, Mis Tareas del Día, accesos rápidos a proyectos recientes y un bloque de progreso con nivel, barra de XP hasta el siguiente nivel y racha.
+- **Administrador (`SUPER_ADMIN`):** solo la sección de Administración y Estadísticas. `nonAdminGuard` le impide abrir las rutas de jugador.
+
+## Tablero kanban
+
+En el workspace de un proyecto, la pestaña **Tablero** (`data-testid="tab-board"`) muestra una columna por estado: Pendiente, En progreso, En revisión y Completada. Cada tarjeta se mueve arrastrándola o con un selector accesible (`kanban-move-select`) y el cambio se guarda en el servidor (`PATCH .../status`). Soltar una tarjeta en Completada la completa y otorga XP; las completadas quedan bloqueadas (no se pueden arrastrar). Una tarjeta queda bloqueada, sin arrastre ni selector, cuando el usuario no puede moverla: rol `VIEWER`, o actividad asignada a otra persona sin ser el dueño del proyecto.
 
 ## Administración (`/admin/*`)
 
