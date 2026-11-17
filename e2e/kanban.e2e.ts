@@ -84,6 +84,30 @@ test('tablero kanban: mover tareas entre estados, completar con XP y bloqueo de 
     await expect(column(page, 'IN_REVIEW').getByText(title)).toBeVisible();
   });
 
+  await test.step('una tarea en revisión cuenta como trabajo en curso en el reporte', async () => {
+    const projectId = /\/projects\/([0-9a-f-]+)\//.exec(page.url())![1];
+    const token = await page.evaluate(() => localStorage.getItem('gamijira_auth_token') ?? '');
+    const summary = await page.request
+      .get(`/api/v1/projects/${projectId}/reports/summary`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then(
+        (r) =>
+          r.json() as Promise<{
+            completedTasks: number;
+            pendingTasks: number;
+            inProgressTasks: number;
+            completionPercentage: number;
+          }>
+      );
+
+    // Sin esto la tarea desaparecía de los totales y el reporte mostraba 0 / 0.
+    expect(summary.inProgressTasks).toBe(1);
+    expect(summary.pendingTasks).toBe(0);
+    expect(summary.completedTasks).toBe(0);
+    expect(summary.completionPercentage).toBe(0);
+  });
+
   await test.step('soltar en Completada otorga XP y bloquea la tarjeta', async () => {
     const card = page.getByTestId('kanban-card').filter({ hasText: title });
     const [response] = await Promise.all([

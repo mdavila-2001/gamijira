@@ -23,11 +23,15 @@ function newUser(stamp: number, suffix: string): TestUser {
 }
 
 let shotCounter = 0;
-async function shot(page: Page, name: string): Promise<void> {
+async function shot(
+  page: Page,
+  name: string,
+  options: { fullPage?: boolean } = {}
+): Promise<void> {
   fs.mkdirSync(SHOTS, { recursive: true });
   shotCounter += 1;
   const file = `${String(shotCounter).padStart(2, '0')}-${name}.png`;
-  await page.screenshot({ path: path.join(SHOTS, file), fullPage: true });
+  await page.screenshot({ path: path.join(SHOTS, file), fullPage: options.fullPage ?? true });
 }
 
 async function register(page: Page, user: TestUser): Promise<void> {
@@ -419,8 +423,11 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await expect(ownerPage.getByText('% Cumplimiento Total')).toBeVisible();
     await expect(ownerPage.getByText(`${totalXp} XP`).first()).toBeVisible();
     await expect(ownerPage.locator('canvas')).toHaveCount(4);
-    await ownerPage.waitForTimeout(1200); // deja terminar la animación de Chart.js
-    await shot(ownerPage, 'reportes');
+    // Se agranda la ventana en vez de usar fullPage: la captura de página completa redimensiona
+    // el viewport a media foto y los gráficos de barras (responsive) salen en blanco.
+    await ownerPage.setViewportSize({ width: 1360, height: 1100 });
+    await ownerPage.waitForTimeout(1500); // deja terminar la animación de Chart.js
+    await shot(ownerPage, 'reportes', { fullPage: false });
   });
 
   await test.step('la tarjeta del proyecto muestra progreso distinto de 0 %', async () => {
