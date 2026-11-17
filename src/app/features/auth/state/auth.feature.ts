@@ -37,6 +37,12 @@ export const authFeature = createFeature({
       isLoading: false,
       error,
     })),
+    on(AuthApiActions.updateUserStats, (state, { totalXp, currentStreak, currentLevel }) => ({
+      ...state,
+      user: state.user
+        ? { ...state.user, totalXp, currentStreak, currentLevel }
+        : null,
+    })),
     on(AuthActions.logout, () => ({
       ...initialAuthState,
     }))

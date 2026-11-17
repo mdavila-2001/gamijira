@@ -89,5 +89,39 @@ describe('Auth Feature Reducer', () => {
     expect(state.isLoading).toBe(false);
     expect(state.error).toBe('El email ya está registrado');
   });
+
+  it('Given authenticated state, When updateUserStats is dispatched, Then user XP, streak and level update immediately', () => {
+    const authenticatedState = {
+      user: mockUser,
+      token: 'mock-jwt-token-xyz',
+      isAuthenticated: true,
+      isLoading: false,
+      error: null,
+    };
+    const action = AuthApiActions.updateUserStats({
+      totalXp: 1620,
+      currentStreak: 6,
+      currentLevel: 5,
+    });
+    const state = authFeature.reducer(authenticatedState, action);
+
+    expect(state.user).toEqual({
+      ...mockUser,
+      totalXp: 1620,
+      currentStreak: 6,
+      currentLevel: 5,
+    });
+  });
+
+  it('Given unauthenticated state, When updateUserStats is dispatched, Then user remains null', () => {
+    const action = AuthApiActions.updateUserStats({
+      totalXp: 100,
+      currentStreak: 1,
+      currentLevel: 2,
+    });
+    const state = authFeature.reducer(initialAuthState, action);
+
+    expect(state.user).toBeNull();
+  });
 });
 

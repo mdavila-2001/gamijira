@@ -218,6 +218,7 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await expect(ownerPage.locator('app-activity-card', { hasText: onceTitle })).toBeVisible();
     xp.owner = await completeAndReadXp(ownerPage, onceTitle);
     expect(xp.owner).toBeGreaterThan(0);
+    await expect(ownerPage.locator('.user-stats')).toContainText(`${xp.owner} XP`);
     await shot(ownerPage, 'actividad-completada');
   });
 
