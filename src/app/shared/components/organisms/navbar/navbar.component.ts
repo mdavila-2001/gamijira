@@ -12,7 +12,7 @@ import { ButtonComponent } from '../../atoms/button/button.component';
 import { StreakBadgeComponent } from '../../molecules/streak-badge/streak-badge.component';
 import { UserStatsComponent } from '../../molecules/user-stats/user-stats.component';
 
-export type NavbarActiveTab = 'projects' | 'daily' | 'none';
+export type NavbarActiveTab = 'projects' | 'daily' | 'admin' | 'none';
 
 @Component({
   selector: 'app-navbar',
@@ -55,6 +55,16 @@ export type NavbarActiveTab = 'projects' | 'daily' | 'none';
         >
           Mis Tareas del Día
         </a>
+        @if (user?.systemRole === 'SUPER_ADMIN') {
+          <a
+            routerLink="/admin"
+            class="nav-tab"
+            data-testid="nav-admin"
+            [class.active]="activeTab === 'admin'"
+          >
+            Administración
+          </a>
+        }
       </nav>
 
       <div class="user-menu">

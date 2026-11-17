@@ -247,6 +247,114 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await adminPage.context().close();
   });
 
+  await test.step('administración: solo admins entran; el backend rechaza a un usuario normal', async () => {
+    // La barra del dueño (usuario normal) no tiene el enlace y la ruta lo devuelve a /projects.
+    await expect(ownerPage.getByTestId('nav-admin')).toHaveCount(0);
+    await ownerPage.goto('/admin');
+    await expect(ownerPage).toHaveURL(/\/projects$/);
+
+    // Aunque llame a la API a mano, el backend responde 403 (el rol se lee de la base).
+    const status = await ownerPage.evaluate(async () => {
+      const token = localStorage.getItem('gamijira_auth_token');
+      const response = await fetch('/api/v1/admin/users', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.status;
+    });
+    expect(status).toBe(403);
+  });
+
+  await test.step('administración: ajustar XP, cambiar rol y editar XP de actividades', async () => {
+    const adminPage = await newSession(browser);
+    await login(adminPage, admin.email);
+    await adminPage.getByTestId('nav-admin').click();
+    await expect(adminPage).toHaveURL(/\/admin$/);
+
+    // --- Usuarios ---
+    await adminPage.getByTestId('admin-user-search').fill(member.username);
+    const memberRow = adminPage.getByTestId('admin-user-row').filter({ hasText: member.username });
+    await expect(memberRow).toHaveCount(1);
+    await expect(memberRow.getByTestId('admin-user-stats')).toContainText(`${xp.member} XP`);
+
+    await memberRow.getByTestId('adjust-xp-open').click();
+    await adminPage.getByTestId('adjust-delta').fill('100');
+    await adminPage.getByTestId('adjust-reason').fill('Bono e2e');
+    await adminPage.getByTestId('adjust-apply').click();
+    await expect(adminPage.getByTestId('admin-message')).toHaveText('XP del usuario actualizado.');
+    await expect(memberRow.getByTestId('admin-user-stats')).toContainText(`${xp.member + 100} XP`);
+
+    // Promover y volver a degradar al miembro (pide confirmación).
+    adminPage.once('dialog', (dialog) => void dialog.accept());
+    await memberRow.getByTestId('toggle-role').click();
+    await expect(memberRow.getByText('Admin', { exact: true })).toBeVisible();
+    adminPage.once('dialog', (dialog) => void dialog.accept());
+    await memberRow.getByTestId('toggle-role').click();
+    await expect(memberRow.getByText('Usuario', { exact: true })).toBeVisible();
+
+    // El admin no puede cambiarse su propio rol desde la interfaz.
+    await adminPage.getByTestId('admin-user-search').fill(admin.username);
+    const selfRow = adminPage.getByTestId('admin-user-row').filter({ hasText: admin.username });
+    await expect(selfRow).toHaveCount(1);
+    await expect(selfRow.getByTestId('toggle-role')).toHaveCount(0);
+    await shot(adminPage, 'admin-usuarios');
+
+    // --- Actividades ---
+    await adminPage.getByTestId('admin-tab-activities').click();
+    await adminPage.getByTestId('admin-activity-search').fill(adminTitle);
+    const activityRow = adminPage.getByTestId('admin-activity-row').filter({ hasText: adminTitle });
+    await expect(activityRow).toHaveCount(1);
+    await expect(activityRow.getByTestId('activity-xp-input')).toHaveValue('300');
+    await activityRow.getByTestId('activity-xp-input').fill('200');
+    await activityRow.getByTestId('activity-xp-save').click();
+    await expect(adminPage.getByTestId('admin-message')).toHaveText('XP de la actividad actualizado.');
+
+    // Persistió en la base: tras recargar sigue en 200.
+    await adminPage.reload();
+    await adminPage.getByTestId('admin-tab-activities').click();
+    await adminPage.getByTestId('admin-activity-search').fill(adminTitle);
+    await expect(
+      adminPage
+        .getByTestId('admin-activity-row')
+        .filter({ hasText: adminTitle })
+        .getByTestId('activity-xp-input')
+    ).toHaveValue('200');
+    await shot(adminPage, 'admin-actividades');
+
+    // --- Reglas (globales): se comprueba la vista previa y se guardan los MISMOS valores,
+    // para no alterar la configuración real de la base. ---
+    await adminPage.getByTestId('admin-tab-rules').click();
+    const bonus = adminPage.locator('#streakBonusPerDay');
+    const maxDays = adminPage.locator('#maxStreakDays');
+    await expect(bonus).toBeVisible(); // el formulario solo aparece cuando cargaron las reglas reales
+    const originalBonus = await bonus.inputValue();
+    const capped = Math.min(5, Number(await maxDays.inputValue()));
+    const multiplier = (value: string): number => Number((1 + capped * Number(value)).toFixed(2));
+
+    // Cambiar el bono actualiza la vista previa al instante (sin guardar).
+    const previewBonus = originalBonus === '0.2' ? '0.1' : '0.2';
+    await bonus.fill(previewBonus);
+    await expect(adminPage.getByTestId('rules-preview')).toContainText(
+      `Racha de 5 días: XP × ${multiplier(previewBonus)}`
+    );
+
+    // Volver al valor original y guardar: el backend responde y la UI lo confirma.
+    await bonus.fill(originalBonus);
+    await expect(adminPage.getByTestId('rules-preview')).toContainText(
+      `Racha de 5 días: XP × ${multiplier(originalBonus)}`
+    );
+    await adminPage.getByTestId('rules-save').click();
+    await expect(adminPage.getByTestId('admin-message')).toHaveText(
+      'Reglas de gamificación guardadas.'
+    );
+    await shot(adminPage, 'admin-reglas');
+
+    // Tras recargar, el formulario muestra el valor guardado.
+    await adminPage.reload();
+    await adminPage.getByTestId('admin-tab-rules').click();
+    await expect(adminPage.locator('#streakBonusPerDay')).toHaveValue(originalBonus);
+    await adminPage.context().close();
+  });
+
   await test.step('reportes: gráficos visibles y XP total sin multiplicar por miembros', async () => {
     await ownerPage.goto(`/projects/${projectId}/activities`);
     const summaryResponse = ownerPage.waitForResponse((r) => r.url().includes('/reports/summary'));

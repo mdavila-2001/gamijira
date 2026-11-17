@@ -43,6 +43,14 @@ Plataforma gamificada para organizar y cumplir actividades individuales y en equ
 - La primera vez: `yarn playwright install chromium`.
 - El administrador de la prueba es un usuario `e2e_*` promovido con `scripts/promote-admin.mjs`; no se usa ninguna cuenta real.
 
+## Administración (`/admin`)
+
+Visible en la barra superior solo para usuarios `SUPER_ADMIN` (guard `adminGuard`; el backend vuelve a validar el rol en cada llamada). Tiene tres pestañas, con su estado en NgRx (`features/admin/state`):
+
+- **Usuarios:** listado con nivel, XP y racha; ajustar XP con motivo (queda auditado) y dar o quitar el rol de administrador.
+- **Actividades:** editar el XP base de cualquier actividad de cualquier proyecto.
+- **Reglas:** bono de XP por día de racha, días de racha con bono máximo y factor de nivel, con vista previa del efecto. Son reglas globales.
+
 ## Fechas
 
 Toda fecha de negocio ("hoy", fecha límite, rangos de reportes) se maneja en **UTC** (`YYYY-MM-DD`), igual que el backend. El helper `todayUtc()` está en `src/app/core/utils/date.utils.ts`.

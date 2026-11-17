@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/guards/admin.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 
@@ -65,6 +66,14 @@ export const routes: Routes = [
       import(
         './features/activities/components/daily-focus/daily-focus.component'
       ).then((m) => m.DailyFocusComponent),
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () =>
+      import('./features/admin/components/admin-page/admin-page.component').then(
+        (m) => m.AdminPageComponent
+      ),
   },
   {
     path: '**',
