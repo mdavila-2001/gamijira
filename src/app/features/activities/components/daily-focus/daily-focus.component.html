@@ -34,6 +34,24 @@
   }
 
   <main class="view-body">
+    @if (stats$ | async; as stats) {
+      @if (stats.total > 0) {
+        <section class="day-summary" aria-label="Resumen del día">
+          <div class="day-fraction num">
+            <span class="day-done">{{ stats.completed }}</span>
+            <span class="day-total">/ {{ stats.total }}</span>
+          </div>
+          <div class="day-text">
+            <strong>{{ stats.completed === stats.total ? 'Día completo' : 'Tareas de hoy' }}</strong>
+            <span>{{ stats.completed === stats.total ? 'Cumpliste todo lo programado.' : (stats.total - stats.completed) + ' por completar para cerrar el día.' }}</span>
+          </div>
+          <div class="day-bar">
+            <app-progress-bar [value]="stats.percentage" color="amber" height="8px" />
+          </div>
+        </section>
+      }
+    }
+
     @if (error$ | async; as err) {
       <app-alert variant="error">{{ err }}</app-alert>
     }

@@ -95,3 +95,59 @@
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--bg-surface);
 }
+
+.day-summary {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(160px, 280px);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  background:
+    linear-gradient(90deg, var(--accent-subtle), transparent 60%),
+    var(--bg-surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+}
+
+.day-fraction {
+  font-family: var(--font-display);
+  line-height: 1;
+}
+
+.day-done {
+  font-size: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.day-total {
+  font-size: var(--text-lg);
+  color: var(--text-tertiary);
+  margin-left: var(--space-1);
+}
+
+.day-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.day-text strong {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 600;
+}
+
+.day-text span {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 700px) {
+  .day-summary {
+    grid-template-columns: auto 1fr;
+  }
+  .day-bar {
+    grid-column: 1 / -1;
+  }
+}

@@ -44,7 +44,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
         background-color: var(--accent);
       }
       .fill-amber {
-        background-color: var(--warning);
+        background-color: var(--accent);
       }
     `,
   ],

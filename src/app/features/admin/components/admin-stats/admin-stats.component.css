@@ -78,7 +78,7 @@
 }
 
 .highlight {
-  color: var(--warning);
+  color: var(--accent);
   font-weight: 600;
 }
 

@@ -36,7 +36,7 @@ describe('Reports Selectors', () => {
         '#6e9ec4',
         '#c58a3a',
       ]);
-      expect(chartData?.datasets[0].borderColor).toBe('#191815');
+      expect(chartData?.datasets[0].borderColor).toBe('transparent');
     });
 
     it('Given a null summary, When selectDonutChartData is executed, Then returns null', () => {
@@ -133,7 +133,7 @@ describe('Reports Selectors', () => {
 
       expect(chartData?.datasets[1].label).toBe('Tareas Asignadas');
       expect(chartData?.datasets[1].data).toEqual([12, 8]);
-      expect(chartData?.datasets[1].backgroundColor).toBe('#4a443a');
+      expect(chartData?.datasets[1].backgroundColor).toBe('#8f8777');
     });
 
     it('Given an empty members array, When selectMemberBarChartData is executed, Then returns null', () => {

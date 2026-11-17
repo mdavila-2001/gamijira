@@ -26,7 +26,7 @@ export const selectDonutChartData = createSelector(
             summary.pendingTasks,
           ],
           backgroundColor: ['#7cb26b', '#6e9ec4', '#c58a3a'],
-          borderColor: '#191815',
+          borderColor: 'transparent',
           borderWidth: 2,
           hoverOffset: 4,
         },
@@ -93,7 +93,7 @@ export const selectMemberBarChartData = createSelector(
         {
           label: 'Tareas Asignadas',
           data: members.map((m) => m.assignedTasksCount),
-          backgroundColor: '#4a443a',
+          backgroundColor: '#8f8777',
           borderRadius: 4,
         },
       ],

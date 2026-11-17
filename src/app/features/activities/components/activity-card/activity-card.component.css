@@ -10,6 +10,10 @@
   box-sizing: border-box;
 }
 
+.activity-card:not(.completed) {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .activity-card:hover {
   background-color: var(--bg-hover);
 }
@@ -90,7 +94,7 @@
   min-width: 56px;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--warning);
+  color: var(--accent);
   text-align: right;
 }
 

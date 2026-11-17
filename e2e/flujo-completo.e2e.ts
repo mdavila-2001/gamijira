@@ -5,7 +5,7 @@ import { Browser, expect, Page, test } from '@playwright/test';
 
 const WEB = `http://localhost:${process.env['E2E_WEB_PORT'] ?? '4201'}`;
 const BACKEND_DIR = path.resolve(__dirname, '..', '..', 'gamijira_backend');
-const SHOTS = path.resolve(__dirname, 'screenshots');
+const SHOTS = path.resolve(__dirname, process.env['E2E_THEME'] === 'light' ? 'screenshots-light' : 'screenshots');
 const PASSWORD = 'E2e-Pass123!';
 
 const DAY_FULL = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -56,6 +56,12 @@ async function login(page: Page, email: string, expectedUrl = /\/projects$/): Pr
 
 async function newSession(browser: Browser): Promise<Page> {
   const context = await browser.newContext({ baseURL: WEB, viewport: { width: 1360, height: 900 } });
+  if (process.env['E2E_THEME'] === 'light') {
+    // Permite revisar el tema claro: E2E_THEME=light yarn e2e
+    await context.addInitScript(() => {
+      localStorage.setItem('gamijira_ui_prefs', JSON.stringify({ theme: 'light' }));
+    });
+  }
   return context.newPage();
 }
 

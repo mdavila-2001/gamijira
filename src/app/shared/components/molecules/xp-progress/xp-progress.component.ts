@@ -2,19 +2,18 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { User } from '../../../../core/models/user.model';
 import { levelProgressPercentage } from '../../../../core/utils/gamification.utils';
-import { AvatarComponent } from '../../atoms/avatar/avatar.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.component';
 
 @Component({
   selector: 'app-xp-progress',
   standalone: true,
-  imports: [CommonModule, AvatarComponent, IconComponent, ProgressBarComponent],
+  imports: [CommonModule, IconComponent, ProgressBarComponent],
   template: `
     @if (user) {
       <div class="xp-progress-block user-stats" [class.collapsed]="collapsed">
         <div class="xp-user-row">
-          <app-avatar [name]="fullName" size="sm" />
+          <span class="level-badge num" [title]="'Nivel ' + user.currentLevel">{{ user.currentLevel }}</span>
           @if (!collapsed) {
             <div class="xp-user-info">
               <span class="xp-user-name truncate">{{ fullName }}</span>
@@ -56,6 +55,22 @@ import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.comp
       .xp-progress-block.collapsed {
         padding: var(--space-2);
         align-items: center;
+      }
+      .level-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 var(--space-1);
+        border-radius: var(--radius-md);
+        background-color: var(--accent);
+        color: var(--text-on-accent);
+        font-family: var(--font-display);
+        font-size: var(--text-md);
+        font-weight: 700;
+        letter-spacing: -0.03em;
       }
       .xp-user-row {
         display: flex;
