@@ -28,10 +28,10 @@ export function resolveChartTheme(): ChartThemeTokens {
     borderSubtle: readToken(style, '--border-subtle', 'rgb(31, 32, 36)'),
     bgElevated: readToken(style, '--bg-elevated', 'rgb(23, 24, 27)'),
     borderDefault: readToken(style, '--border-default', 'rgb(42, 43, 49)'),
-    accent: readToken(style, '--accent', 'rgb(110, 121, 214)'),
-    success: readToken(style, '--success', 'rgb(63, 185, 127)'),
-    warning: readToken(style, '--warning', 'rgb(217, 161, 58)'),
-    info: readToken(style, '--info', 'rgb(78, 161, 211)'),
+    accent: readToken(style, '--accent', 'rgb(227, 167, 47)'),
+    success: readToken(style, '--success', 'rgb(124, 178, 107)'),
+    warning: readToken(style, '--warning', 'rgb(224, 122, 58)'),
+    info: readToken(style, '--info', 'rgb(110, 158, 196)'),
     fontSans: readToken(style, '--font-sans', 'Inter, sans-serif'),
   };
 }

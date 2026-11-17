@@ -1,6 +1,8 @@
 /* Números tabulares para métricas, XP, porcentajes, conteos y fechas */
 .num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .truncate {
@@ -339,4 +341,15 @@
   .auth-preview-pane {
     display: none;
   }
+}
+
+/* Cifras grandes: la fuente de texto con cifras tabulares (la mono queda para datos pequeños) */
+.kpi-value.num,
+.preview-kpi-row.num {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.kpi-subtitle.num {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
 }

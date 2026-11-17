@@ -32,11 +32,11 @@ describe('Reports Selectors', () => {
       expect(chartData?.labels).toEqual(['Completadas', 'En Progreso', 'Pendientes']);
       expect(chartData?.datasets[0].data).toEqual([15, 5, 10]);
       expect(chartData?.datasets[0].backgroundColor).toEqual([
-        '#10B981',
-        '#0EA5E9',
-        '#F59E0B',
+        '#7cb26b',
+        '#6e9ec4',
+        '#c58a3a',
       ]);
-      expect(chartData?.datasets[0].borderColor).toBe('#1E293B');
+      expect(chartData?.datasets[0].borderColor).toBe('#191815');
     });
 
     it('Given a null summary, When selectDonutChartData is executed, Then returns null', () => {
@@ -77,12 +77,12 @@ describe('Reports Selectors', () => {
       const completedDataset = chartData?.datasets[0];
       expect(completedDataset?.label).toBe('Actividades Completadas');
       expect(completedDataset?.data).toEqual([6, 8]);
-      expect(completedDataset?.borderColor).toBe('#10B981');
+      expect(completedDataset?.borderColor).toBe('#7cb26b');
 
       const xpDataset = chartData?.datasets[1];
       expect(xpDataset?.label).toBe('XP Generado');
       expect(xpDataset?.data).toEqual([350, 450]);
-      expect(xpDataset?.borderColor).toBe('#EAB308');
+      expect(xpDataset?.borderColor).toBe('#e3a72f');
       expect((xpDataset as { yAxisID?: string }).yAxisID).toBe('y1');
     });
 
@@ -129,11 +129,11 @@ describe('Reports Selectors', () => {
       expect(chartData?.labels).toEqual(['jdoe', 'asmith']);
       expect(chartData?.datasets[0].label).toBe('Tareas Cumplidas');
       expect(chartData?.datasets[0].data).toEqual([9, 7]);
-      expect(chartData?.datasets[0].backgroundColor).toBe('#6366F1');
+      expect(chartData?.datasets[0].backgroundColor).toBe('#e3a72f');
 
       expect(chartData?.datasets[1].label).toBe('Tareas Asignadas');
       expect(chartData?.datasets[1].data).toEqual([12, 8]);
-      expect(chartData?.datasets[1].backgroundColor).toBe('#334155');
+      expect(chartData?.datasets[1].backgroundColor).toBe('#4a443a');
     });
 
     it('Given an empty members array, When selectMemberBarChartData is executed, Then returns null', () => {
