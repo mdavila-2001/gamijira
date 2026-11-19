@@ -34,6 +34,12 @@ Plataforma SaaS gamificada para organizar y cumplir actividades individuales y e
 - `yarn test --watch=false` — Ejecuta la suite completa de pruebas unitarias con Vitest (`208` tests en `56` suites).
 - `yarn e2e` — Pruebas end to end con Playwright (2 recorridos: flujo completo y tablero kanban).
 
+## Integración continua
+
+`.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `master`: `yarn install --immutable`, build de producción (`yarn build`) y las pruebas unitarias (`yarn test --watch=false`).
+
+Los recorridos Playwright (`yarn e2e`) **no** corren en CI: necesitan el repositorio `gamijira_backend` al lado y una base de datos. Se ejecutan a mano antes de presentar o de integrar cambios grandes.
+
 ## Prueba end to end (Playwright)
 
 `yarn e2e` ejecuta dos recorridos en un navegador real. `e2e/kanban.e2e.ts` comprueba el tablero (arrastrar entre estados, selector accesible, completar con XP, bloqueo de tareas completadas y que una tarea en revisión cuente en el reporte). `e2e/flujo-completo.e2e.ts` recorre la aplicación: registro e inicio de sesión con correo, crear/editar/archivar proyecto, vincular miembros, crear actividades (única, diaria y semanal), pestaña Programación, completar actividades como dueño y miembro, administración global (estadísticas, usuarios, actividades, reglas) y reportes (gráficos, tablas densas y XP total sin multiplicar por miembros). Guarda capturas en `e2e/screenshots/`.
