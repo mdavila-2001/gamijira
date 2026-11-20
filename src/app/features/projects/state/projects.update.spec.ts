@@ -96,7 +96,11 @@ describe('projects update / archive', () => {
 
     const result = await firstValueFrom(effects.archiveProject$);
 
-    expect(result).toEqual(ProjectsApiActions.archiveProjectFailure({ error: 'Forbidden' }));
+    expect(result).toEqual(
+      ProjectsApiActions.archiveProjectFailure({
+        error: 'No tienes permisos para realizar esta acción.',
+      })
+    );
   });
   it('createProject effect fills OWNER defaults missing in the POST response', async () => {
     const raw = {

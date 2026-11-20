@@ -47,7 +47,7 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
           @if (!collapsed) {
             <div class="brand-text">
               <span class="brand-name">GamiJira</span>
-              <span class="brand-role">{{ isSuperAdmin ? 'Admin Console' : 'Workspace' }}</span>
+              <span class="brand-role">{{ isSuperAdmin ? 'Panel Admin' : 'Espacio de trabajo' }}</span>
             </div>
           }
         </a>

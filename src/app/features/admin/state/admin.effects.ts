@@ -13,15 +13,12 @@ import {
 } from 'rxjs/operators';
 import { AuthApiActions } from '../../auth/state/auth.actions';
 import { selectUser } from '../../auth/state/auth.feature';
+import { extractHttpErrorMessage, HttpErrorLike } from '../../../core/utils/http-error.utils';
 import { AdminService } from '../services/admin.service';
 import { AdminApiActions, AdminPageActions } from './admin.actions';
 
-type HttpFailure = { error?: { message?: string | string[] }; message?: string };
-
-export function describeAdminError(err: HttpFailure, fallback: string): string {
-  const detail = err.error?.message;
-  if (Array.isArray(detail)) return detail.join(' · ');
-  return detail || err.message || fallback;
+export function describeAdminError(err: HttpErrorLike, fallback: string): string {
+  return extractHttpErrorMessage(err, fallback);
 }
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -35,7 +32,7 @@ export class AdminEffects {
   private failure<T extends Action>(
     fallback: string
   ): OperatorFunction<T, T | ReturnType<typeof AdminApiActions.requestFailure>> {
-    return catchError((err: HttpFailure) =>
+    return catchError((err: HttpErrorLike) =>
       of(AdminApiActions.requestFailure({ error: describeAdminError(err, fallback) }))
     );
   }

@@ -24,6 +24,7 @@ import {
   canManageMembers,
   resolveProjectAccess,
 } from '../../../../core/permissions/project-access';
+import { extractHttpErrorMessage } from '../../../../core/utils/http-error.utils';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
@@ -259,10 +260,10 @@ export class WorkspaceActivitiesComponent implements OnInit {
         this.isMembersSubmitting.set(false);
         this.loadProjectMembers();
       },
-      error: (err: { error?: { message?: string }; message?: string }) => {
+      error: (err: unknown) => {
         this.isMembersSubmitting.set(false);
         this.membersError.set(
-          err.error?.message || err.message || 'Error al vincular miembro'
+          extractHttpErrorMessage(err, 'Error al vincular el miembro.')
         );
       },
     });
@@ -277,10 +278,10 @@ export class WorkspaceActivitiesComponent implements OnInit {
         this.isMembersSubmitting.set(false);
         this.loadProjectMembers();
       },
-      error: (err: { error?: { message?: string }; message?: string }) => {
+      error: (err: unknown) => {
         this.isMembersSubmitting.set(false);
         this.membersError.set(
-          err.error?.message || err.message || 'Error al remover miembro'
+          extractHttpErrorMessage(err, 'Error al quitar el miembro.')
         );
       },
     });

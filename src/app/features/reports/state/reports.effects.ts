@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { extractHttpErrorMessage } from '../../../core/utils/http-error.utils';
 import { ReportsService } from '../services/reports.service';
 import { ReportsApiActions, ReportsPageActions } from './reports.actions';
 import { reportsFeature } from './reports.feature';
@@ -29,13 +30,13 @@ export class ReportsEffects {
           activities: this.reportsService.getActivityProgress(projectId),
         }).pipe(
           map((data) => ReportsApiActions.loadReportsSuccess(data)),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Error loading reports';
-            return of(
-              ReportsApiActions.loadReportsFailure({ error: errorMessage })
-            );
-          })
+          catchError((err: unknown) =>
+            of(
+              ReportsApiActions.loadReportsFailure({
+                error: extractHttpErrorMessage(err, 'Error al cargar los reportes.'),
+              })
+            )
+          )
         )
       )
     )
@@ -50,13 +51,13 @@ export class ReportsEffects {
           .getTrends(projectId, dateRange.from, dateRange.to)
           .pipe(
             map((trends) => ReportsApiActions.loadTrendsSuccess({ trends })),
-            catchError((err: { error?: { message?: string }; message?: string }) => {
-              const errorMessage =
-                err.error?.message || err.message || 'Error updating trends';
-              return of(
-                ReportsApiActions.loadTrendsFailure({ error: errorMessage })
-              );
-            })
+            catchError((err: unknown) =>
+              of(
+                ReportsApiActions.loadTrendsFailure({
+                  error: extractHttpErrorMessage(err, 'Error al actualizar las tendencias.'),
+                })
+              )
+            )
           )
       )
     )

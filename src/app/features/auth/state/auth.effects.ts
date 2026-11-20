@@ -4,6 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of } from 'rxjs';
 import { catchError, exhaustMap, map, tap } from 'rxjs/operators';
 import { AuthService } from '../../../core/services/auth.service';
+import { extractHttpErrorMessage } from '../../../core/utils/http-error.utils';
 import { AuthActions, AuthApiActions } from './auth.actions';
 
 @Injectable()
@@ -18,11 +19,16 @@ export class AuthEffects {
       exhaustMap(({ payload }) =>
         this.authService.login(payload).pipe(
           map((response) => AuthApiActions.loginSuccess({ response })),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Login failed. Please check your credentials.';
-            return of(AuthApiActions.loginFailure({ error: errorMessage }));
-          })
+          catchError((err: unknown) =>
+            of(
+              AuthApiActions.loginFailure({
+                error: extractHttpErrorMessage(
+                  err,
+                  'Error al iniciar sesión. Por favor, revisa tus credenciales.'
+                ),
+              })
+            )
+          )
         )
       )
     )
@@ -47,11 +53,16 @@ export class AuthEffects {
       exhaustMap(({ payload }) =>
         this.authService.register(payload).pipe(
           map((user) => AuthApiActions.registerSuccess({ user })),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Registration failed. Please try again.';
-            return of(AuthApiActions.registerFailure({ error: errorMessage }));
-          })
+          catchError((err: unknown) =>
+            of(
+              AuthApiActions.registerFailure({
+                error: extractHttpErrorMessage(
+                  err,
+                  'Error al registrar la cuenta. Intenta de nuevo.'
+                ),
+              })
+            )
+          )
         )
       )
     )

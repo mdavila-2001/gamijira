@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap } from 'rxjs/operators';
+import { extractHttpErrorMessage } from '../../../core/utils/http-error.utils';
 import { AuthApiActions } from '../../auth/state/auth.actions';
 import { ActivitiesService } from '../services/activities.service';
 import {
@@ -22,13 +23,13 @@ export class ActivitiesEffects {
           map((activities) =>
             ActivitiesApiActions.loadActivitiesSuccess({ activities })
           ),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Error al cargar actividades';
-            return of(
-              ActivitiesApiActions.loadActivitiesFailure({ error: errorMessage })
-            );
-          })
+          catchError((err: unknown) =>
+            of(
+              ActivitiesApiActions.loadActivitiesFailure({
+                error: extractHttpErrorMessage(err, 'Error al cargar las actividades.'),
+              })
+            )
+          )
         )
       )
     )
@@ -42,10 +43,10 @@ export class ActivitiesEffects {
           map((activities) =>
             ActivitiesApiActions.loadProjectActivitiesSuccess({ activities })
           ),
-          catchError((err: { error?: { message?: string }; message?: string }) =>
+          catchError((err: unknown) =>
             of(
               ActivitiesApiActions.loadProjectActivitiesFailure({
-                error: err.error?.message || err.message || 'Error al cargar la programación',
+                error: extractHttpErrorMessage(err, 'Error al cargar la programación.'),
               })
             )
           )
@@ -75,13 +76,13 @@ export class ActivitiesEffects {
           map((activities) =>
             ActivitiesApiActions.loadActivitiesSuccess({ activities })
           ),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Error al cargar tareas diarias';
-            return of(
-              ActivitiesApiActions.loadActivitiesFailure({ error: errorMessage })
-            );
-          })
+          catchError((err: unknown) =>
+            of(
+              ActivitiesApiActions.loadActivitiesFailure({
+                error: extractHttpErrorMessage(err, 'Error al cargar las tareas diarias.'),
+              })
+            )
+          )
         );
       })
     )
@@ -95,13 +96,13 @@ export class ActivitiesEffects {
           map((activity) =>
             ActivitiesApiActions.createActivitySuccess({ activity })
           ),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Error al crear la actividad';
-            return of(
-              ActivitiesApiActions.createActivityFailure({ error: errorMessage })
-            );
-          })
+          catchError((err: unknown) =>
+            of(
+              ActivitiesApiActions.createActivityFailure({
+                error: extractHttpErrorMessage(err, 'Error al crear la actividad.'),
+              })
+            )
+          )
         )
       )
     )
@@ -120,13 +121,12 @@ export class ActivitiesEffects {
           )
           .pipe(
             map((response) => ActivitiesApiActions.moveActivitySuccess({ response })),
-            catchError((err: { error?: { message?: string }; message?: string }) =>
+            catchError((err: unknown) =>
               of(
                 ActivitiesApiActions.moveActivityFailure({
                   activityId: payload.activityId,
                   previousStatus: payload.previousStatus,
-                  error:
-                    err.error?.message || err.message || 'Error al mover la actividad',
+                  error: extractHttpErrorMessage(err, 'Error al mover la actividad.'),
                 })
               )
             )
@@ -149,19 +149,13 @@ export class ActivitiesEffects {
             map((response) =>
               ActivitiesApiActions.completeActivitySuccess({ response })
             ),
-            catchError(
-              (err: { error?: { message?: string }; message?: string }) => {
-                const errorMessage =
-                  err.error?.message ||
-                  err.message ||
-                  'Error al completar la actividad';
-                return of(
-                  ActivitiesApiActions.completeActivityFailure({
-                    activityId: payload.activityId,
-                    error: errorMessage,
-                  })
-                );
-              }
+            catchError((err: unknown) =>
+              of(
+                ActivitiesApiActions.completeActivityFailure({
+                  activityId: payload.activityId,
+                  error: extractHttpErrorMessage(err, 'Error al completar la actividad.'),
+                })
+              )
             )
           )
       )

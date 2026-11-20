@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, exhaustMap, map, switchMap } from 'rxjs/operators';
+import { extractHttpErrorMessage } from '../../../core/utils/http-error.utils';
 import { ProjectsService } from '../services/projects.service';
 import { ProjectsApiActions, ProjectsPageActions } from './projects.actions';
 
@@ -16,11 +17,13 @@ export class ProjectsEffects {
       switchMap(() =>
         this.projectsService.getProjects().pipe(
           map((projects) => ProjectsApiActions.loadProjectsSuccess({ projects })),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Error loading projects';
-            return of(ProjectsApiActions.loadProjectsFailure({ error: errorMessage }));
-          })
+          catchError((err: unknown) =>
+            of(
+              ProjectsApiActions.loadProjectsFailure({
+                error: extractHttpErrorMessage(err, 'Error al cargar los proyectos.'),
+              })
+            )
+          )
         )
       )
     )
@@ -42,11 +45,13 @@ export class ProjectsEffects {
               },
             })
           ),
-          catchError((err: { error?: { message?: string }; message?: string }) => {
-            const errorMessage =
-              err.error?.message || err.message || 'Error creating project';
-            return of(ProjectsApiActions.createProjectFailure({ error: errorMessage }));
-          })
+          catchError((err: unknown) =>
+            of(
+              ProjectsApiActions.createProjectFailure({
+                error: extractHttpErrorMessage(err, 'Error al crear el proyecto.'),
+              })
+            )
+          )
         )
       )
     )
@@ -57,10 +62,10 @@ export class ProjectsEffects {
       exhaustMap(({ projectId, payload }) =>
         this.projectsService.updateProject(projectId, payload).pipe(
           map((project) => ProjectsApiActions.updateProjectSuccess({ project })),
-          catchError((err: { error?: { message?: string }; message?: string }) =>
+          catchError((err: unknown) =>
             of(
               ProjectsApiActions.updateProjectFailure({
-                error: err.error?.message || err.message || 'Error updating project',
+                error: extractHttpErrorMessage(err, 'Error al actualizar el proyecto.'),
               })
             )
           )
@@ -75,10 +80,10 @@ export class ProjectsEffects {
       exhaustMap(({ projectId }) =>
         this.projectsService.updateProject(projectId, { isArchived: true }).pipe(
           map(() => ProjectsApiActions.archiveProjectSuccess({ projectId })),
-          catchError((err: { error?: { message?: string }; message?: string }) =>
+          catchError((err: unknown) =>
             of(
               ProjectsApiActions.archiveProjectFailure({
-                error: err.error?.message || err.message || 'Error archiving project',
+                error: extractHttpErrorMessage(err, 'Error al archivar el proyecto.'),
               })
             )
           )

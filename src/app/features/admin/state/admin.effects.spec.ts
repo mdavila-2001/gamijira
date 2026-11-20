@@ -87,7 +87,9 @@ describe('AdminEffects', () => {
 
     const result = await firstValueFrom(effects.enter$.pipe(toArray()));
 
-    expect(result).toContainEqual(AdminApiActions.requestFailure({ error: 'Forbidden' }));
+    expect(result).toContainEqual(
+      AdminApiActions.requestFailure({ error: 'No tienes permisos para realizar esta acción.' })
+    );
     expect(result.map((a) => a.type)).toContain(AdminApiActions.loadSettingsSuccess.type);
   });
 
