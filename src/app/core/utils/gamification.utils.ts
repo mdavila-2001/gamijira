@@ -2,9 +2,19 @@ import { GamificationSettings } from '../models/admin.model';
 
 export const DEFAULT_LEVEL_FACTOR = 0.1;
 
+const clamp =
+  (min: number, max: number) =>
+  (value: number): number =>
+    Math.min(max, Math.max(min, value));
+
+const findMinXp = (candidate: number, level: number, levelFactor: number): number =>
+  levelForXp(candidate, levelFactor) >= level
+    ? candidate
+    : findMinXp(candidate + 1, level, levelFactor);
+
 /** Multiplicador de XP para una racha dada (misma fórmula que el backend). */
 export function streakMultiplier(streak: number, settings: GamificationSettings): number {
-  const capped = Math.min(Math.max(0, streak), settings.maxStreakDays);
+  const capped = clamp(0, settings.maxStreakDays)(streak);
   return Number((1 + capped * settings.streakBonusPerDay).toFixed(2));
 }
 
@@ -17,11 +27,8 @@ export function levelForXp(totalXp: number, levelFactor: number = DEFAULT_LEVEL_
 /** XP mínimo necesario para alcanzar un nivel. */
 export function xpForLevel(level: number, levelFactor: number = DEFAULT_LEVEL_FACTOR): number {
   if (level <= 1 || levelFactor <= 0) return 0;
-  let xp = Math.max(0, Math.floor(((level - 1) / levelFactor) ** 2) - 2);
-  while (levelForXp(xp, levelFactor) < level) {
-    xp += 1;
-  }
-  return xp;
+  const estimate = Math.max(0, Math.floor(((level - 1) / levelFactor) ** 2) - 2);
+  return findMinXp(estimate, level, levelFactor);
 }
 
 /** Porcentaje (0..100) de avance dentro del nivel actual hacia el siguiente nivel. */
@@ -35,6 +42,6 @@ export function levelProgressPercentage(
   const nextLevelXp = xpForLevel(safeLevel + 1, levelFactor);
   const span = Math.max(1, nextLevelXp - currentFloorXp);
   const gainedInLevel = Math.max(0, totalXp - currentFloorXp);
-  const percentage = Math.min(100, Math.max(0, Math.round((gainedInLevel / span) * 100)));
+  const percentage = clamp(0, 100)(Math.round((gainedInLevel / span) * 100));
   return { currentFloorXp, nextLevelXp, percentage };
 }

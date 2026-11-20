@@ -19,6 +19,10 @@ export const KANBAN_COLUMNS: KanbanColumn[] = [
   { status: 'COMPLETED', label: 'Completada' },
 ];
 
+const VALID_COLUMN_STATUSES = new Set<LogStatus>(KANBAN_COLUMNS.map((c) => c.status));
+const normalizeColumnStatus = (status: LogStatus): LogStatus =>
+  VALID_COLUMN_STATUSES.has(status) ? status : 'PENDING';
+
 @Component({
   selector: 'app-kanban-board',
   standalone: true,
@@ -40,14 +44,13 @@ export class KanbanBoardComponent {
   readonly overColumn = signal<LogStatus | null>(null);
 
   readonly byColumn = computed(() => {
-    const groups = new Map<LogStatus, ActivityItem[]>(
-      KANBAN_COLUMNS.map((c) => [c.status, []])
+    const items = this.activities();
+    return new Map<LogStatus, ActivityItem[]>(
+      KANBAN_COLUMNS.map((col) => [
+        col.status,
+        items.filter((a) => normalizeColumnStatus(a.status) === col.status),
+      ])
     );
-    for (const a of this.activities()) {
-      // SKIPPED no tiene columna: se agrupa con Pendiente para no perder la tarjeta.
-      (groups.get(a.status) ?? groups.get('PENDING')!).push(a);
-    }
-    return groups;
   });
 
   isLocked(a: ActivityItem): boolean {

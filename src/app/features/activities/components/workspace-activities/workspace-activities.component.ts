@@ -61,6 +61,11 @@ const MIN_USER_SEARCH_LENGTH = 2;
 
 type WorkspaceFilter = 'ALL' | 'PENDING' | 'COMPLETED' | 'SCHEDULE' | 'BOARD';
 
+const FILTER_PREDICATES: Partial<Record<WorkspaceFilter, (a: ActivityItem) => boolean>> = {
+  PENDING: (a) => a.status === 'PENDING',
+  COMPLETED: (a) => a.status === 'COMPLETED',
+};
+
 @Component({
   selector: 'app-workspace-activities',
   standalone: true,
@@ -161,10 +166,8 @@ export class WorkspaceActivitiesComponent implements OnInit {
 
   readonly filteredActivities$ = this.allActivities$.pipe(
     map((activities) => {
-      const f = this.currentFilter();
-      if (f === 'PENDING') return activities.filter((a) => a.status === 'PENDING');
-      if (f === 'COMPLETED') return activities.filter((a) => a.status === 'COMPLETED');
-      return activities;
+      const predicate = FILTER_PREDICATES[this.currentFilter()];
+      return predicate ? activities.filter(predicate) : activities;
     })
   );
 
