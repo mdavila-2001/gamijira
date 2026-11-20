@@ -130,12 +130,10 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly canManage = computed(() => canManageMembers(this.access()));
   readonly canEdit = computed(() => canEditActivities(this.access()));
 
-  /** Mismas reglas que completar: editar el proyecto y, si está asignada a otra persona, ser OWNER. */
   readonly canMoveCard = (activity: ActivityItem): boolean => this.canComplete(activity);
 
   handleMove({ activity, target }: KanbanMoveEvent): void {
     if (target === 'COMPLETED') {
-      // Completar otorga XP y racha: reutiliza el flujo existente.
       this.handleComplete(activity.activityId);
       return;
     }
@@ -202,7 +200,6 @@ export class WorkspaceActivitiesComponent implements OnInit {
         this.projectMembers.set(proj.members ?? []);
       },
       error: () => {
-        // Ignorar silenciosamente si falla carga secundaria de miembros
       },
     });
   }

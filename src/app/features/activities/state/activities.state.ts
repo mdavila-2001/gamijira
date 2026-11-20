@@ -15,7 +15,6 @@ export interface ActivitiesState extends EntityState<ActivityItem> {
 export const activityAdapter = createEntityAdapter<ActivityItem>({
   selectId: (item: ActivityItem) => item.activityId,
   sortComparer: (a, b) => {
-    // Pendientes primero, luego por título alfabéticamente
     if (a.status === b.status) {
       return a.title.localeCompare(b.title);
     }

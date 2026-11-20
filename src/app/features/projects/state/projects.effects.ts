@@ -31,8 +31,6 @@ export class ProjectsEffects {
       ofType(ProjectsPageActions.createProject),
       exhaustMap(({ payload }) =>
         this.projectsService.createProject(payload).pipe(
-          // POST /projects devuelve la entidad sin los campos calculados del listado:
-          // quien crea el proyecto es OWNER y es su único miembro.
           map((project) =>
             ProjectsApiActions.createProjectSuccess({
               project: {

@@ -47,7 +47,6 @@ export const activitiesFeature = createFeature({
       isSubmitting: false,
       error,
     })),
-    // Movimiento optimista: la tarjeta cambia de columna al soltarla y se revierte si el API falla.
     on(ActivitiesPageActions.moveActivity, (state, { payload }) =>
       activityAdapter.updateOne(
         { id: payload.activityId, changes: { status: payload.status } },

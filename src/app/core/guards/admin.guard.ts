@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import { map, take } from 'rxjs';
 import { selectUser } from '../../features/auth/state/auth.feature';
 
-/** Solo deja entrar a administradores del sistema; el resto vuelve a /projects. */
 export const adminGuard: CanActivateFn = () => {
   const store = inject(Store);
   const router = inject(Router);

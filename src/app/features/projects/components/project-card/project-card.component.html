@@ -6,7 +6,6 @@
   tabindex="0"
   (keydown.enter)="onCardClick()"
 >
-  <!-- Col 1: Proyecto (Nombre + Descripción truncada) -->
   <div class="col-project">
     <div class="project-title-row">
       <h3 class="project-title truncate" [title]="project.name">{{ project.name }}</h3>
@@ -23,7 +22,6 @@
     </p>
   </div>
 
-  <!-- Col 2: Rol (visible en fila de lista) -->
   @if (layout === 'list') {
     <div class="col-role">
       @if (project.myRole === 'OWNER') {
@@ -34,13 +32,11 @@
     </div>
   }
 
-  <!-- Col 3: Miembros -->
   <div class="col-members num">
     <app-icon name="users" [size]="13" />
     <span>{{ project.membersCount }}</span>
   </div>
 
-  <!-- Col 4: Progreso -->
   <div class="col-progress">
     <div class="progress-bar-cell">
       <app-progress-bar [value]="progressPercentage" color="emerald" height="4px" />
@@ -51,12 +47,10 @@
     </span>
   </div>
 
-  <!-- Col 5: Creado -->
   <div class="col-date num">
     <span>{{ project.createdAt | date:'yyyy-MM-dd' }}</span>
   </div>
 
-  <!-- Col 6: Acciones -->
   <div class="col-actions" (keydown.enter)="$event.stopPropagation()">
     @if (project.myRole === 'OWNER') {
       <button

@@ -142,7 +142,6 @@ export class AdminEffects {
     )
   );
 
-  /** Si el admin se ajusta su propio XP, la barra superior debe reflejarlo. */
   syncOwnStats$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AdminApiActions.adjustXpSuccess),

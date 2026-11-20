@@ -9,7 +9,6 @@ function column(page: Page, status: string) {
   return page.getByTestId(`kanban-col-${status}`);
 }
 
-/** Arrastra la tarjeta a una columna y espera la respuesta del API. */
 async function dragTo(page: Page, title: string, status: string) {
   const card = page.getByTestId('kanban-card').filter({ hasText: title });
   const [response] = await Promise.all([
@@ -101,7 +100,6 @@ test('tablero kanban: mover tareas entre estados, completar con XP y bloqueo de 
           }>
       );
 
-    // Sin esto la tarea desaparecía de los totales y el reporte mostraba 0 / 0.
     expect(summary.inProgressTasks).toBe(1);
     expect(summary.pendingTasks).toBe(0);
     expect(summary.completedTasks).toBe(0);

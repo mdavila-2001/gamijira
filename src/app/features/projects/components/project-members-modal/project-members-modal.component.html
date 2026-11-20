@@ -10,7 +10,6 @@
       <app-alert variant="error">{{ errorMessage }}</app-alert>
     }
 
-    <!-- Search & Invite Section (solo OWNER) -->
     @if (canManage) {
     <div class="invite-section">
       <label for="userSearch" class="section-label">Vincular Colaborador</label>
@@ -68,7 +67,6 @@
     </div>
     }
 
-    <!-- Current Members List -->
     <div class="current-members-section">
       <span class="section-label">Equipo Actual ({{ members.length }})</span>
       <div class="members-list">

@@ -62,7 +62,6 @@ export class UiEffects {
             };
             localStorage.setItem(UI_STORAGE_KEY, JSON.stringify(prefs));
           } catch {
-            // Ignorar fallos de almacenamiento en entornos restringidos
           }
         })
       ),

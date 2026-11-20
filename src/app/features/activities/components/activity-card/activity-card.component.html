@@ -1,5 +1,4 @@
 <div class="activity-card" [class.completed]="isCompleted">
-  <!-- Casilla de completar -->
   <app-checkbox
     class="checkbox-btn"
     [checked]="isCompleted"
@@ -9,7 +8,6 @@
     (toggled)="onCompleteClick()"
   />
 
-  <!-- Título y descripción breve en línea -->
   <div class="activity-content">
     <div class="title-row">
       <h4 class="activity-title truncate" [class.strike]="isCompleted" [title]="activity.title">
@@ -23,7 +21,6 @@
     </div>
   </div>
 
-  <!-- Metadatos compactos a la derecha -->
   <div class="badges-row">
     <app-badge variant="slate" size="sm">{{ typeLabel }}</app-badge>
 
@@ -45,7 +42,6 @@
     </span>
   </div>
 
-  <!-- Acción Completar / Estado Completada -->
   <div class="activity-action">
     @if (isCompleted) {
       <span class="status-completed">

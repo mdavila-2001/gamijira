@@ -56,7 +56,6 @@
         <span>Cargando analíticas del proyecto...</span>
       </div>
     } @else {
-      <!-- Banda 1: 4 KPIs -->
       @if (summary$ | async; as summary) {
         <section class="kpi-grid">
           <app-kpi-stat-card
@@ -90,7 +89,6 @@
         </section>
       }
 
-      <!-- Banda 2: Gráficos superiores (8 + 4 columnas) -->
       <section class="charts-top-grid">
         <div class="chart-panel span-8">
           <div class="panel-header">
@@ -113,7 +111,6 @@
         </div>
       </section>
 
-      <!-- Banda 3: Gráficos inferiores (6 + 6 columnas) + Tablas densas -->
       <section class="charts-bottom-grid">
         <div class="chart-panel">
           <div class="panel-header">

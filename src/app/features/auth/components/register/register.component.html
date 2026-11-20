@@ -1,5 +1,4 @@
 <div class="auth-shell">
-  <!-- Columna izquierda: formulario de registro -->
   <section class="auth-form-pane">
     <div class="auth-form-box">
       <div class="auth-brand">
@@ -17,7 +16,6 @@
       }
 
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
-        <!-- Sección: Nombre -->
         <div class="form-section">
           <span class="section-caption">Nombre</span>
           <div class="form-row">
@@ -77,7 +75,6 @@
           </div>
         </div>
 
-        <!-- Sección: Cuenta -->
         <div class="form-section">
           <span class="section-caption">Cuenta</span>
           <div class="form-row">
@@ -193,7 +190,6 @@
     </div>
   </section>
 
-  <!-- Columna derecha: panel de vista previa -->
   <aside class="auth-preview-pane" aria-hidden="true">
     <div class="preview-inner">
       <div class="preview-copy">

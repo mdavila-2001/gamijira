@@ -30,7 +30,6 @@ const SCHEDULE_FORMATTERS: Record<
   },
 };
 
-/** Texto legible de cuándo se programa una actividad. */
 export function describeSchedule(
   activity: Pick<ProjectActivityItem, 'activityType' | 'recurrencePattern' | 'dueDate'>
 ): string {

@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import { map, take } from 'rxjs';
 import { selectUser } from '../../features/auth/state/auth.feature';
 
-/** Impide que un SUPER_ADMIN acceda a vistas de jugador; lo redirige a /admin. */
 export const nonAdminGuard: CanActivateFn = () => {
   const store = inject(Store);
   const router = inject(Router);

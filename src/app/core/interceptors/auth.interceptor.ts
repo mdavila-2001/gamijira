@@ -12,7 +12,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getStoredToken();
 
-  // Adjuntar Authorization Bearer si existe token y la petición va a la API
   const authReq =
     token && req.url.includes('/api/')
       ? req.clone({
@@ -25,7 +24,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse && error.status === 401) {
-        // Excluir endpoints públicos de autenticación para evitar loops innecesarios
         const isAuthEndpoint = PUBLIC_AUTH_ENDPOINTS.some((path) =>
           req.url.includes(path)
         );

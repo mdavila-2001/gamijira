@@ -38,7 +38,6 @@ export class CreateProjectModalComponent implements OnInit {
 
   @Input() isSubmitting = false;
   @Input() error: string | null = null;
-  /** Si se define, el modal funciona en modo edición. */
   @Input() project: Project | null = null;
   @Output() close = new EventEmitter<void>();
   @Output() create = new EventEmitter<CreateProjectPayload>();

@@ -4,7 +4,7 @@ export type RecurrenceFrequency = 'DAILY' | 'WEEKDAYS' | 'WEEKLY';
 
 export interface RecurrencePattern {
   freq: RecurrenceFrequency;
-  days?: number[]; // [1, 2, 3, 4, 5, 6, 7]
+  days?: number[];
 }
 
 export interface ActivityItem {
@@ -45,7 +45,6 @@ export interface CreateActivityPayload {
   activityType: ActivityType;
   recurrencePattern?: RecurrencePattern;
   dueDate?: string;
-  /** Solo lo puede definir un SUPER_ADMIN; si se omite, el backend usa 50. */
   xpReward?: number;
   assignedTo?: string | null;
 }
@@ -56,14 +55,12 @@ export interface CompleteActivityPayload {
   executionDate?: string;
 }
 
-/** Estados a los que se puede mover una tarjeta; COMPLETED va por /complete (otorga XP). */
 export type MovableStatus = 'PENDING' | 'IN_PROGRESS' | 'IN_REVIEW';
 
 export interface UpdateActivityStatusPayload {
   projectId: string;
   activityId: string;
   status: MovableStatus;
-  /** Estado previo, para revertir el movimiento optimista si el API falla. */
   previousStatus: LogStatus;
   executionDate?: string;
 }

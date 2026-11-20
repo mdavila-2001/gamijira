@@ -67,7 +67,6 @@ describe('Activities Feature Reducer & Selectors', () => {
     const state = activitiesFeature.reducer(initialActivitiesState, action);
 
     expect(state.ids.length).toBe(3);
-    // PENDING first sorted by title: act-2 ("A Code Review") -> act-1 ("B Standup") -> act-3 ("Z Deploy")
     expect(state.ids).toEqual(['act-2', 'act-1', 'act-3']);
     expect(state.isLoading).toBe(false);
   });

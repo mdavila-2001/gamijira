@@ -11,7 +11,6 @@ export const selectDateRange = reportsFeature.selectDateRange;
 export const selectIsReportsLoading = reportsFeature.selectIsLoading;
 export const selectReportsError = reportsFeature.selectError;
 
-// 1. Selector para Gráfica de Dona (Distribución de Estados)
 export const selectDonutChartData = createSelector(
   selectProjectSummary,
   (summary): ChartData<'doughnut'> | null => {
@@ -35,14 +34,12 @@ export const selectDonutChartData = createSelector(
   }
 );
 
-// 2. Selector para Gráfica de Líneas / Tendencia Temporal
 export const selectLineTrendChartData = createSelector(
   selectProjectTrends,
   (trends): ChartData<'line'> | null => {
     if (!trends || !trends.series || trends.series.length === 0) return null;
 
     const labels = trends.series.map((item) => {
-      // Formatear a DD/MM
       const parts = item.date.split('-');
       return `${parts[2]}/${parts[1]}`;
     });
@@ -75,7 +72,6 @@ export const selectLineTrendChartData = createSelector(
   }
 );
 
-// 3. Selector para Gráfica de Barras (Aporte por Colaborador)
 export const selectMemberBarChartData = createSelector(
   selectProjectMembers,
   (members): ChartData<'bar'> | null => {
@@ -101,8 +97,6 @@ export const selectMemberBarChartData = createSelector(
   }
 );
 
-
-// 4. Selector para Gráfica de Barras Apiladas (Avance por Actividad)
 export const selectActivityProgressChartData = createSelector(
   selectActivityProgress,
   (activities): ChartData<'bar'> | null => {

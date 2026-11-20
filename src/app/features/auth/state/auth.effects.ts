@@ -90,8 +90,6 @@ export class AuthEffects {
         const user = this.authService.getStoredUser();
 
         if (token && user) {
-          // Restaurar la sesión NO es un login: no debe navegar a /projects, para
-          // que recargar una pantalla (p. ej. un proyecto) se quede donde está.
           return of(
             AuthApiActions.sessionRestored({
               response: { accessToken: token, user },
@@ -99,8 +97,6 @@ export class AuthEffects {
           );
         }
 
-        // Sin sesión válida: se limpian restos y NO se navega. Las rutas públicas
-        // (/auth/register, /auth/login) deben seguir accesibles; authGuard protege el resto.
         this.authService.clearStoredSession();
         return EMPTY;
       })

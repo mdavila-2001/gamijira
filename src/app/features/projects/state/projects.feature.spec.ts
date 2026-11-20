@@ -61,7 +61,6 @@ describe('Projects Feature Reducer & Selectors', () => {
     const state = projectsFeature.reducer(initialProjectsState, action);
 
     expect(state.ids.length).toBe(3);
-    // SortComparer orders by createdAt DESC: proj-3 (Nov 1) -> proj-2 (Oct 15) -> proj-1 (Oct 1)
     expect(state.ids).toEqual(['proj-3', 'proj-2', 'proj-1']);
     expect(state.entities['proj-1']).toEqual(project1);
     expect(state.entities['proj-2']).toEqual(project2);
@@ -99,7 +98,7 @@ describe('Projects Feature Reducer & Selectors', () => {
     );
 
     expect(finalState.ids.length).toBe(2);
-    expect(finalState.ids[0]).toBe('proj-3'); // newer
+    expect(finalState.ids[0]).toBe('proj-3');
     expect(finalState.entities['proj-3']).toEqual(project3);
     expect(finalState.isSubmitting).toBe(false);
   });

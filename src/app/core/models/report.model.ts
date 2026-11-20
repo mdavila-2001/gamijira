@@ -10,7 +10,7 @@ export interface ProjectSummary {
 }
 
 export interface TrendDataPoint {
-  date: string; // YYYY-MM-DD
+  date: string;
   completedCount: number;
   totalScheduledCount: number;
   xpEarned: number;

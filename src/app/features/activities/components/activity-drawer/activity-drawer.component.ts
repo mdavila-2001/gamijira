@@ -47,7 +47,6 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
   @Input() isSubmitting = false;
   @Input() projectMembers: Array<{ id: string; username: string }> = [];
   @Input({ required: true }) projectId!: string;
-  /** El XP de una actividad solo lo define un administrador del sistema. */
   @Input() canSetXp = false;
 
   @Output() close = new EventEmitter<void>();

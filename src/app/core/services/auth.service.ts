@@ -28,7 +28,6 @@ export class AuthService {
         return localStorage.getItem(this.tokenKey);
       }
     } catch {
-      // Ignore security or storage quota errors
     }
     return null;
   }
@@ -42,7 +41,6 @@ export class AuthService {
         }
       }
     } catch {
-      // Ignore parse or access errors
     }
     return null;
   }
@@ -54,7 +52,6 @@ export class AuthService {
         localStorage.setItem(this.userKey, JSON.stringify(user));
       }
     } catch {
-      // Ignore security or storage quota errors
     }
   }
 
@@ -65,7 +62,6 @@ export class AuthService {
         localStorage.removeItem(this.userKey);
       }
     } catch {
-      // Ignore security or storage quota errors
     }
   }
 }

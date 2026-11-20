@@ -33,9 +33,7 @@ const normalizeColumnStatus = (status: LogStatus): LogStatus =>
 })
 export class KanbanBoardComponent {
   readonly activities = input.required<ActivityItem[]>();
-  /** Decide si el usuario puede mover una tarjeta (rol y asignación). */
   readonly canMove = input<(activity: ActivityItem) => boolean>(() => true);
-  /** Tarjetas con una petición en curso (se bloquean hasta que responda el API). */
   readonly busyIds = input<string[]>([]);
   readonly move = output<KanbanMoveEvent>();
 
@@ -61,7 +59,6 @@ export class KanbanBoardComponent {
     );
   }
 
-  /** Destinos válidos de una tarjeta (nunca la columna actual). */
   targetsFor(a: ActivityItem): KanbanColumn[] {
     return this.columns.filter((c) => c.status !== a.status);
   }
@@ -83,7 +80,7 @@ export class KanbanBoardComponent {
 
   onDragOver(event: DragEvent, column: LogStatus): void {
     if (!this.draggingId()) return;
-    event.preventDefault(); // habilita el drop
+    event.preventDefault();
     this.overColumn.set(column);
   }
 

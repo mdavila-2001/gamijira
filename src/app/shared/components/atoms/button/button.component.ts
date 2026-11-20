@@ -68,7 +68,6 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
       .btn-full {
         width: 100%;
       }
-      /* Sizes: 28px (sm), 32px (md), 36px (lg) */
       .btn-sm {
         height: var(--control-sm);
         font-size: var(--text-xs);
@@ -84,7 +83,6 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
         font-size: var(--text-md);
         padding: 0 var(--space-4);
       }
-      /* Variants */
       .btn-primary {
         background-color: var(--accent);
         border: 1px solid var(--accent);

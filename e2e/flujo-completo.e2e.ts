@@ -57,7 +57,6 @@ async function login(page: Page, email: string, expectedUrl = /\/projects$/): Pr
 async function newSession(browser: Browser): Promise<Page> {
   const context = await browser.newContext({ baseURL: WEB, viewport: { width: 1360, height: 900 } });
   if (process.env['E2E_THEME'] === 'light') {
-    // Permite revisar el tema claro: E2E_THEME=light yarn e2e
     await context.addInitScript(() => {
       localStorage.setItem('gamijira_ui_prefs', JSON.stringify({ theme: 'light' }));
     });
@@ -113,7 +112,7 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
 
   const now = new Date();
   const todayIsoDay = now.getUTCDay() === 0 ? 7 : now.getUTCDay();
-  const weeklyDay = (todayIsoDay % 7) + 1; // un día distinto de hoy (UTC)
+  const weeklyDay = (todayIsoDay % 7) + 1;
 
   const ownerPage = await newSession(browser);
   let projectId = '';
@@ -130,7 +129,6 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
   await test.step('registro e inicio de sesión con correo de tres usuarios', async () => {
     await register(ownerPage, owner);
     await login(ownerPage, owner.email);
-    // La barra superior muestra el perfil devuelto por el login (nombre, nivel y XP).
     await expect(ownerPage.getByText(`${owner.firstName} Prueba`)).toBeVisible();
     await expect(ownerPage.getByText('Nivel 1 · 0 XP')).toBeVisible();
 
@@ -139,7 +137,6 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
       await register(page, user);
       await page.context().close();
     }
-    // El tercero se promueve a administrador del sistema (equivale a admin@…).
     execFileSync('node', ['scripts/promote-admin.mjs', admin.email], {
       cwd: BACKEND_DIR,
       env: { ...process.env, NODE_NO_WARNINGS: '1' },
@@ -186,12 +183,10 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await openDrawer(ownerPage);
     await expect(ownerPage.locator('#xpReward')).toHaveCount(0);
 
-    // 1) única para hoy (UTC), sin asignar
     await ownerPage.locator('#title').fill(onceTitle);
     await shot(ownerPage, 'drawer-sin-xp');
     await submitDrawer(ownerPage);
 
-    // 2) hábito diario asignado a B
     await openDrawer(ownerPage);
     await ownerPage.locator('#title').fill(dailyTitle);
     await ownerPage.getByText('Hábito Recurrente').click();
@@ -200,7 +195,6 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await ownerPage.locator('#assignedTo').selectOption({ value: (await option.getAttribute('value'))! });
     await submitDrawer(ownerPage);
 
-    // 3) hábito semanal en un día distinto de hoy
     await openDrawer(ownerPage);
     await ownerPage.locator('#title').fill(weeklyTitle);
     await ownerPage.getByText('Hábito Recurrente').click();
@@ -253,12 +247,10 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
   });
 
   await test.step('administración: solo admins entran; el backend rechaza a un usuario normal', async () => {
-    // La barra del dueño (usuario normal) no tiene el enlace y la ruta lo devuelve a /projects.
     await expect(ownerPage.getByTestId('nav-admin')).toHaveCount(0);
     await ownerPage.goto('/admin');
     await expect(ownerPage).toHaveURL(/\/projects$/);
 
-    // Aunque llame a la API a mano, el backend responde 403 (el rol se lee de la base).
     const status = await ownerPage.evaluate(async () => {
       const token = localStorage.getItem('gamijira_auth_token');
       const response = await fetch('/api/v1/admin/users', {
@@ -274,16 +266,13 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await login(adminPage, admin.email, /\/admin/);
     await expect(adminPage.getByTestId('nav-admin')).toBeVisible();
 
-    // El guard nonAdminGuard redirige al SUPER_ADMIN de vuelta a /admin si intenta abrir proyectos.
     await adminPage.goto(`/projects/${projectId}/activities`);
     await expect(adminPage).toHaveURL(/\/admin/);
 
-    // --- Estadísticas (pestaña inicial) ---
     await expect(adminPage.getByTestId('admin-stats-kpis')).toBeVisible();
     await expect(adminPage.getByTestId('admin-stats-top-users')).toBeVisible();
     await expect(adminPage.getByTestId('admin-stats-top-projects')).toBeVisible();
 
-    // --- Usuarios ---
     await adminPage.getByTestId('admin-tab-users').click();
     await adminPage.getByTestId('admin-user-search').fill(member.username);
     const memberRow = adminPage.getByTestId('admin-user-row').filter({ hasText: member.username });
@@ -297,7 +286,6 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await expect(adminPage.getByTestId('admin-message')).toHaveText('XP del usuario actualizado.');
     await expect(memberRow.getByTestId('admin-user-stats')).toContainText(`${xp.member + 100} XP`);
 
-    // Promover y volver a degradar al miembro (pide confirmación).
     adminPage.once('dialog', (dialog) => void dialog.accept());
     await memberRow.getByTestId('toggle-role').click();
     await expect(memberRow.getByText('Admin', { exact: true })).toBeVisible();
@@ -305,14 +293,12 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await memberRow.getByTestId('toggle-role').click();
     await expect(memberRow.getByText('Usuario', { exact: true })).toBeVisible();
 
-    // El admin no puede cambiarse su propio rol desde la interfaz.
     await adminPage.getByTestId('admin-user-search').fill(admin.username);
     const selfRow = adminPage.getByTestId('admin-user-row').filter({ hasText: admin.username });
     await expect(selfRow).toHaveCount(1);
     await expect(selfRow.getByTestId('toggle-role')).toHaveCount(0);
     await shot(adminPage, 'admin-usuarios');
 
-    // --- Actividades ---
     await adminPage.getByTestId('admin-tab-activities').click();
     await adminPage.getByTestId('admin-activity-search').fill(adminTitle);
     const activityRow = adminPage.getByTestId('admin-activity-row').filter({ hasText: adminTitle });
@@ -322,7 +308,6 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     await activityRow.getByTestId('activity-xp-save').click();
     await expect(adminPage.getByTestId('admin-message')).toHaveText('XP de la actividad actualizado.');
 
-    // Persistió en la base: tras recargar sigue en 200.
     await adminPage.reload();
     await adminPage.getByTestId('admin-tab-activities').click();
     await adminPage.getByTestId('admin-activity-search').fill(adminTitle);
@@ -334,24 +319,20 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     ).toHaveValue('200');
     await shot(adminPage, 'admin-actividades');
 
-    // --- Reglas (globales): se comprueba la vista previa y se guardan los MISMOS valores,
-    // para no alterar la configuración real de la base. ---
     await adminPage.getByTestId('admin-tab-rules').click();
     const bonus = adminPage.locator('#streakBonusPerDay');
     const maxDays = adminPage.locator('#maxStreakDays');
-    await expect(bonus).toBeVisible(); // el formulario solo aparece cuando cargaron las reglas reales
+    await expect(bonus).toBeVisible();
     const originalBonus = await bonus.inputValue();
     const capped = Math.min(5, Number(await maxDays.inputValue()));
     const multiplier = (value: string): number => Number((1 + capped * Number(value)).toFixed(2));
 
-    // Cambiar el bono actualiza la vista previa al instante (sin guardar).
     const previewBonus = originalBonus === '0.2' ? '0.1' : '0.2';
     await bonus.fill(previewBonus);
     await expect(adminPage.getByTestId('rules-preview')).toContainText(
       `Racha de 5 días: XP × ${multiplier(previewBonus)}`
     );
 
-    // Volver al valor original y guardar: el backend responde y la UI lo confirma.
     await bonus.fill(originalBonus);
     await expect(adminPage.getByTestId('rules-preview')).toContainText(
       `Racha de 5 días: XP × ${multiplier(originalBonus)}`
@@ -362,7 +343,6 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     );
     await shot(adminPage, 'admin-reglas');
 
-    // Tras recargar, el formulario muestra el valor guardado.
     await adminPage.reload();
     await adminPage.getByTestId('admin-tab-rules').click();
     await expect(adminPage.locator('#streakBonusPerDay')).toHaveValue(originalBonus);
@@ -406,7 +386,6 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     expect(byUser.get(member.username)?.totalXpContributed).toBe(xp.member);
     expect(byUser.get(admin.username)?.totalXpContributed).toBe(0);
 
-    // Avance por actividad: una fila por actividad con lo programado y completado.
     const progress = (await (await activitiesResponse).json()) as {
       title: string;
       scheduledCount: number;
@@ -423,16 +402,14 @@ test('flujo completo: registro, proyecto, miembros, actividades, XP solo admin, 
     });
     expect(byTitle.get(dailyTitle)).toMatchObject({ completedCount: 1, totalXpEarned: xp.member });
     expect(byTitle.get(adminTitle)).toMatchObject({ completedCount: 1, totalXpEarned: xp.admin });
-    expect(byTitle.get(weeklyTitle)?.scheduledCount).toBe(0); // no toca hoy
+    expect(byTitle.get(weeklyTitle)?.scheduledCount).toBe(0);
     await expect(ownerPage.getByText('Avance por Actividad')).toBeVisible();
 
     await expect(ownerPage.getByText('% Cumplimiento Total')).toBeVisible();
     await expect(ownerPage.getByText(`${totalXp} XP`).first()).toBeVisible();
     await expect(ownerPage.locator('canvas')).toHaveCount(4);
-    // Se agranda la ventana en vez de usar fullPage: la captura de página completa redimensiona
-    // el viewport a media foto y los gráficos de barras (responsive) salen en blanco.
     await ownerPage.setViewportSize({ width: 1360, height: 1100 });
-    await ownerPage.waitForTimeout(1500); // deja terminar la animación de Chart.js
+    await ownerPage.waitForTimeout(1500);
     await shot(ownerPage, 'reportes', { fullPage: false });
   });
 

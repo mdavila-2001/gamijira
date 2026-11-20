@@ -106,7 +106,6 @@ describe('ActivityDrawerComponent', () => {
       xpReward: 75,
     });
 
-    // Default selectedDays is [1], toggle 5 (Viernes) and 3 (Miércoles)
     component.toggleDay(5);
     component.toggleDay(3);
 

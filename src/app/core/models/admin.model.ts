@@ -23,11 +23,8 @@ export interface AdminActivity {
 }
 
 export interface GamificationSettings {
-  /** Bono de XP por día de racha (0.05 = +5 %). */
   streakBonusPerDay: number;
-  /** Días de racha a partir de los cuales el bono deja de crecer. */
   maxStreakDays: number;
-  /** Factor de la curva de niveles: nivel = floor(factor * sqrt(XP)) + 1. */
   levelFactor: number;
 }
 
