@@ -8,13 +8,6 @@ describe('uiFeature reducer', () => {
     expect(next.sidebarCollapsed).toBe(true);
   });
 
-  it('toggles theme between dark and light', () => {
-    const light = uiFeature.reducer(initialUiState, UiActions.toggleTheme());
-    expect(light.theme).toBe('light');
-    const dark = uiFeature.reducer(light, UiActions.toggleTheme());
-    expect(dark.theme).toBe('dark');
-  });
-
   it('updates projectsViewMode', () => {
     const grid = uiFeature.reducer(
       initialUiState,

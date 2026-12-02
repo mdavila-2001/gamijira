@@ -49,7 +49,7 @@ export type BadgeVariant =
       }
       .badge-indigo {
         background-color: var(--accent-subtle);
-        color: var(--accent);
+        color: var(--accent-text);
         border: 1px solid var(--accent-border);
       }
       .badge-emerald {

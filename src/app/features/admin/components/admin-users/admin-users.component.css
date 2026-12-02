@@ -30,7 +30,7 @@
 .user-name { font-size: var(--text-sm); font-weight: 500; color: var(--text-primary); }
 .user-handle { font-size: var(--text-xs); color: var(--text-tertiary); }
 .user-email, .stats { font-size: var(--text-xs); color: var(--text-secondary); }
-.xp-val { color: var(--accent); font-weight: 600; }
+.xp-val { color: var(--accent-text); font-weight: 600; }
 .actions { display: flex; justify-content: flex-end; gap: var(--space-1); }
 .btn {
   height: var(--control-sm);

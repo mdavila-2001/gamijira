@@ -6,7 +6,6 @@ import { UiActions } from '../../../../core/state/ui/ui.actions';
 import {
   selectMobileSidebarOpen,
   selectSidebarCollapsed,
-  selectTheme,
 } from '../../../../core/state/ui/ui.feature';
 import { AuthActions } from '../../../../features/auth/state/auth.actions';
 import { selectXpView } from '../../../../core/state/gamification/gamification.selectors';
@@ -26,12 +25,10 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
         [projects]="(projects$ | async) ?? []"
         [collapsed]="(collapsed$ | async) ?? false"
         [mobileOpen]="(mobileOpen$ | async) ?? false"
-        [theme]="(theme$ | async) ?? 'dark'"
         [xp]="xpView$ | async"
         [coinBalance]="(coinBalance$ | async) ?? 0"
         (toggleCollapse)="onToggleCollapse()"
         (closeMobile)="onCloseMobile()"
-        (toggleTheme)="onToggleTheme()"
         (logout)="onLogout()"
       />
       <div class="shell-main">
@@ -66,7 +63,6 @@ export class AppShellComponent implements OnInit {
   readonly projects$ = this.store.select(selectAllProjects);
   readonly collapsed$ = this.store.select(selectSidebarCollapsed);
   readonly mobileOpen$ = this.store.select(selectMobileSidebarOpen);
-  readonly theme$ = this.store.select(selectTheme);
   readonly xpView$ = this.store.select(selectXpView);
   readonly coinBalance$ = this.store.select(selectCoinBalance);
 
@@ -80,10 +76,6 @@ export class AppShellComponent implements OnInit {
 
   onCloseMobile(): void {
     this.store.dispatch(UiActions.closeMobileSidebar());
-  }
-
-  onToggleTheme(): void {
-    this.store.dispatch(UiActions.toggleTheme());
   }
 
   onLogout(): void {

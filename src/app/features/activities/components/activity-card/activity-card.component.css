@@ -94,7 +94,7 @@
   min-width: 56px;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   text-align: right;
 }
 

@@ -221,7 +221,7 @@
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 0 0 var(--space-1);
   border-bottom: 1px solid var(--accent-border);
 }
@@ -238,7 +238,7 @@
 
 .preview-heading em {
   font-style: normal;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .preview-desc {
@@ -289,7 +289,7 @@
 .preview-kpi-delta {
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .preview-bar {
@@ -360,7 +360,7 @@
 }
 
 .preview-row-xp {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 

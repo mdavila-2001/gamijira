@@ -22,7 +22,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
         border-radius: var(--radius-full);
         background-color: var(--accent-subtle);
         border: 1px solid var(--accent-border);
-        color: var(--accent);
+        color: var(--accent-text);
         font-weight: 600;
         display: inline-flex;
         align-items: center;

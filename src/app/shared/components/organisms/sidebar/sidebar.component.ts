@@ -9,7 +9,6 @@ import {
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Project } from '../../../../core/models/project.model';
 import { User } from '../../../../core/models/user.model';
-import { ThemeMode } from '../../../../core/state/ui/ui.actions';
 import { ButtonComponent } from '../../atoms/button/button.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { XpView } from '../../../../core/state/gamification/gamification.selectors';
@@ -215,20 +214,6 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
         }
 
         <div class="footer-controls" [class.collapsed]="collapsed">
-          <button
-            type="button"
-            class="theme-btn"
-            (click)="toggleTheme.emit()"
-            [title]="theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
-            [attr.aria-label]="theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
-            data-testid="theme-toggle"
-          >
-            <app-icon [name]="theme === 'dark' ? 'sun' : 'moon'" [size]="14" />
-            @if (!collapsed) {
-              <span>{{ theme === 'dark' ? 'Claro' : 'Oscuro' }}</span>
-            }
-          </button>
-
           <app-button
             variant="secondary"
             size="sm"
@@ -252,7 +237,6 @@ export class SidebarComponent {
   @Input() projects: Project[] = [];
   @Input() collapsed = false;
   @Input() mobileOpen = false;
-  @Input() theme: ThemeMode = 'dark';
   /** Nivel y avance de XP ya calculados (`selectXpView`). */
   @Input() xp: XpView | null = null;
   @Input() coinBalance = 0;
@@ -261,7 +245,6 @@ export class SidebarComponent {
   @Output() logout = new EventEmitter<void>();
   @Output() toggleCollapse = new EventEmitter<void>();
   @Output() closeMobile = new EventEmitter<void>();
-  @Output() toggleTheme = new EventEmitter<void>();
 
   get isSuperAdmin(): boolean {
     return this.user?.systemRole === 'SUPER_ADMIN';

@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -12,7 +11,6 @@ export const UI_STORAGE_KEY = 'gamijira_ui_prefs';
 export class UiEffects {
   private readonly actions$ = inject(Actions);
   private readonly store = inject(Store);
-  private readonly document = inject(DOCUMENT);
 
   initPreferences$ = createEffect(() =>
     this.actions$.pipe(
@@ -26,7 +24,6 @@ export class UiEffects {
             prefs: {
               sidebarCollapsed:
                 typeof parsed.sidebarCollapsed === 'boolean' ? parsed.sidebarCollapsed : undefined,
-              theme: parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : undefined,
               projectsViewMode:
                 parsed.projectsViewMode === 'grid' || parsed.projectsViewMode === 'list'
                   ? parsed.projectsViewMode
@@ -47,17 +44,13 @@ export class UiEffects {
           UiActions.preferencesHydrated,
           UiActions.toggleSidebar,
           UiActions.setSidebarCollapsed,
-          UiActions.toggleTheme,
-          UiActions.setTheme,
           UiActions.setProjectsViewMode
         ),
         withLatestFrom(this.store.select(uiFeature.selectUiState)),
         tap(([, state]) => {
-          this.document.documentElement.setAttribute('data-theme', state.theme);
           try {
             const prefs: UiPreferences = {
               sidebarCollapsed: state.sidebarCollapsed,
-              theme: state.theme,
               projectsViewMode: state.projectsViewMode,
             };
             localStorage.setItem(UI_STORAGE_KEY, JSON.stringify(prefs));

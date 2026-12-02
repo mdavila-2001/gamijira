@@ -118,7 +118,7 @@
   font-size: 2.75rem;
   font-weight: 600;
   letter-spacing: -0.04em;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .day-total {
