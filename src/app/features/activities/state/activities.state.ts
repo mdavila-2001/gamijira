@@ -8,6 +8,8 @@ export interface ActivitiesState extends EntityState<ActivityItem> {
   completingIds: string[];
   error: string | null;
   levelUpInfo: { level: number; totalXp: number } | null;
+  /** true tras completar una tarea única recién creada: se completó, pero sin recompensa. */
+  rewardWithheld: boolean;
   projectActivities: ProjectActivityItem[];
   isLoadingSchedule: boolean;
 }
@@ -29,6 +31,7 @@ export const initialActivitiesState: ActivitiesState = activityAdapter.getInitia
   completingIds: [],
   error: null,
   levelUpInfo: null,
+  rewardWithheld: false,
   projectActivities: [],
   isLoadingSchedule: false,
 });

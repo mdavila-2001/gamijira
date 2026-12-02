@@ -11,7 +11,7 @@ import {
 } from './gamification.feature';
 
 describe('gamificationFeature', () => {
-  const rules: GamificationSettings = { streakBonusPerDay: 0.1, maxStreakDays: 7, levelFactor: 0.15 };
+  const rules: GamificationSettings = { streakBonusPerDay: 0.1, maxStreakDays: 7, levelFactor: 0.15, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 };
   const reduce = gamificationFeature.reducer;
   const root = (settings: GamificationSettings | null) => ({ gamification: { settings } });
 

@@ -26,6 +26,14 @@ export interface GamificationSettings {
   streakBonusPerDay: number;
   maxStreakDays: number;
   levelFactor: number;
+  /** Monedas por XP ganado al completar. */
+  coinRate: number;
+  /** Tope de monedas por día UTC. */
+  dailyCoinCap: number;
+  /** Minutos que debe tener una tarea única para pagar recompensa. */
+  minTaskAgeMinutes: number;
+  /** Monedas del cofre al derrotar al Boss semanal. */
+  bossReward: number;
 }
 
 export interface AdminStatsTopUser {

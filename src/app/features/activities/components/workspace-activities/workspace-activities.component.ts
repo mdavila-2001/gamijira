@@ -24,7 +24,6 @@ import {
   canManageMembers,
   resolveProjectAccess,
 } from '../../../../core/permissions/project-access';
-import { extractHttpErrorMessage } from '../../../../core/utils/http-error.utils';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
@@ -37,7 +36,14 @@ import {
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
 import { ProjectMembersModalComponent } from '../../../projects/components/project-members-modal/project-members-modal.component';
-import { ProjectsService } from '../../../projects/services/projects.service';
+import { MembersPageActions } from '../../../projects/state/members.actions';
+import {
+  selectMembersError,
+  selectMembersProjectName,
+  selectMembersSubmitting,
+  selectProjectMembers,
+  selectUserSearchResults,
+} from '../../../projects/state/members.feature';
 import {
   ActivitiesApiActions,
   ActivitiesPageActions,
@@ -51,6 +57,7 @@ import {
   selectIsLoadingSchedule,
   selectIsSubmitting,
   selectLevelUpInfo,
+  selectRewardWithheld,
   selectProjectActivities,
 } from '../../state/activities.feature';
 import { describeSchedule } from '../../utils/schedule.util';
@@ -58,7 +65,6 @@ import { ActivityCardComponent } from '../activity-card/activity-card.component'
 import { KanbanBoardComponent, KanbanMoveEvent } from '../kanban-board/kanban-board.component';
 import { ActivityDrawerComponent } from '../activity-drawer/activity-drawer.component';
 
-const MIN_USER_SEARCH_LENGTH = 2;
 
 type WorkspaceFilter = 'ALL' | 'PENDING' | 'COMPLETED' | 'SCHEDULE' | 'BOARD';
 
@@ -93,10 +99,11 @@ export class WorkspaceActivitiesComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly actions$ = inject(Actions);
-  private readonly projectsService = inject(ProjectsService, { optional: true });
 
   projectId = '';
-  readonly projectName = signal<string>('Proyecto');
+  readonly projectName = toSignal(this.store.select(selectMembersProjectName), {
+    initialValue: null,
+  });
 
   readonly allActivities$ = this.store.select(selectAllActivities);
   readonly isLoading$ = this.store.select(selectIsLoading);
@@ -104,15 +111,22 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly completingIds$ = this.store.select(selectCompletingIds);
   readonly error$ = this.store.select(selectError);
   readonly levelUpInfo$ = this.store.select(selectLevelUpInfo);
+  readonly rewardWithheld$ = this.store.select(selectRewardWithheld);
   readonly stats$ = this.store.select(selectCompletionStats);
   readonly user$ = this.store.select(selectUser);
 
   readonly isDrawerOpen = signal(false);
   readonly isMembersModalOpen = signal(false);
-  readonly projectMembers = signal<ProjectMember[]>([]);
-  readonly userSearchResults = signal<UserSearchItem[]>([]);
-  readonly isMembersSubmitting = signal(false);
-  readonly membersError = signal<string | null>(null);
+  readonly projectMembers = toSignal(this.store.select(selectProjectMembers), {
+    initialValue: [] as ProjectMember[],
+  });
+  readonly userSearchResults = toSignal(this.store.select(selectUserSearchResults), {
+    initialValue: [] as UserSearchItem[],
+  });
+  readonly isMembersSubmitting = toSignal(this.store.select(selectMembersSubmitting), {
+    initialValue: false,
+  });
+  readonly membersError = toSignal(this.store.select(selectMembersError), { initialValue: null });
   readonly currentFilter = signal<WorkspaceFilter>('ALL');
   readonly schedule$ = this.store.select(selectProjectActivities);
   readonly isLoadingSchedule$ = this.store.select(selectIsLoadingSchedule);
@@ -120,7 +134,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
 
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { label: 'Proyectos', url: '/projects' },
-    { label: this.projectName() },
+    { label: this.projectName() ?? 'Proyecto' },
     { label: 'Actividades' },
   ]);
 
@@ -192,17 +206,8 @@ export class WorkspaceActivitiesComponent implements OnInit {
   }
 
   loadProjectMembers(): void {
-    if (!this.projectsService || !this.projectId) return;
-    this.projectsService.getProjectById(this.projectId).subscribe({
-      next: (proj) => {
-        if (proj.name) {
-          this.projectName.set(proj.name);
-        }
-        this.projectMembers.set(proj.members ?? []);
-      },
-      error: () => {
-      },
-    });
+    if (!this.projectId) return;
+    this.store.dispatch(MembersPageActions.loadMembers({ projectId: this.projectId }));
   }
 
   setFilter(filter: WorkspaceFilter): void {
@@ -229,9 +234,9 @@ export class WorkspaceActivitiesComponent implements OnInit {
   }
 
   openMembersModal(): void {
-    this.membersError.set(null);
+    this.store.dispatch(MembersPageActions.dismissError());
+    this.store.dispatch(MembersPageActions.clearSearch());
     this.loadProjectMembers();
-    this.userSearchResults.set([]);
     this.isMembersModalOpen.set(true);
   }
 
@@ -240,51 +245,17 @@ export class WorkspaceActivitiesComponent implements OnInit {
   }
 
   onSearchUsers(term: string): void {
-    if (!this.projectsService) return;
-    if (term.trim().length < MIN_USER_SEARCH_LENGTH) {
-      this.userSearchResults.set([]);
-      return;
-    }
-    this.projectsService.searchUsers(term).subscribe({
-      next: (users) => this.userSearchResults.set(users),
-      error: () => this.userSearchResults.set([]),
-    });
+    this.store.dispatch(MembersPageActions.searchUsers({ term }));
   }
 
   onAddMember(payload: AddMemberPayload): void {
-    if (!this.projectsService || !this.projectId) return;
-    this.isMembersSubmitting.set(true);
-    this.membersError.set(null);
-    this.projectsService.addMember(this.projectId, payload).subscribe({
-      next: () => {
-        this.isMembersSubmitting.set(false);
-        this.loadProjectMembers();
-      },
-      error: (err: unknown) => {
-        this.isMembersSubmitting.set(false);
-        this.membersError.set(
-          extractHttpErrorMessage(err, 'Error al vincular el miembro.')
-        );
-      },
-    });
+    if (!this.projectId) return;
+    this.store.dispatch(MembersPageActions.addMember({ projectId: this.projectId, payload }));
   }
 
   onRemoveMember(userId: string): void {
-    if (!this.projectsService || !this.projectId) return;
-    this.isMembersSubmitting.set(true);
-    this.membersError.set(null);
-    this.projectsService.removeMember(this.projectId, userId).subscribe({
-      next: () => {
-        this.isMembersSubmitting.set(false);
-        this.loadProjectMembers();
-      },
-      error: (err: unknown) => {
-        this.isMembersSubmitting.set(false);
-        this.membersError.set(
-          extractHttpErrorMessage(err, 'Error al quitar el miembro.')
-        );
-      },
-    });
+    if (!this.projectId) return;
+    this.store.dispatch(MembersPageActions.removeMember({ projectId: this.projectId, userId }));
   }
 
   handleComplete(activityId: string): void {
@@ -304,6 +275,10 @@ export class WorkspaceActivitiesComponent implements OnInit {
 
   dismissLevelUp(): void {
     this.store.dispatch(ActivitiesPageActions.dismissLevelUp());
+  }
+
+  dismissRewardNotice(): void {
+    this.store.dispatch(ActivitiesPageActions.dismissRewardNotice());
   }
 
   logout(): void {

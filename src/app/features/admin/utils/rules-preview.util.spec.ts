@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levelForXp, streakMultiplier, xpForLevel } from './rules-preview.util';
 
-const original = { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1 };
+const original = { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 };
 
 describe('rules preview', () => {
   it('streakMultiplier applies the bonus and caps it', () => {

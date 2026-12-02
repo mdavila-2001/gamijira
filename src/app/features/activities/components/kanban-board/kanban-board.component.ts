@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { ActivityItem, LogStatus } from '../../../../core/models/activity.model';
 import { AvatarComponent } from '../../../../shared/components/atoms/avatar/avatar.component';
+import { displayedXp } from '../../utils/xp-display.util';
 
 export interface KanbanMoveEvent {
   activity: ActivityItem;
@@ -50,6 +51,10 @@ export class KanbanBoardComponent {
       ])
     );
   });
+
+  xpOf(a: ActivityItem): number {
+    return displayedXp(a);
+  }
 
   isLocked(a: ActivityItem): boolean {
     return (

@@ -43,7 +43,7 @@ describe('AdminEffects', () => {
     const service = {
       getUsers: vi.fn().mockReturnValue(of([adminUser])),
       getActivities: vi.fn().mockReturnValue(of([])),
-      getSettings: vi.fn().mockReturnValue(of({ streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1 })),
+      getSettings: vi.fn().mockReturnValue(of({ streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 })),
       getStats: vi.fn().mockReturnValue(
         of({
           totalUsers: 1,
@@ -80,7 +80,7 @@ describe('AdminEffects', () => {
     const service = {
       getUsers: vi.fn().mockReturnValue(throwError(() => ({ error: { message: 'Forbidden' } }))),
       getActivities: vi.fn().mockReturnValue(of([])),
-      getSettings: vi.fn().mockReturnValue(of({ streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1 })),
+      getSettings: vi.fn().mockReturnValue(of({ streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 })),
       getStats: vi.fn().mockReturnValue(of({} as never)),
     };
     const effects = setup(of(AdminPageActions.enter()), service, null);
@@ -113,7 +113,7 @@ describe('AdminEffects', () => {
         .fn()
         .mockReturnValue(throwError(() => ({ error: { message: ['levelFactor must not be greater than 1', 'x'] } }))),
     };
-    const settings = { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 5 };
+    const settings = { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 5, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 };
     const effects = setup(of(AdminPageActions.saveSettings({ settings })), service, null);
 
     const result = await firstValueFrom(effects.saveSettings$);

@@ -38,7 +38,7 @@
               } @else {
                 <span class="assignee-name">Sin asignar</span>
               }
-              <span class="xp num">+{{ a.status === 'COMPLETED' && a.xpEarned ? a.xpEarned : a.xpReward }} XP</span>
+              <span class="xp num">+{{ xpOf(a) }} XP</span>
             </div>
 
             @if (!isLocked(a)) {

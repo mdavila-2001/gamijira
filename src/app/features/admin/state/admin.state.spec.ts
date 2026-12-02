@@ -45,7 +45,7 @@ describe('admin reducer', () => {
     state = reducer(
       state,
       AdminApiActions.loadSettingsSuccess({
-        settings: { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1 },
+        settings: { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.1, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 },
       })
     );
     expect(state.users).toHaveLength(1);
@@ -77,7 +77,7 @@ describe('admin reducer', () => {
   });
 
   it('saving settings stores them and reports success', () => {
-    const settings = { streakBonusPerDay: 0.1, maxStreakDays: 5, levelFactor: 0.2 };
+    const settings = { streakBonusPerDay: 0.1, maxStreakDays: 5, levelFactor: 0.2, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 };
     const state = reducer(initialAdminState, AdminApiActions.saveSettingsSuccess({ settings }));
     expect(state.settings).toEqual(settings);
     expect(state.message).toBe('Reglas de gamificación guardadas.');

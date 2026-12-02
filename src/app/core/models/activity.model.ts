@@ -84,5 +84,7 @@ export interface CompletionResponse {
   currentLevel: number;
   levelUp: boolean;
   completedAt: string;
+  /** true si se completó sin recompensa por ser una tarea única demasiado reciente. */
+  rewardWithheld: boolean;
 }
 

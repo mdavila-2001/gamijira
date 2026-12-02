@@ -22,6 +22,7 @@ import {
   selectError,
   selectIsLoading,
   selectLevelUpInfo,
+  selectRewardWithheld,
 } from '../../state/activities.feature';
 import { ActivityCardComponent } from '../activity-card/activity-card.component';
 
@@ -54,6 +55,7 @@ export class DailyFocusComponent implements OnInit {
   readonly stats$ = this.store.select(selectCompletionStats);
   readonly error$ = this.store.select(selectError);
   readonly levelUpInfo$ = this.store.select(selectLevelUpInfo);
+  readonly rewardWithheld$ = this.store.select(selectRewardWithheld);
   readonly user$ = this.store.select(selectUser);
 
   ngOnInit(): void {
@@ -73,6 +75,10 @@ export class DailyFocusComponent implements OnInit {
 
   dismissLevelUp(): void {
     this.store.dispatch(ActivitiesPageActions.dismissLevelUp());
+  }
+
+  dismissRewardNotice(): void {
+    this.store.dispatch(ActivitiesPageActions.dismissRewardNotice());
   }
 
   logout(): void {

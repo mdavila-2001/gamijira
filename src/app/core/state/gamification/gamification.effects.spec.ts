@@ -12,7 +12,7 @@ import { GamificationApiActions } from './gamification.actions';
 import { GamificationEffects } from './gamification.effects';
 
 describe('GamificationEffects', () => {
-  const rules: GamificationSettings = { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.2 };
+  const rules: GamificationSettings = { streakBonusPerDay: 0.05, maxStreakDays: 10, levelFactor: 0.2, coinRate: 0.5, dailyCoinCap: 200, minTaskAgeMinutes: 10, bossReward: 60 };
   const response = { accessToken: 't', user: { id: 'u1' } } as unknown as AuthResponse;
 
   function setup(actions: Observable<Action>, getSettings: () => Observable<GamificationSettings>) {

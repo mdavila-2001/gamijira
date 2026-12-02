@@ -94,4 +94,17 @@ describe('ActivityCardComponent', () => {
       expect(labelFor({ activityType: 'RECURRING', recurrencePattern: { freq: 'WEEKLY', days: [1, 3] } })).toBe('Recurrente: Semanal');
     });
   });
+
+  it('Given a completed activity without reward, Then the pill shows +0 XP and not the promised XP', () => {
+    fixture.componentRef.setInput('activity', {
+      ...pendingActivity,
+      status: 'COMPLETED',
+      xpReward: 50,
+      xpEarned: 0,
+    });
+    fixture.detectChanges();
+
+    const pill = (fixture.nativeElement as HTMLElement).querySelector('.xp-pill');
+    expect(pill?.textContent?.replace(/\s+/g, ' ').trim()).toBe('+0 XP');
+  });
 });

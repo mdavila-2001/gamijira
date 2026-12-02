@@ -11,6 +11,7 @@ import { AvatarComponent } from '../../../../shared/components/atoms/avatar/avat
 import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { CheckboxComponent } from '../../../../shared/components/atoms/checkbox/checkbox.component';
+import { displayedXp } from '../../utils/xp-display.util';
 
 @Component({
   selector: 'app-activity-card',
@@ -31,6 +32,10 @@ export class ActivityCardComponent {
   @Input() isCompleting = false;
   @Input() canComplete = true;
   @Output() complete = new EventEmitter<string>();
+
+  get xp(): number {
+    return displayedXp(this.activity);
+  }
 
   get isCompleted(): boolean {
     return this.activity.status === 'COMPLETED';

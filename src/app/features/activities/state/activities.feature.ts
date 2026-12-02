@@ -83,6 +83,7 @@ export const activitiesFeature = createFeature({
           levelUpInfo: response.levelUp
             ? { level: response.currentLevel, totalXp: response.newTotalXp }
             : state.levelUpInfo,
+          rewardWithheld: response.rewardWithheld,
         }
       );
       return updatedState;
@@ -112,6 +113,10 @@ export const activitiesFeature = createFeature({
     on(ActivitiesPageActions.dismissLevelUp, (state) => ({
       ...state,
       levelUpInfo: null,
+    })),
+    on(ActivitiesPageActions.dismissRewardNotice, (state) => ({
+      ...state,
+      rewardWithheld: false,
     })),
     on(ActivitiesPageActions.dismissError, (state) => ({
       ...state,
@@ -165,6 +170,7 @@ export const {
   selectCompletingIds,
   selectError,
   selectLevelUpInfo,
+  selectRewardWithheld,
   selectProjectActivities,
   selectIsLoadingSchedule,
   selectAll: selectAllActivities,

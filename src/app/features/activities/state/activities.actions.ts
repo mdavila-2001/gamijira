@@ -22,6 +22,7 @@ export const ActivitiesPageActions = createActionGroup({
     'Complete Activity': props<{ payload: CompleteActivityPayload }>(),
     'Move Activity': props<{ payload: UpdateActivityStatusPayload }>(),
     'Dismiss Level Up': emptyProps(),
+    'Dismiss Reward Notice': emptyProps(),
     'Dismiss Error': emptyProps(),
   },
 });

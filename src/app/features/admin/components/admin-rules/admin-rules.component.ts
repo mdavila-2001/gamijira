@@ -17,7 +17,7 @@ import { levelForXp, streakMultiplier, xpForLevel } from '../../utils/rules-prev
       <div class="rules-layout">
         <form [formGroup]="form" (ngSubmit)="save()" class="rules-panel" novalidate>
           <div class="panel-head">
-            <h3>Parámetros del motor de XP</h3>
+            <h3>Reglas de XP y monedas</h3>
           </div>
 
           <div class="panel-body">
@@ -63,8 +63,67 @@ import { levelForXp, streakMultiplier, xpForLevel } from '../../utils/rules-prev
               <small>Nivel = parte entera de (factor × √XP) + 1. Un factor mayor sube de nivel más rápido.</small>
             </div>
 
+            <div class="field">
+              <label for="coinRate">Monedas por XP ganado</label>
+              <input
+                id="coinRate"
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                class="ui-input num"
+                formControlName="coinRate"
+              />
+              <small>0.5 da 1 moneda por cada 2 XP. Con 0 no se ganan monedas.</small>
+            </div>
+
+            <div class="field">
+              <label for="dailyCoinCap">Tope diario de monedas</label>
+              <input
+                id="dailyCoinCap"
+                type="number"
+                step="10"
+                min="0"
+                max="10000"
+                class="ui-input num"
+                formControlName="dailyCoinCap"
+              />
+              <small>Máximo de monedas que una persona gana por día (UTC).</small>
+            </div>
+
+            <div class="field">
+              <label for="minTaskAgeMinutes">Minutos mínimos de una tarea única</label>
+              <input
+                id="minTaskAgeMinutes"
+                type="number"
+                step="1"
+                min="0"
+                max="1440"
+                class="ui-input num"
+                formControlName="minTaskAgeMinutes"
+              />
+              <small>Una tarea única creada hace menos tiempo se completa sin XP ni monedas. Con 0 se desactiva.</small>
+            </div>
+
+            <div class="field">
+              <label for="bossReward">Monedas por derrotar al Boss</label>
+              <input
+                id="bossReward"
+                type="number"
+                step="10"
+                min="0"
+                max="5000"
+                class="ui-input num"
+                formControlName="bossReward"
+              />
+              <small>Cofre que cobra cada integrante al derrotar al Boss semanal de un proyecto.</small>
+            </div>
+
             @if (form.invalid) {
-              <p class="invalid">Revisa los valores: bono 0–0.5, días 1–60 y factor 0.01–1.</p>
+              <p class="invalid">
+                Revisa los valores: bono 0–0.5, días 1–60, factor 0.01–1, monedas por XP 0–5, tope 0–10000,
+                minutos 0–1440 y Boss 0–5000.
+              </p>
             }
 
             <div class="form-footer">
@@ -129,6 +188,10 @@ export class AdminRulesComponent {
     streakBonusPerDay: [0.05, [Validators.required, Validators.min(0), Validators.max(0.5)]],
     maxStreakDays: [10, [Validators.required, Validators.min(1), Validators.max(60), Validators.pattern(/^\d+$/)]],
     levelFactor: [0.1, [Validators.required, Validators.min(0.01), Validators.max(1)]],
+    coinRate: [0.5, [Validators.required, Validators.min(0), Validators.max(5)]],
+    dailyCoinCap: [200, [Validators.required, Validators.min(0), Validators.max(10000), Validators.pattern(/^\d+$/)]],
+    minTaskAgeMinutes: [10, [Validators.required, Validators.min(0), Validators.max(1440), Validators.pattern(/^\d+$/)]],
+    bossReward: [60, [Validators.required, Validators.min(0), Validators.max(5000), Validators.pattern(/^\d+$/)]],
   });
 
   private readonly values = toSignal(this.form.valueChanges, {
@@ -151,6 +214,10 @@ export class AdminRulesComponent {
       streakBonusPerDay: Number(v.streakBonusPerDay),
       maxStreakDays: Number(v.maxStreakDays),
       levelFactor: Number(v.levelFactor),
+      coinRate: Number(v.coinRate),
+      dailyCoinCap: Number(v.dailyCoinCap),
+      minTaskAgeMinutes: Number(v.minTaskAgeMinutes),
+      bossReward: Number(v.bossReward),
     };
   }
 

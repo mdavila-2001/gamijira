@@ -111,6 +111,7 @@ describe('Activities Feature Reducer & Selectors', () => {
       currentLevel: 5,
       levelUp: true,
       completedAt: '2026-11-02T12:30:00Z',
+      rewardWithheld: false,
     };
 
     const finalState = activitiesFeature.reducer(
@@ -193,5 +194,31 @@ describe('Activities Feature Reducer & Selectors', () => {
       expect(state.entities['act-1']?.status).toBe('PENDING');
       expect(state.error).toBe('boom');
     });
+  });
+
+  it('Given a withheld-reward completion, Then the notice is shown until dismissed', () => {
+    const withheld: CompletionResponse = {
+      logId: 'log-2',
+      activityId: 'act-1',
+      status: 'COMPLETED',
+      xpEarned: 0,
+      baseXp: 50,
+      streakMultiplier: 1,
+      currentStreak: 0,
+      newTotalXp: 0,
+      currentLevel: 1,
+      levelUp: false,
+      completedAt: '2026-12-02T12:00:00Z',
+      rewardWithheld: true,
+    };
+    const shown = activitiesFeature.reducer(
+      initialActivitiesState,
+      ActivitiesApiActions.completeActivitySuccess({ response: withheld })
+    );
+
+    expect(shown.rewardWithheld).toBe(true);
+    expect(
+      activitiesFeature.reducer(shown, ActivitiesPageActions.dismissRewardNotice()).rewardWithheld
+    ).toBe(false);
   });
 });

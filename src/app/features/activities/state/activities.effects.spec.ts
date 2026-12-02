@@ -48,6 +48,7 @@ describe('ActivitiesEffects', () => {
     currentLevel: 5,
     levelUp: true,
     completedAt: '2026-11-02T12:00:00Z',
+    rewardWithheld: false,
   };
 
   beforeEach(() => {

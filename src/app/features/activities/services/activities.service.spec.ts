@@ -97,6 +97,7 @@ describe('ActivitiesService', () => {
       currentLevel: 4,
       levelUp: true,
       completedAt: '2026-11-02T12:00:00Z',
+      rewardWithheld: false,
     };
 
     service.completeActivity('proj-1', 'act-1', '2026-11-02').subscribe((res) => {

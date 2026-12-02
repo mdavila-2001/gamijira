@@ -23,6 +23,12 @@
     </div>
   </app-page-header>
 
+  @if (rewardWithheld$ | async) {
+    <app-alert variant="info" [dismissible]="true" (dismiss)="dismissRewardNotice()">
+      Tarea completada, pero sin XP ni monedas: se creó hace muy poco. Las tareas planificadas con antelación sí suman.
+    </app-alert>
+  }
+
   @if (levelUpInfo$ | async; as lvl) {
     <div class="levelup-toast" role="status">
       <div class="levelup-content">
