@@ -11,6 +11,13 @@ export const routes: Routes = [
     redirectTo: 'projects',
   },
   {
+    // Pantalla completa, fuera del menú y del tablero: el enfoque protege la concentración.
+    path: 'focus/:id',
+    canActivate: [authGuard, nonAdminGuard],
+    loadComponent: () =>
+      import('./features/focus/components/focus-page/focus-page.component').then((m) => m.FocusPageComponent),
+  },
+  {
     path: 'auth/login',
     canActivate: [guestGuard],
     loadComponent: () =>

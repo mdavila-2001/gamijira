@@ -9,6 +9,8 @@ import {
 } from '../../../../core/state/ui/ui.feature';
 import { AuthActions } from '../../../../features/auth/state/auth.actions';
 import { selectXpView } from '../../../../core/state/gamification/gamification.selectors';
+import { selectActiveFocusId, selectCompanionMessage, selectCompanionMood } from '../../../../features/companion/state/companion.feature';
+import { FocusPageActions } from '../../../../features/focus/state/focus.actions';
 import { selectEquippedTitle } from '../../../../features/shop/state/shop.feature';
 import { selectCoinBalance } from '../../../../features/economy/state/economy.feature';
 import { selectUser } from '../../../../features/auth/state/auth.feature';
@@ -28,6 +30,10 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
         [mobileOpen]="(mobileOpen$ | async) ?? false"
         [xp]="xpView$ | async"
         [equippedTitle]="equippedTitle$ | async"
+        [companionMood]="(companionMood$ | async) ?? 'CALM'"
+        [companionMessage]="(companionMessage$ | async) ?? ''"
+        [activeFocusId]="activeFocusId$ | async"
+        (startFocus)="onStartFocus()"
         [coinBalance]="(coinBalance$ | async) ?? 0"
         (toggleCollapse)="onToggleCollapse()"
         (closeMobile)="onCloseMobile()"
@@ -65,6 +71,9 @@ export class AppShellComponent implements OnInit {
   readonly projects$ = this.store.select(selectAllProjects);
   readonly collapsed$ = this.store.select(selectSidebarCollapsed);
   readonly mobileOpen$ = this.store.select(selectMobileSidebarOpen);
+  readonly companionMood$ = this.store.select(selectCompanionMood);
+  readonly companionMessage$ = this.store.select(selectCompanionMessage);
+  readonly activeFocusId$ = this.store.select(selectActiveFocusId);
   readonly equippedTitle$ = this.store.select(selectEquippedTitle);
   readonly xpView$ = this.store.select(selectXpView);
   readonly coinBalance$ = this.store.select(selectCoinBalance);
@@ -79,6 +88,10 @@ export class AppShellComponent implements OnInit {
 
   onCloseMobile(): void {
     this.store.dispatch(UiActions.closeMobileSidebar());
+  }
+
+  onStartFocus(): void {
+    this.store.dispatch(FocusPageActions.start({ minutes: 25 }));
   }
 
   onLogout(): void {

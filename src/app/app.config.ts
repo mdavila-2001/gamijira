@@ -25,6 +25,10 @@ import { AuthEffects } from './features/auth/state/auth.effects';
 import { authFeature } from './features/auth/state/auth.feature';
 import { EconomyEffects } from './features/economy/state/economy.effects';
 import { economyFeature } from './features/economy/state/economy.feature';
+import { CompanionEffects } from './features/companion/state/companion.effects';
+import { companionFeature } from './features/companion/state/companion.feature';
+import { FocusEffects } from './features/focus/state/focus.effects';
+import { focusFeature } from './features/focus/state/focus.feature';
 import { ShopEffects } from './features/shop/state/shop.effects';
 import { shopFeature } from './features/shop/state/shop.feature';
 import { RewardsEffects } from './features/economy/state/rewards.effects';
@@ -51,6 +55,8 @@ export const appConfig: ApplicationConfig = {
       economy: economyFeature.reducer,
       rewards: rewardsFeature.reducer,
       shop: shopFeature.reducer,
+      companion: companionFeature.reducer,
+      focus: focusFeature.reducer,
       ui: uiFeature.reducer,
     }),
     provideEffects([
@@ -64,6 +70,8 @@ export const appConfig: ApplicationConfig = {
       EconomyEffects,
       RewardsEffects,
       ShopEffects,
+      CompanionEffects,
+      FocusEffects,
       UiEffects,
     ]),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),

@@ -12,6 +12,8 @@ import { User } from '../../../../core/models/user.model';
 import { ButtonComponent } from '../../atoms/button/button.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { XpView } from '../../../../core/state/gamification/gamification.selectors';
+import { CompanionMood } from '../../../../core/models/companion.model';
+import { CompanionPanelComponent } from '../../molecules/companion-panel/companion-panel.component';
 import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.component';
 
 @Component({
@@ -24,6 +26,7 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
     ButtonComponent,
     IconComponent,
     XpProgressComponent,
+    CompanionPanelComponent,
   ],
   template: `
     @if (mobileOpen) {
@@ -213,6 +216,13 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
 
       <div class="sidebar-footer">
         @if (user && !isSuperAdmin) {
+          <app-companion-panel
+            [mood]="companionMood"
+            [message]="companionMessage"
+            [collapsed]="collapsed"
+            [activeFocusId]="activeFocusId"
+            (startFocus)="startFocus.emit()"
+          />
           <app-xp-progress
             [user]="user"
             [collapsed]="collapsed"
@@ -253,11 +263,15 @@ export class SidebarComponent {
   @Input() collapsed = false;
   @Input() mobileOpen = false;
   @Input() equippedTitle: string | null = null;
+  @Input() companionMood: CompanionMood = 'CALM';
+  @Input() companionMessage = '';
+  @Input() activeFocusId: string | null = null;
   /** Nivel y avance de XP ya calculados (`selectXpView`). */
   @Input() xp: XpView | null = null;
   @Input() coinBalance = 0;
   protected readonly emptyProgress = { currentFloorXp: 0, nextLevelXp: 100, percentage: 0 };
 
+  @Output() startFocus = new EventEmitter<void>();
   @Output() logout = new EventEmitter<void>();
   @Output() toggleCollapse = new EventEmitter<void>();
   @Output() closeMobile = new EventEmitter<void>();
