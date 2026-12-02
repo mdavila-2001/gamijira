@@ -32,6 +32,17 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
         overflow: hidden;
         box-sizing: border-box;
       }
+      .progress-track {
+        position: relative;
+      }
+      /* Ranuras duras encima: la barra se lee en bloques, como la vida de un juego clásico. */
+      .progress-track::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: repeating-linear-gradient(90deg, transparent 0 6px, var(--bg-surface) 6px 8px);
+      }
       .progress-fill {
         height: 100%;
         border-radius: var(--radius-sm);

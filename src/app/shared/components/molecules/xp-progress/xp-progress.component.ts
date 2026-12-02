@@ -77,8 +77,9 @@ import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.comp
         border-radius: var(--radius-md);
         background-color: var(--accent);
         color: var(--text-on-accent);
-        font-family: var(--font-display);
-        font-size: var(--text-md);
+        font-family: var(--font-pixel);
+        font-weight: 700;
+        font-size: var(--text-lg);
         font-weight: 700;
         letter-spacing: -0.03em;
       }

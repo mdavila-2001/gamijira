@@ -31,7 +31,7 @@ import {
         }
 
         @if (wrap(); as w) {
-          <dl class="summary num" data-testid="camp-summary">
+          <dl class="summary num pixel-frame" data-testid="camp-summary">
             <div><dt>Actividades completadas</dt><dd data-testid="camp-completed">{{ w.completedToday }}</dd></div>
             <div><dt>XP ganado</dt><dd data-testid="camp-xp">{{ w.xpEarnedToday }}</dd></div>
             <div><dt>Monedas ganadas</dt><dd data-testid="camp-coins">{{ w.coinsEarnedToday }}</dd></div>
@@ -77,7 +77,7 @@ import {
       .camp { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-5); background: var(--bg-canvas); }
       .column { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; max-width: 420px; text-align: center; }
       .title { margin: 0; font-size: var(--text-xl); font-weight: 600; color: var(--text-primary); }
-      .summary { width: 100%; margin: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); text-align: left; }
+      .summary { width: 100%; margin: 0; margin: 2px; background: var(--bg-surface); text-align: left; }
       .summary div { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-4); }
       .summary div + div { border-top: 1px solid var(--border-subtle); }
       .summary dt { font-size: var(--text-sm); color: var(--text-secondary); }

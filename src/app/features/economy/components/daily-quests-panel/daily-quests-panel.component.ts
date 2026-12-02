@@ -11,7 +11,7 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (quests.length > 0) {
-      <section class="quests" aria-label="Misiones del día" data-testid="quests-panel">
+      <section class="quests pixel-frame" aria-label="Misiones del día" data-testid="quests-panel">
         <div class="quests-head">
           <app-icon name="target" [size]="16" />
           <h2 class="quests-title">Misiones de hoy</h2>
@@ -41,7 +41,7 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
   `,
   styles: [
     `
-      .quests { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-elevated); padding: var(--space-3) var(--space-4); }
+      .quests { margin: 2px; background: var(--bg-elevated); padding: var(--space-3) var(--space-4); }
       .quests-head { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); margin-bottom: var(--space-2); }
       .quests-title { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
       .quest-list { list-style: none; margin: 0; padding: 0; }

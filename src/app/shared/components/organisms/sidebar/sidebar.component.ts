@@ -166,6 +166,20 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
               </a>
 
               <a
+                routerLink="/profile"
+                routerLinkActive="active"
+                class="nav-item"
+                data-testid="nav-profile"
+                title="Ficha y libro contable"
+                (click)="closeMobile.emit()"
+              >
+                <app-icon name="user" [size]="16" />
+                @if (!collapsed) {
+                  <span>Ficha y libro</span>
+                }
+              </a>
+
+              <a
                 routerLink="/shop"
                 routerLinkActive="active"
                 class="nav-item"

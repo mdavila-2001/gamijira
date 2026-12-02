@@ -91,6 +91,12 @@ export const routes: Routes = [
           ).then((m) => m.DailyFocusComponent),
       },
       {
+        path: 'profile',
+        canActivate: [nonAdminGuard],
+        loadComponent: () =>
+          import('./features/profile/components/profile-page/profile-page.component').then((m) => m.ProfilePageComponent),
+      },
+      {
         path: 'shop',
         canActivate: [nonAdminGuard],
         loadComponent: () =>

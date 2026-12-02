@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { CompanionAvatarComponent } from '../../../../shared/components/atoms/companion-avatar/companion-avatar.component';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { AuthActions } from '../../state/auth.actions';
@@ -23,6 +24,7 @@ import { selectError, selectIsLoading } from '../../state/auth.feature';
     AsyncPipe,
     AlertComponent,
     ButtonComponent,
+    CompanionAvatarComponent,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',

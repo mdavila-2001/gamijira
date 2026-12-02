@@ -13,7 +13,7 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (boss) {
-      <section class="boss" [class.defeated]="boss.defeated" aria-label="Boss de la semana" data-testid="boss-hud">
+      <section class="boss pixel-frame" [class.defeated]="boss.defeated" aria-label="Boss de la semana" data-testid="boss-hud">
         <div class="boss-row">
           @if (spriteId) {
             <app-boss-sprite [sprite]="spriteId" [size]="48" [defeated]="boss.defeated" />
@@ -28,7 +28,7 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
         @if (boss.maxHp === 0) {
           <p class="boss-note">Aún no hay tareas esta semana. Crea una actividad y el Boss aparece.</p>
         } @else {
-          <div class="boss-bar" role="progressbar" aria-label="Vida del Boss"
+          <div class="boss-bar pixel-segments" role="progressbar" aria-label="Vida del Boss"
                [attr.aria-valuenow]="boss.hp" aria-valuemin="0" [attr.aria-valuemax]="boss.maxHp">
             <div class="boss-fill" [style.transform]="'scaleX(' + hpPercent / 100 + ')'"></div>
           </div>
@@ -62,8 +62,7 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
         flex-direction: column;
         gap: var(--space-2);
         padding: var(--space-3) var(--space-4);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-lg);
+        margin: 2px;
         background: var(--bg-elevated);
       }
       .boss-row { display: flex; align-items: center; gap: var(--space-3); }

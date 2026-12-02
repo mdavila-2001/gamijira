@@ -45,10 +45,14 @@ export class RewardsEffects {
     )
   );
 
-  /** Completar o mover una tarea cambia la vida del Boss y el progreso de las misiones. */
+  /** Crear, completar o mover una tarea cambia la vida del Boss y el progreso de las misiones. */
   refreshAfterProgress$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ActivitiesApiActions.completeActivitySuccess, ActivitiesApiActions.moveActivitySuccess),
+      ofType(
+        ActivitiesApiActions.createActivitySuccess,
+        ActivitiesApiActions.completeActivitySuccess,
+        ActivitiesApiActions.moveActivitySuccess
+      ),
       withLatestFrom(this.store.select(selectBossProjectId)),
       switchMap(([, projectId]) =>
         projectId

@@ -29,6 +29,8 @@ import { CompanionEffects } from './features/companion/state/companion.effects';
 import { companionFeature } from './features/companion/state/companion.feature';
 import { FocusEffects } from './features/focus/state/focus.effects';
 import { focusFeature } from './features/focus/state/focus.feature';
+import { ProfileEffects } from './features/profile/state/profile.effects';
+import { profileFeature } from './features/profile/state/profile.feature';
 import { ShopEffects } from './features/shop/state/shop.effects';
 import { shopFeature } from './features/shop/state/shop.feature';
 import { RewardsEffects } from './features/economy/state/rewards.effects';
@@ -56,6 +58,7 @@ export const appConfig: ApplicationConfig = {
       rewards: rewardsFeature.reducer,
       shop: shopFeature.reducer,
       companion: companionFeature.reducer,
+      profile: profileFeature.reducer,
       focus: focusFeature.reducer,
       ui: uiFeature.reducer,
     }),
@@ -71,6 +74,7 @@ export const appConfig: ApplicationConfig = {
       RewardsEffects,
       ShopEffects,
       CompanionEffects,
+      ProfileEffects,
       FocusEffects,
       UiEffects,
     ]),
