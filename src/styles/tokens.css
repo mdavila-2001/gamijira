@@ -21,6 +21,7 @@
   --accent-subtle: rgba(227, 167, 47, 0.13);
   --accent-border: rgba(227, 167, 47, 0.38);
   --coin: #ebc45a;
+  --hp: #de5a62;
 
   --success: #7cb26b;
   --success-subtle: rgba(124, 178, 107, 0.14);
@@ -70,6 +71,7 @@
   --accent-subtle: rgba(154, 95, 6, 0.11);
   --accent-border: rgba(154, 95, 6, 0.32);
   --coin: #86540a;
+  --hp: #b8333d;
 
   --success: #3f7a31;
   --success-subtle: rgba(63, 122, 49, 0.12);

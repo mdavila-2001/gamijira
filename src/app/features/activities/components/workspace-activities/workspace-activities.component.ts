@@ -35,6 +35,9 @@ import {
 } from '../../../../shared/components/molecules/page-header/page-header.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
+import { BossHudComponent } from '../../../economy/components/boss-hud/boss-hud.component';
+import { RewardsPageActions } from '../../../economy/state/rewards.actions';
+import { selectBoss, selectBossHpPercent, selectClaiming } from '../../../economy/state/rewards.feature';
 import { ProjectMembersModalComponent } from '../../../projects/components/project-members-modal/project-members-modal.component';
 import { MembersPageActions } from '../../../projects/state/members.actions';
 import {
@@ -89,6 +92,7 @@ const FILTER_PREDICATES: Partial<Record<WorkspaceFilter, (a: ActivityItem) => bo
     ActivityDrawerComponent,
     KanbanBoardComponent,
     ProjectMembersModalComponent,
+    BossHudComponent,
   ],
   templateUrl: './workspace-activities.component.html',
   styleUrl: './workspace-activities.component.css',
@@ -114,6 +118,10 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly rewardWithheld$ = this.store.select(selectRewardWithheld);
   readonly stats$ = this.store.select(selectCompletionStats);
   readonly user$ = this.store.select(selectUser);
+
+  readonly boss = toSignal(this.store.select(selectBoss), { initialValue: null });
+  readonly bossHpPercent = toSignal(this.store.select(selectBossHpPercent), { initialValue: 0 });
+  readonly isClaiming = toSignal(this.store.select(selectClaiming), { initialValue: null });
 
   readonly isDrawerOpen = signal(false);
   readonly isMembersModalOpen = signal(false);
@@ -202,7 +210,12 @@ export class WorkspaceActivitiesComponent implements OnInit {
         ActivitiesPageActions.enterProjectWorkspace({ projectId: this.projectId })
       );
       this.loadProjectMembers();
+      this.store.dispatch(RewardsPageActions.loadBoss({ projectId: this.projectId }));
     }
+  }
+
+  claimBoss(): void {
+    this.store.dispatch(RewardsPageActions.claimBoss({ projectId: this.projectId }));
   }
 
   loadProjectMembers(): void {

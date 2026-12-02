@@ -6,6 +6,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { QuestCode } from '../../../../core/models/rewards.model';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
@@ -14,6 +15,9 @@ import { EmptyStateComponent } from '../../../../shared/components/molecules/emp
 import { PageHeaderComponent } from '../../../../shared/components/molecules/page-header/page-header.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
+import { DailyQuestsPanelComponent } from '../../../economy/components/daily-quests-panel/daily-quests-panel.component';
+import { RewardsPageActions } from '../../../economy/state/rewards.actions';
+import { selectClaiming, selectQuests } from '../../../economy/state/rewards.feature';
 import { ActivitiesPageActions } from '../../state/activities.actions';
 import {
   selectAllActivities,
@@ -40,6 +44,7 @@ import { ActivityCardComponent } from '../activity-card/activity-card.component'
     IconComponent,
     ProgressBarComponent,
     ActivityCardComponent,
+    DailyQuestsPanelComponent,
   ],
   templateUrl: './daily-focus.component.html',
   styleUrl: './daily-focus.component.css',
@@ -57,9 +62,16 @@ export class DailyFocusComponent implements OnInit {
   readonly levelUpInfo$ = this.store.select(selectLevelUpInfo);
   readonly rewardWithheld$ = this.store.select(selectRewardWithheld);
   readonly user$ = this.store.select(selectUser);
+  readonly quests$ = this.store.select(selectQuests);
+  readonly claiming$ = this.store.select(selectClaiming);
 
   ngOnInit(): void {
     this.store.dispatch(ActivitiesPageActions.enterDailyFocus());
+    this.store.dispatch(RewardsPageActions.loadQuests());
+  }
+
+  claimQuest(code: QuestCode): void {
+    this.store.dispatch(RewardsPageActions.claimQuest({ code }));
   }
 
   handleComplete(activityId: string, projectId: string): void {

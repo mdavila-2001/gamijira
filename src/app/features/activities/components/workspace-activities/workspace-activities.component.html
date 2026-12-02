@@ -45,6 +45,12 @@
   }
 
   <main class="view-body">
+    <app-boss-hud
+      [boss]="boss()"
+      [hpPercent]="bossHpPercent()"
+      [claiming]="isClaiming() === 'boss'"
+      (claim)="claimBoss()"
+    />
     <div class="toolbar-row">
       <div class="segmented-bar" role="tablist" aria-label="Filtro de actividades">
         <button

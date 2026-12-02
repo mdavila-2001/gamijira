@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { AdminStats } from '../../../../core/models/admin.model';
 import { selectStats } from '../../state/admin.feature';
 import { AdminStatsComponent } from './admin-stats.component';
@@ -41,6 +41,11 @@ const mockStats: AdminStats = {
 };
 
 describe('AdminStatsComponent', () => {
+  // Los selectores fijados con provideMockStore son globales: sin esto se filtran a otros archivos de pruebas.
+  afterEach(() => {
+    selectStats.clearResult();
+  });
+
   it('renders platform KPIs, top users, and top projects', () => {
     TestBed.configureTestingModule({
       imports: [AdminStatsComponent],

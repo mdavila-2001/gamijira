@@ -3,7 +3,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { firstValueFrom, Observable, of, throwError, toArray } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminUser } from '../../../core/models/admin.model';
 import { User } from '../../../core/models/user.model';
 import { AuthApiActions } from '../../auth/state/auth.actions';
@@ -39,6 +39,11 @@ function setup(actions: Observable<Action>, service: Partial<AdminService>, me: 
 }
 
 describe('AdminEffects', () => {
+  // Los selectores fijados con provideMockStore son globales: sin esto se filtran a otros archivos de pruebas.
+  afterEach(() => {
+    selectUser.clearResult();
+  });
+
   it('enter loads users, activities, settings and stats', async () => {
     const service = {
       getUsers: vi.fn().mockReturnValue(of([adminUser])),

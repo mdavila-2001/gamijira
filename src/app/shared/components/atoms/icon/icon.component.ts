@@ -15,6 +15,7 @@ import {
   Flame,
   Folder,
   FolderKanban,
+  Gift,
   LayoutGrid,
   LayoutList,
   LogOut,
@@ -32,6 +33,8 @@ import {
   Shield,
   Sliders,
   Sun,
+  Swords,
+  Target,
   TrendingUp,
   UserPlus,
   Users,
@@ -55,6 +58,7 @@ export type IconName =
   | 'flame'
   | 'folder'
   | 'folder-kanban'
+  | 'gift'
   | 'layout-grid'
   | 'layout-list'
   | 'log-out'
@@ -70,6 +74,8 @@ export type IconName =
   | 'shield'
   | 'sliders'
   | 'sun'
+  | 'swords'
+  | 'target'
   | 'trending-up'
   | 'user-plus'
   | 'users'
@@ -92,6 +98,7 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   flame: Flame,
   folder: Folder,
   'folder-kanban': FolderKanban,
+  gift: Gift,
   'layout-grid': LayoutGrid,
   'layout-list': LayoutList,
   'log-out': LogOut,
@@ -107,6 +114,8 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   shield: Shield,
   sliders: Sliders,
   sun: Sun,
+  swords: Swords,
+  target: Target,
   'trending-up': TrendingUp,
   'user-plus': UserPlus,
   users: Users,

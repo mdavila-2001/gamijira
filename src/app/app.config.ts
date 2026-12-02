@@ -25,6 +25,8 @@ import { AuthEffects } from './features/auth/state/auth.effects';
 import { authFeature } from './features/auth/state/auth.feature';
 import { EconomyEffects } from './features/economy/state/economy.effects';
 import { economyFeature } from './features/economy/state/economy.feature';
+import { RewardsEffects } from './features/economy/state/rewards.effects';
+import { rewardsFeature } from './features/economy/state/rewards.feature';
 import { MembersEffects } from './features/projects/state/members.effects';
 import { membersFeature } from './features/projects/state/members.feature';
 import { ProjectsEffects } from './features/projects/state/projects.effects';
@@ -45,6 +47,7 @@ export const appConfig: ApplicationConfig = {
       admin: adminFeature.reducer,
       gamification: gamificationFeature.reducer,
       economy: economyFeature.reducer,
+      rewards: rewardsFeature.reducer,
       ui: uiFeature.reducer,
     }),
     provideEffects([
@@ -56,6 +59,7 @@ export const appConfig: ApplicationConfig = {
       AdminEffects,
       GamificationEffects,
       EconomyEffects,
+      RewardsEffects,
       UiEffects,
     ]),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),

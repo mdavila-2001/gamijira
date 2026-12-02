@@ -1,12 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminUser } from '../../../../core/models/admin.model';
 import { selectUser } from '../../../auth/state/auth.feature';
 import { AdminPageActions } from '../../state/admin.actions';
 import { AdminUsersComponent } from './admin-users.component';
 
 describe('AdminUsersComponent', () => {
+  // Los selectores fijados con provideMockStore son globales: sin esto se filtran a otros archivos de pruebas.
+  afterEach(() => {
+    selectUser.clearResult();
+  });
+
   let component: AdminUsersComponent;
   let store: MockStore;
 

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
 import { firstValueFrom, Observable } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { selectUser } from '../../features/auth/state/auth.feature';
 import { nonAdminGuard } from './non-admin.guard';
 
@@ -19,6 +19,11 @@ function run(user: unknown): Promise<boolean | UrlTree> {
 }
 
 describe('nonAdminGuard', () => {
+  // Los selectores fijados con provideMockStore son globales: sin esto se filtran a otros archivos de pruebas.
+  afterEach(() => {
+    selectUser.clearResult();
+  });
+
   it('redirects SUPER_ADMIN users to /admin', async () => {
     await expect(run({ id: 'a', systemRole: 'SUPER_ADMIN' })).resolves.toEqual({ redirected: '/admin' });
   });

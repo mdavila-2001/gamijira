@@ -3,7 +3,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Observable, of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ActivityProgress,
   MemberContribution,
@@ -17,6 +17,11 @@ import { reportsFeature } from './reports.feature';
 import { initialReportsState } from './reports.state';
 
 describe('ReportsEffects', () => {
+  // Los selectores fijados con provideMockStore son globales: sin esto se filtran a otros archivos de pruebas.
+  afterEach(() => {
+    reportsFeature.selectDateRange.clearResult();
+  });
+
   let effects: ReportsEffects;
   let actions$: Observable<Action>;
   let store: MockStore;

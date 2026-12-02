@@ -58,6 +58,12 @@
       }
     }
 
+    <app-daily-quests-panel
+      [quests]="(quests$ | async) ?? []"
+      [claimingCode]="claiming$ | async"
+      (claim)="claimQuest($event)"
+    />
+
     @if (error$ | async; as err) {
       <app-alert variant="error">{{ err }}</app-alert>
     }
