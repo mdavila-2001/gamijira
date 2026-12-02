@@ -17,6 +17,9 @@ import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.comp
           @if (!collapsed) {
             <div class="xp-user-info">
               <span class="xp-user-name truncate">{{ fullName }}</span>
+              @if (titleLabel) {
+                <span class="xp-user-title truncate" data-testid="equipped-title">{{ titleLabel }}</span>
+              }
               <span class="xp-user-meta num">Nivel {{ level }} · {{ user.totalXp }} XP</span>
             </div>
             <span
@@ -49,6 +52,7 @@ import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.comp
   `,
   styles: [
     `
+      .xp-user-title { font-size: var(--text-2xs); color: var(--accent-text); }
       .xp-progress-block {
         display: flex;
         flex-direction: column;
@@ -149,6 +153,7 @@ export class XpProgressComponent {
   /** Nivel y avance ya calculados por `selectXpView`: el componente solo los muestra. */
   @Input() level = 1;
   @Input() progress: XpProgress = { currentFloorXp: 0, nextLevelXp: 100, percentage: 0 };
+  @Input() titleLabel: string | null = null;
   @Input() coinBalance = 0;
 
   get fullName(): string {

@@ -18,6 +18,7 @@ import {
   Gift,
   LayoutGrid,
   LayoutList,
+  Lock,
   LogOut,
   LucideAngularModule,
   LucideIconData,
@@ -31,6 +32,7 @@ import {
   Search,
   Settings,
   Shield,
+  ShoppingBag,
   Sliders,
   Sun,
   Swords,
@@ -61,6 +63,7 @@ export type IconName =
   | 'gift'
   | 'layout-grid'
   | 'layout-list'
+  | 'lock'
   | 'log-out'
   | 'menu'
   | 'moon'
@@ -72,6 +75,7 @@ export type IconName =
   | 'search'
   | 'settings'
   | 'shield'
+  | 'shopping-bag'
   | 'sliders'
   | 'sun'
   | 'swords'
@@ -101,6 +105,7 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   gift: Gift,
   'layout-grid': LayoutGrid,
   'layout-list': LayoutList,
+  lock: Lock,
   'log-out': LogOut,
   menu: Menu,
   moon: Moon,
@@ -112,6 +117,7 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   search: Search,
   settings: Settings,
   shield: Shield,
+  'shopping-bag': ShoppingBag,
   sliders: Sliders,
   sun: Sun,
   swords: Swords,

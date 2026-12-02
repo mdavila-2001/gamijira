@@ -64,6 +64,16 @@
   --backdrop-bg: rgba(4, 4, 8, 0.72);
 }
 
+/* Paletas de la tienda: solo cambian el acento. El texto sobre acento claro va oscuro para mantener el contraste. */
+:root[data-theme][data-palette='arcane'],
+[data-palette='arcane'] { --accent: #9333ea; --accent-hover: #a855f7; --accent-subtle: rgba(147, 51, 234, 0.18); --accent-border: rgba(147, 51, 234, 0.55); --accent-text: #c084fc; --text-on-accent: #ffffff; }
+:root[data-theme][data-palette='cyber'],
+[data-palette='cyber'] { --accent: #22d3ee; --accent-hover: #67e8f9; --accent-subtle: rgba(34, 211, 238, 0.14); --accent-border: rgba(34, 211, 238, 0.5); --accent-text: #67e8f9; --text-on-accent: #09090d; }
+:root[data-theme][data-palette='gold'],
+[data-palette='gold'] { --accent: #f59e0b; --accent-hover: #fbbf24; --accent-subtle: rgba(245, 158, 11, 0.16); --accent-border: rgba(245, 158, 11, 0.5); --accent-text: #fbbf24; --text-on-accent: #09090d; }
+:root[data-theme][data-palette='emerald'],
+[data-palette='emerald'] { --accent: #10b981; --accent-hover: #34d399; --accent-subtle: rgba(16, 185, 129, 0.16); --accent-border: rgba(16, 185, 129, 0.5); --accent-text: #34d399; --text-on-accent: #09090d; }
+
 :root {
   --font-sans: 'Instrument Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-display: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;

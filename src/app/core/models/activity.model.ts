@@ -90,6 +90,8 @@ export interface CompletionResponse {
   coinsEarned: number;
   /** Saldo del beneficiario tras completar. */
   coinBalance: number;
+  /** Congeladores de racha gastados para cubrir días perdidos. */
+  streakFreezeUsed?: number;
   /** Quien recibe XP y monedas; puede no ser quien hizo la petición (un dueño completando la tarea de otro). */
   beneficiaryUserId: string;
 }

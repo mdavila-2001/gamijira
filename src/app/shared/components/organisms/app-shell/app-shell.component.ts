@@ -9,6 +9,7 @@ import {
 } from '../../../../core/state/ui/ui.feature';
 import { AuthActions } from '../../../../features/auth/state/auth.actions';
 import { selectXpView } from '../../../../core/state/gamification/gamification.selectors';
+import { selectEquippedTitle } from '../../../../features/shop/state/shop.feature';
 import { selectCoinBalance } from '../../../../features/economy/state/economy.feature';
 import { selectUser } from '../../../../features/auth/state/auth.feature';
 import { selectAllProjects } from '../../../../features/projects/state/projects.feature';
@@ -26,6 +27,7 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
         [collapsed]="(collapsed$ | async) ?? false"
         [mobileOpen]="(mobileOpen$ | async) ?? false"
         [xp]="xpView$ | async"
+        [equippedTitle]="equippedTitle$ | async"
         [coinBalance]="(coinBalance$ | async) ?? 0"
         (toggleCollapse)="onToggleCollapse()"
         (closeMobile)="onCloseMobile()"
@@ -63,6 +65,7 @@ export class AppShellComponent implements OnInit {
   readonly projects$ = this.store.select(selectAllProjects);
   readonly collapsed$ = this.store.select(selectSidebarCollapsed);
   readonly mobileOpen$ = this.store.select(selectMobileSidebarOpen);
+  readonly equippedTitle$ = this.store.select(selectEquippedTitle);
   readonly xpView$ = this.store.select(selectXpView);
   readonly coinBalance$ = this.store.select(selectCoinBalance);
 

@@ -161,6 +161,20 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
                   <span>Mis Tareas del Día</span>
                 }
               </a>
+
+              <a
+                routerLink="/shop"
+                routerLinkActive="active"
+                class="nav-item"
+                data-testid="nav-shop"
+                title="Tienda"
+                (click)="closeMobile.emit()"
+              >
+                <app-icon name="shopping-bag" [size]="16" />
+                @if (!collapsed) {
+                  <span>Tienda</span>
+                }
+              </a>
             </nav>
           </div>
 
@@ -205,6 +219,7 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
             [level]="xp?.level ?? 1"
             [progress]="xp?.progress ?? emptyProgress"
             [coinBalance]="coinBalance"
+            [titleLabel]="equippedTitle"
           />
         } @else if (user && isSuperAdmin && !collapsed) {
           <div class="admin-identity">
@@ -237,6 +252,7 @@ export class SidebarComponent {
   @Input() projects: Project[] = [];
   @Input() collapsed = false;
   @Input() mobileOpen = false;
+  @Input() equippedTitle: string | null = null;
   /** Nivel y avance de XP ya calculados (`selectXpView`). */
   @Input() xp: XpView | null = null;
   @Input() coinBalance = 0;

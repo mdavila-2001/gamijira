@@ -77,6 +77,12 @@ export const routes: Routes = [
           ).then((m) => m.DailyFocusComponent),
       },
       {
+        path: 'shop',
+        canActivate: [nonAdminGuard],
+        loadComponent: () =>
+          import('./features/shop/components/shop-page/shop-page.component').then((m) => m.ShopPageComponent),
+      },
+      {
         path: 'admin',
         canActivate: [adminGuard],
         loadComponent: () =>
