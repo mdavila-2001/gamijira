@@ -6,9 +6,10 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { PageHeaderComponent } from '../../../../shared/components/molecules/page-header/page-header.component';
 import { selectCoinBalance } from '../../../economy/state/economy.feature';
-import { CATEGORY_LABELS, STATUS_LABELS } from '../../shop.utils';
+import { CATEGORY_LABELS } from '../../shop.utils';
 import { ShopPageActions } from '../../state/shop.actions';
 import {
+  selectBackpack,
   selectBusyId,
   selectConfirmingDeleteId,
   selectConfirmingId,
@@ -22,17 +23,20 @@ import {
   selectSelectedRow,
 } from '../../state/shop.feature';
 import { CustomRewardFormComponent } from '../custom-reward-form/custom-reward-form.component';
+import { ShopBackpackComponent } from '../shop-backpack/shop-backpack.component';
+import { ShopItemCardComponent } from '../shop-item-card/shop-item-card.component';
 import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
 
 @Component({
   selector: 'app-shop-page',
   standalone: true,
-  imports: [PageHeaderComponent, AlertComponent, IconComponent, ShopDetailComponent, CustomRewardFormComponent],
+  imports: [PageHeaderComponent, AlertComponent, IconComponent, ShopDetailComponent, CustomRewardFormComponent, ShopItemCardComponent, ShopBackpackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop">
       <app-page-header title="Tienda">
         <div actions class="balance num" title="Tu saldo">
+          <span class="balance-label">Disponible</span>
           <app-icon name="coins" [size]="14" />
           <span class="balance-amount" data-testid="shop-balance">{{ coinBalance() }}</span>
           <span class="balance-label">monedas</span>
@@ -43,7 +47,6 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
         @if (error()) {
           <app-alert variant="error" [dismissible]="true" (dismiss)="dismissError()">{{ error() }}</app-alert>
         }
-
         @if (notice()) {
           <app-alert variant="success" [dismissible]="true" (dismiss)="dismissNotice()" data-testid="shop-notice">{{ notice() }}</app-alert>
         }
@@ -57,24 +60,8 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
           }
         </div>
 
-        @if (category() === 'CUSTOM') {
-          <div class="custom-bar">
-            <button type="button" class="new-btn" data-testid="custom-new" [attr.aria-expanded]="createFormOpen()" (click)="toggleCreateForm()">
-              <app-icon name="gift" [size]="14" />
-              <span>{{ createFormOpen() ? 'Cerrar formulario' : 'Nueva recompensa' }}</span>
-            </button>
-          </div>
-          @if (createFormOpen()) {
-            <app-custom-reward-form [busy]="busyId() === 'new'" (create)="createCustom($event)" (cancel)="toggleCreateForm()" />
-          }
-        }
-
         @if (loading()) {
           <p class="note" role="status">Cargando la tienda…</p>
-        } @else if (loaded() && rows().length === 0 && category() === 'CUSTOM') {
-          <p class="note" data-testid="custom-empty">Aún no tienes recompensas propias. Crea una: una tarde libre, un helado, una salida. Tú pones el precio y tú la cumples.</p>
-        } @else if (loaded() && rows().length === 0) {
-          <p class="note">No hay artículos en esta categoría todavía.</p>
         } @else if (!loaded()) {
           <div class="note">
             <p>No se pudo mostrar la tienda.</p>
@@ -82,37 +69,60 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
           </div>
         } @else {
           <div class="layout">
-            <ul class="list" role="list" data-testid="shop-list">
-              @for (row of rows(); track row.item.id) {
-                <li>
-                  <button type="button" class="row" [class.selected]="selected()?.item?.id === row.item.id"
-                          [attr.data-testid]="'shop-row-' + row.item.code" (click)="selectItem(row.item.id)">
-                    <span class="row-main">
-                      <span class="row-name">{{ row.item.name }}</span>
-                      <span class="row-status" [class]="'status-' + row.status">{{ statusLabels[row.status] }}</span>
-                    </span>
-                    <span class="row-price num"><app-icon name="coins" [size]="13" />{{ row.item.price }}</span>
+            <section class="main" [attr.aria-label]="labels[category()]">
+              @if (category() === 'CUSTOM') {
+                <div class="custom-bar">
+                  <p class="custom-intro">Recompensas reales que te das tú: tú pones el precio y tú las cumples.</p>
+                  <button type="button" class="new-btn" data-testid="custom-new" [attr.aria-expanded]="createFormOpen()" (click)="toggleCreateForm()">
+                    <app-icon name="gift" [size]="14" />
+                    <span>{{ createFormOpen() ? 'Cerrar formulario' : 'Nueva recompensa' }}</span>
                   </button>
-                </li>
+                </div>
+                @if (createFormOpen()) {
+                  <app-custom-reward-form [busy]="busyId() === 'new'" (create)="createCustom($event)" (cancel)="toggleCreateForm()" />
+                }
               }
-            </ul>
 
-            <app-shop-detail
-              [item]="selected()?.item ?? null"
-              [status]="selected()?.status ?? 'AVAILABLE'"
-              [quantity]="selected()?.quantity ?? 0"
-              [coinBalance]="coinBalance()"
-              [confirming]="!!selected() && confirmingId() === selected()!.item.id"
-              [busy]="!!selected() && busyId() === selected()!.item.id"
-              [confirmingDelete]="!!selected() && confirmingDeleteId() === selected()!.item.id"
-              (ask)="askPurchase()"
-              (confirm)="confirmPurchase()"
-              (cancel)="cancelPurchase()"
-              (equip)="toggleEquip($event)"
-              (askDelete)="askDelete()"
-              (confirmDelete)="confirmDelete()"
-              (cancelDelete)="cancelDelete()"
-            />
+              @if (rows().length === 0) {
+                @if (category() === 'CUSTOM') {
+                  <p class="note" data-testid="custom-empty">Aún no tienes recompensas propias. Crea una: una tarde libre, un helado, una salida. Tú pones el precio y tú la cumples.</p>
+                } @else {
+                  <p class="note">No hay artículos en esta categoría todavía.</p>
+                }
+              } @else {
+                <div class="cards" data-testid="shop-list">
+                  @for (row of rows(); track row.item.id) {
+                    <app-shop-item-card
+                      [item]="row.item"
+                      [status]="row.status"
+                      [coinBalance]="coinBalance()"
+                      [selected]="selected()?.item?.id === row.item.id"
+                      [confirming]="confirmingId() === row.item.id"
+                      [busy]="busyId() === row.item.id"
+                      (choose)="selectItem(row.item.id)"
+                      (ask)="askPurchase(row.item.id)"
+                      (confirm)="confirmPurchase(row.item.id)"
+                      (cancel)="cancelPurchase()"
+                      (equip)="toggleEquip(row.item.id, $event)"
+                    />
+                  }
+                </div>
+              }
+            </section>
+
+            <aside class="side">
+              <app-shop-detail
+                [item]="selected()?.item ?? null"
+                [quantity]="selected()?.quantity ?? 0"
+                [busy]="!!selected() && busyId() === selected()!.item.id"
+                [confirmingDelete]="!!selected() && confirmingDeleteId() === selected()!.item.id"
+                (askDelete)="askDelete()"
+                (confirmDelete)="confirmDelete()"
+                (cancelDelete)="cancelDelete()"
+              />
+              <app-shop-backpack [entries]="backpack()" />
+              <p class="trust" data-testid="shop-trust">Aquí no se compra XP ni tareas hechas. Todo lo que gastas, lo ganaste.</p>
+            </aside>
           </div>
         }
       </main>
@@ -121,32 +131,28 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
   styles: [
     `
       .shop { display: flex; flex-direction: column; min-height: 100%; }
-      .balance { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--coin); font-size: var(--text-sm); }
+      .balance { display: inline-flex; align-items: center; gap: var(--space-2); padding: 4px var(--space-3); border: 2px solid var(--coin); border-radius: var(--radius-md); color: var(--coin); font-size: var(--text-sm); }
       .balance-amount { font-weight: 600; }
       .balance-label { color: var(--text-secondary); }
       .body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5); max-width: var(--content-max-width); width: 100%; }
-      .tabs { display: flex; gap: var(--space-1); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 2px; align-self: flex-start; max-width: 100%; overflow-x: auto; }
-      .tab { min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; }
+      .tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+      .tab { min-height: 40px; padding: 0 var(--space-3); border: 2px solid var(--border-pixel); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; transition: background-color var(--dur-fast) var(--ease); }
       .tab:hover { background: var(--bg-hover); color: var(--text-primary); }
-      .tab.active { background: var(--bg-active); color: var(--text-primary); }
-      .custom-bar { display: flex; }
-      .new-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+      .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .tab.active { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); font-weight: 600; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+      .main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+      .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+      .side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+      .custom-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+      .custom-intro { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+      .new-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); border: 2px solid var(--border-pixel); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer; }
       .new-btn:hover { background: var(--bg-hover); }
-      .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-      .list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; }
-      .list li + li { border-top: 1px solid var(--border-subtle); }
-      .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 48px; padding: var(--space-2) var(--space-4); border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) var(--ease); }
-      .row:hover { background: var(--bg-hover); }
-      .row.selected { background: var(--bg-active); box-shadow: inset 2px 0 0 var(--accent); }
-      .row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-      .row-name { font-size: var(--text-sm); color: var(--text-primary); }
-      .row-status { font-size: var(--text-xs); color: var(--text-secondary); }
-      .status-EQUIPPED { color: var(--success); }
-      .status-AVAILABLE { color: var(--accent-text); }
-      .row-price { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--coin); font-size: var(--text-sm); }
       .note { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+      .trust { margin: 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--border-dialog); border-radius: var(--radius-md); font-size: var(--text-xs); line-height: 1.5; color: var(--text-primary); }
       .retry { margin-top: var(--space-2); min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); font: inherit; cursor: pointer; }
-      @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .body { padding: var(--space-3); } .row { min-height: 52px; } }
+      @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+      @media (max-width: 640px) { .cards { grid-template-columns: minmax(0, 1fr); } .body { padding: var(--space-3); } }
     `,
   ],
 })
@@ -155,7 +161,6 @@ export class ShopPageComponent implements OnInit {
 
   protected readonly categories: ShopCategory[] = ['CONSUMABLE', 'PALETTE', 'TITLE', 'CUSTOM'];
   protected readonly labels = CATEGORY_LABELS;
-  protected readonly statusLabels = STATUS_LABELS;
 
   protected readonly rows = toSignal(this.store.select(selectShopRows), { initialValue: [] });
   protected readonly selected = toSignal(this.store.select(selectSelectedRow), { initialValue: null });
@@ -169,6 +174,7 @@ export class ShopPageComponent implements OnInit {
   protected readonly confirmingDeleteId = toSignal(this.store.select(selectConfirmingDeleteId), { initialValue: null });
   protected readonly createFormOpen = toSignal(this.store.select(selectCreateFormOpen), { initialValue: false });
   protected readonly notice = toSignal(this.store.select(selectNotice), { initialValue: null });
+  protected readonly backpack = toSignal(this.store.select(selectBackpack), { initialValue: [] });
   private readonly selectedId = computed(() => this.selected()?.item.id ?? null);
 
   ngOnInit(): void {
@@ -184,20 +190,17 @@ export class ShopPageComponent implements OnInit {
   selectItem(itemId: string): void {
     this.store.dispatch(ShopPageActions.selectItem({ itemId }));
   }
-  askPurchase(): void {
-    const id = this.selectedId();
-    if (id) this.store.dispatch(ShopPageActions.askPurchase({ itemId: id }));
+  askPurchase(itemId: string): void {
+    this.store.dispatch(ShopPageActions.askPurchase({ itemId }));
   }
   cancelPurchase(): void {
     this.store.dispatch(ShopPageActions.cancelPurchase());
   }
-  confirmPurchase(): void {
-    const id = this.selectedId();
-    if (id) this.store.dispatch(ShopPageActions.confirmPurchase({ itemId: id }));
+  confirmPurchase(itemId: string): void {
+    this.store.dispatch(ShopPageActions.confirmPurchase({ itemId }));
   }
-  toggleEquip(equipped: boolean): void {
-    const id = this.selectedId();
-    if (id) this.store.dispatch(ShopPageActions.toggleEquip({ itemId: id, equipped }));
+  toggleEquip(itemId: string, equipped: boolean): void {
+    this.store.dispatch(ShopPageActions.toggleEquip({ itemId, equipped }));
   }
   toggleCreateForm(): void {
     this.store.dispatch(ShopPageActions.toggleCreateForm());

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { InventoryEntry, ShopItem } from '../../../core/models/shop.model';
 import { AuthActions } from '../../auth/state/auth.actions';
 import { ShopApiActions, ShopPageActions } from './shop.actions';
-import { initialShopState, selectCustomRewards, selectEquippedPalette, selectEquippedTitle, selectSystemShopItems, shopFeature } from './shop.feature';
+import { initialShopState, selectCustomRewards, selectEquippedPalette, selectBackpack, selectEquippedTitle, selectSystemShopItems, shopFeature } from './shop.feature';
 
 describe('shopFeature', () => {
   const reduce = shopFeature.reducer;
@@ -106,5 +106,12 @@ describe('shopFeature', () => {
       expect(selectCustomRewards(state).map((i) => i.id)).toEqual(['c1']);
       expect(selectEquippedPalette(state)).toBeNull();
     });
+  });
+
+  it('la mochila junta artículos con su inventario y deja fuera lo que no se tiene', () => {
+    const items = [item('f', { category: 'CONSUMABLE', maxStock: 3 }), item('p'), item('t', { category: 'TITLE' })];
+    const inventory = [{ itemId: 'f', quantity: 2, isEquipped: false }, { itemId: 'p', quantity: 1, isEquipped: true }, { itemId: 'zzz', quantity: 1, isEquipped: false }, { itemId: 't', quantity: 0, isEquipped: false }];
+    const pack = selectBackpack({ shop: { ...initialShopState, items, inventory } });
+    expect(pack.map((e) => [e.item.id, e.quantity, e.equipped])).toEqual([['f', 2, false], ['p', 1, true]]);
   });
 });

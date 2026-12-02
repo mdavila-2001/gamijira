@@ -140,7 +140,14 @@ export const shopFeature = createFeature({
     const selectSelectedRow = createSelector(selectRows, selectSelectedId, (rows, id) =>
       rows.find((r) => r.item.id === id) ?? rows[0] ?? null
     );
-    return { selectSystemShopItems, selectCustomRewards, selectEquippedPalette, selectEquippedTitle, selectRows, selectSelectedRow };
+    /** Lo que el jugador tiene: consumibles con cantidad y cosméticos, con su estado de equipado. */
+    const selectBackpack = createSelector(selectItems, selectInventory, (items, inventory) =>
+      inventory.flatMap((e) => {
+        const item = items.find((i) => i.id === e.itemId);
+        return item && e.quantity > 0 ? [{ item, quantity: e.quantity, equipped: e.isEquipped }] : [];
+      })
+    );
+    return { selectBackpack, selectSystemShopItems, selectCustomRewards, selectEquippedPalette, selectEquippedTitle, selectRows, selectSelectedRow };
   },
 });
 
@@ -158,6 +165,7 @@ export const {
   selectBusyId,
   selectSystemShopItems,
   selectCustomRewards,
+  selectBackpack,
   selectEquippedPalette,
   selectEquippedTitle,
   selectRows: selectShopRows,
