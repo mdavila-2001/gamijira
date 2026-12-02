@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, exhaustMap, map, switchMap } from 'rxjs/operators';
 import { CompanionService } from '../../../core/services/companion.service';
 import { extractHttpErrorMessage } from '../../../core/utils/http-error.utils';
 import { ActivitiesApiActions } from '../../activities/state/activities.actions';
@@ -25,13 +25,28 @@ export class CompanionEffects {
         ActivitiesApiActions.moveActivitySuccess,
         FocusApiActions.started,
         FocusApiActions.completed,
-        FocusApiActions.abandoned
+        FocusApiActions.abandoned,
+        CompanionApiActions.restDayScheduled
       ),
       switchMap(() =>
         this.companion.getCompanion().pipe(
           map((summary) => CompanionApiActions.loadSuccess({ summary })),
           catchError((err: unknown) =>
             of(CompanionApiActions.loadFailure({ error: extractHttpErrorMessage(err, 'No se pudo cargar a Kibo.') }))
+          )
+        )
+      )
+    )
+  );
+
+  scheduleRestDay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CompanionPageActions.confirmRestDay),
+      exhaustMap(() =>
+        this.companion.scheduleRestDay().pipe(
+          map((result) => CompanionApiActions.restDayScheduled({ result })),
+          catchError((err: unknown) =>
+            of(CompanionApiActions.restDayFailure({ error: extractHttpErrorMessage(err, 'No se pudo programar el descanso.') }))
           )
         )
       )

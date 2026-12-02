@@ -11,6 +11,13 @@ export const routes: Routes = [
     redirectTo: 'projects',
   },
   {
+    // Cierre de jornada: pantalla serena, fuera del ruido del tablero. Va antes de `focus/:id`.
+    path: 'focus/camp',
+    canActivate: [authGuard, nonAdminGuard],
+    loadComponent: () =>
+      import('./features/companion/components/camp-page/camp-page.component').then((m) => m.CampPageComponent),
+  },
+  {
     // Pantalla completa, fuera del menú y del tablero: el enfoque protege la concentración.
     path: 'focus/:id',
     canActivate: [authGuard, nonAdminGuard],

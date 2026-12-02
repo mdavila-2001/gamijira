@@ -36,7 +36,10 @@ import {
           <p class="note num">
             @if (done.coinsEarned > 0) { Ganaste {{ done.coinsEarned }} monedas. } @else { El tope diario de monedas ya estaba alcanzado. }
           </p>
-          <app-button variant="primary" size="md" (clicked)="leave()">Volver al trabajo</app-button>
+          <div class="actions">
+            <app-button variant="primary" size="md" (clicked)="leave()">Volver al trabajo</app-button>
+            <app-button variant="ghost" size="md" (clicked)="goCamp()" data-testid="focus-camp">Cerrar jornada</app-button>
+          </div>
         </section>
       } @else if (session(); as s) {
         @if (s.status === 'ACTIVE') {
@@ -112,5 +115,6 @@ export class FocusPageComponent implements OnInit, OnDestroy {
   cancelAbandon(): void { this.store.dispatch(FocusPageActions.cancelAbandon()); }
   confirmAbandon(): void { this.store.dispatch(FocusPageActions.confirmAbandon()); }
   dismissError(): void { this.store.dispatch(FocusPageActions.dismissError()); }
+  goCamp(): void { void this.router.navigate(['/focus/camp']); }
   leave(): void { void this.router.navigate(['/my-activities']); }
 }

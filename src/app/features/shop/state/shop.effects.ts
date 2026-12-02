@@ -8,6 +8,7 @@ import { ShopService } from '../../../core/services/shop.service';
 import { extractHttpErrorMessage } from '../../../core/utils/http-error.utils';
 import { ActivitiesApiActions } from '../../activities/state/activities.actions';
 import { AuthApiActions } from '../../auth/state/auth.actions';
+import { CompanionApiActions } from '../../companion/state/companion.actions';
 import { EconomyApiActions } from '../../economy/state/economy.actions';
 import { ShopApiActions, ShopPageActions } from './shop.actions';
 import { selectEquippedPalette } from './shop.feature';
@@ -39,6 +40,14 @@ export class ShopEffects {
     this.actions$.pipe(
       ofType(ActivitiesApiActions.completeActivitySuccess),
       filter(({ response }) => (response.streakFreezeUsed ?? 0) > 0),
+      map(() => ShopPageActions.enter())
+    )
+  );
+
+  /** Programar un descanso gasta un pase: el inventario cambió. */
+  reloadAfterRestDay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CompanionApiActions.restDayScheduled),
       map(() => ShopPageActions.enter())
     )
   );

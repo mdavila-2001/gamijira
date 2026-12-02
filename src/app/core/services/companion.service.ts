@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CompanionSummary, FocusCompletion, FocusSession } from '../models/companion.model';
+import { CompanionSummary, FocusCompletion, FocusSession, RestDayResult } from '../models/companion.model';
 
 @Injectable({ providedIn: 'root' })
 export class CompanionService {
@@ -25,5 +25,9 @@ export class CompanionService {
 
   abandonFocus(id: string): Observable<FocusSession> {
     return this.http.post<FocusSession>(`/api/v1/focus/${id}/abandon`, {});
+  }
+
+  scheduleRestDay(): Observable<RestDayResult> {
+    return this.http.post<RestDayResult>('/api/v1/me/rest-day', {});
   }
 }

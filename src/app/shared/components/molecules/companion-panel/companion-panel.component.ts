@@ -25,6 +25,9 @@ import { IconComponent } from '../../atoms/icon/icon.component';
               <app-icon name="clock" [size]="14" /> Iniciar enfoque de 25 min
             </button>
           }
+          <a class="action quiet" routerLink="/focus/camp" data-testid="camp-link">
+            <app-icon name="moon" [size]="14" /> Cerrar jornada
+          </a>
         </div>
       }
     </section>
@@ -36,6 +39,7 @@ import { IconComponent } from '../../atoms/icon/icon.component';
       .body { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
       .message { margin: 0; font-size: var(--text-xs); line-height: 1.4; color: var(--text-secondary); }
       .action { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; padding: 0 var(--space-2); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: var(--text-xs); text-decoration: none; cursor: pointer; align-self: flex-start; transition: background-color var(--dur-fast) var(--ease); }
+      .action.quiet { background: transparent; color: var(--text-secondary); }
       .action:hover { background: var(--bg-hover); }
       .action:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     `,

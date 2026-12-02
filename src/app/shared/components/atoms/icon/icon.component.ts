@@ -5,6 +5,7 @@ import {
   BarChart2,
   Calendar,
   Check,
+  CheckCircle,
   CheckSquare,
   ChevronDown,
   ChevronLeft,
@@ -32,6 +33,7 @@ import {
   Search,
   Settings,
   Shield,
+  ShieldCheck,
   ShoppingBag,
   Sliders,
   Sun,
@@ -50,6 +52,7 @@ export type IconName =
   | 'bar-chart-2'
   | 'calendar'
   | 'check'
+  | 'check-circle'
   | 'check-square'
   | 'chevron-down'
   | 'chevron-left'
@@ -75,6 +78,7 @@ export type IconName =
   | 'search'
   | 'settings'
   | 'shield'
+  | 'shield-check'
   | 'shopping-bag'
   | 'sliders'
   | 'sun'
@@ -92,6 +96,7 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   'bar-chart-2': BarChart2,
   calendar: Calendar,
   check: Check,
+  'check-circle': CheckCircle,
   'check-square': CheckSquare,
   'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft,
@@ -117,6 +122,7 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   search: Search,
   settings: Settings,
   shield: Shield,
+  'shield-check': ShieldCheck,
   'shopping-bag': ShoppingBag,
   sliders: Sliders,
   sun: Sun,

@@ -3,7 +3,7 @@ import { CompanionSummary } from '../../core/models/companion.model';
 import { companionMessage } from './companion.copy';
 
 describe('companionMessage', () => {
-  const s = (over: Partial<CompanionSummary>): CompanionSummary => ({ mood: 'CALM', completedToday: 0, pendingToday: 0, stagnantCount: 0, activeFocusId: null, ...over });
+  const s = (over: Partial<CompanionSummary>): CompanionSummary => ({ mood: 'CALM', restDayActive: false, dailyWrapUp: { completedToday: 0, xpEarnedToday: 0, coinsEarnedToday: 0, streakProtected: false, restDayAvailableCount: 0, restDayActiveTomorrow: false }, completedToday: 0, pendingToday: 0, stagnantCount: 0, activeFocusId: null, ...over });
   it('sin datos todavía', () => expect(companionMessage(null)).toContain('despertando'));
   it('en calma: invita con pendientes y descansa sin ellos', () => {
     expect(companionMessage(s({ pendingToday: 1 }))).toContain('1 tarea para hoy');
