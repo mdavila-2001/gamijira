@@ -199,7 +199,7 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
 
       <div class="sidebar-footer">
         @if (user && !isSuperAdmin) {
-          <app-xp-progress [user]="user" [collapsed]="collapsed" />
+          <app-xp-progress [user]="user" [collapsed]="collapsed" [levelFactor]="levelFactor" />
         } @else if (user && isSuperAdmin && !collapsed) {
           <div class="admin-identity">
             <span class="admin-name truncate">{{ user.firstName }} {{ user.paternalSurname }}</span>
@@ -246,6 +246,7 @@ export class SidebarComponent {
   @Input() collapsed = false;
   @Input() mobileOpen = false;
   @Input() theme: ThemeMode = 'dark';
+  @Input() levelFactor: number | null = null;
 
   @Output() logout = new EventEmitter<void>();
   @Output() toggleCollapse = new EventEmitter<void>();

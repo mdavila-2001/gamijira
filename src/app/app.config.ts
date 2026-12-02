@@ -11,6 +11,8 @@ import { provideStore, Store } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { GamificationEffects } from './core/state/gamification/gamification.effects';
+import { gamificationFeature } from './core/state/gamification/gamification.feature';
 import { UiActions } from './core/state/ui/ui.actions';
 import { UiEffects } from './core/state/ui/ui.effects';
 import { uiFeature } from './core/state/ui/ui.feature';
@@ -36,6 +38,7 @@ export const appConfig: ApplicationConfig = {
       activities: activitiesFeature.reducer,
       reports: reportsFeature.reducer,
       admin: adminFeature.reducer,
+      gamification: gamificationFeature.reducer,
       ui: uiFeature.reducer,
     }),
     provideEffects([
@@ -44,6 +47,7 @@ export const appConfig: ApplicationConfig = {
       ActivitiesEffects,
       ReportsEffects,
       AdminEffects,
+      GamificationEffects,
       UiEffects,
     ]),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
