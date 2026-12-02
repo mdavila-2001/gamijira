@@ -12,6 +12,7 @@ import { User } from '../../../../core/models/user.model';
 import { ThemeMode } from '../../../../core/state/ui/ui.actions';
 import { ButtonComponent } from '../../atoms/button/button.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { XpView } from '../../../../core/state/gamification/gamification.selectors';
 import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.component';
 
 @Component({
@@ -199,7 +200,13 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
 
       <div class="sidebar-footer">
         @if (user && !isSuperAdmin) {
-          <app-xp-progress [user]="user" [collapsed]="collapsed" [levelFactor]="levelFactor" />
+          <app-xp-progress
+            [user]="user"
+            [collapsed]="collapsed"
+            [level]="xp?.level ?? 1"
+            [progress]="xp?.progress ?? emptyProgress"
+            [coinBalance]="coinBalance"
+          />
         } @else if (user && isSuperAdmin && !collapsed) {
           <div class="admin-identity">
             <span class="admin-name truncate">{{ user.firstName }} {{ user.paternalSurname }}</span>
@@ -246,7 +253,10 @@ export class SidebarComponent {
   @Input() collapsed = false;
   @Input() mobileOpen = false;
   @Input() theme: ThemeMode = 'dark';
-  @Input() levelFactor: number | null = null;
+  /** Nivel y avance de XP ya calculados (`selectXpView`). */
+  @Input() xp: XpView | null = null;
+  @Input() coinBalance = 0;
+  protected readonly emptyProgress = { currentFloorXp: 0, nextLevelXp: 100, percentage: 0 };
 
   @Output() logout = new EventEmitter<void>();
   @Output() toggleCollapse = new EventEmitter<void>();

@@ -31,6 +31,11 @@ describe('SidebarComponent', () => {
     fixture = TestBed.createComponent(SidebarComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('user', mockUser);
+    fixture.componentRef.setInput('xp', {
+      level: 2,
+      progress: { currentFloorXp: 100, nextLevelXp: 400, percentage: 83 },
+    });
+    fixture.componentRef.setInput('coinBalance', 95);
     fixture.detectChanges();
   });
 
@@ -39,6 +44,7 @@ describe('SidebarComponent', () => {
     expect(el.textContent).toContain('Carlos Gómez');
     expect(el.textContent).toContain('Nivel 2 · 350 XP');
     expect(el.textContent).toContain('5d');
+    expect(el.querySelector('.coin-amount')?.textContent?.trim()).toBe('95');
     expect(el.querySelector('[data-testid="nav-projects"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="nav-daily"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="nav-admin"]')).toBeNull();

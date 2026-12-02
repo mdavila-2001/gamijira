@@ -98,6 +98,9 @@ describe('ActivitiesService', () => {
       levelUp: true,
       completedAt: '2026-11-02T12:00:00Z',
       rewardWithheld: false,
+      coinsEarned: 0,
+      coinBalance: 0,
+      beneficiaryUserId: 'user-1',
     };
 
     service.completeActivity('proj-1', 'act-1', '2026-11-02').subscribe((res) => {

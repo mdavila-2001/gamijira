@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { User } from '../../../../core/models/user.model';
+import { XpProgress } from '../../../../core/state/gamification/gamification.selectors';
 import { XpProgressComponent } from './xp-progress.component';
 
-describe('XpProgressComponent', () => {
+describe('XpProgressComponent (presentacional)', () => {
   let fixture: ComponentFixture<XpProgressComponent>;
-  let component: XpProgressComponent;
 
-  const user = (totalXp: number, currentLevel: number): User => ({
+  const user: User = {
     id: 'u1',
     email: 'ana@t.local',
     username: 'ana',
@@ -16,14 +16,16 @@ describe('XpProgressComponent', () => {
     paternalSurname: 'Torres',
     maternalSurname: null,
     systemRole: 'USER',
-    totalXp,
-    currentLevel,
+    totalXp: 1518,
+    currentLevel: 4,
     currentStreak: 3,
-  });
+  };
+  const progress: XpProgress = { currentFloorXp: 900, nextLevelXp: 1600, percentage: 88 };
 
-  const render = (u: User | null, levelFactor: number | null): string => {
-    fixture.componentRef.setInput('user', u);
-    fixture.componentRef.setInput('levelFactor', levelFactor);
+  const render = (inputs: Record<string, unknown>): string => {
+    for (const [key, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(key, value);
+    }
     fixture.detectChanges();
     return (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';
   };
@@ -31,55 +33,47 @@ describe('XpProgressComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [XpProgressComponent] }).compileComponents();
     fixture = TestBed.createComponent(XpProgressComponent);
-    component = fixture.componentInstance;
   });
 
-  it('con el factor por defecto (0,1) calcula el avance dentro del nivel: 1518 XP, nivel 4 → 88 %', () => {
-    const text = render(user(1518, 4), null);
+  it('muestra nivel, XP y avance exactamente como se los dan (no calcula nada)', () => {
+    const text = render({ user, level: 4, progress, coinBalance: 0 });
 
+    expect(text).toContain('Nivel 4 · 1518 XP');
+    expect(text).toContain('Nv. 4');
     expect(text).toContain('1518 / 1600 XP (88%)');
   });
 
-  it('usa el factor de las reglas: con 0,15 los 1000 XP están en el nivel 5 y avanzan 72 % hacia 1112 XP', () => {
-    const text = render(user(1000, 5), 0.15);
+  it('el nivel que se muestra es el recibido, aunque el de la sesión sea otro', () => {
+    const text = render({ user: { ...user, currentLevel: 4 }, level: 6, progress, coinBalance: 0 });
 
-    expect(text).toContain('1000 / 1112 XP (72%)');
-    expect(component.progress).toEqual({ currentFloorXp: 712, nextLevelXp: 1112, percentage: 72 });
+    expect(text).toContain('Nivel 6');
+    expect(text).not.toContain('Nivel 4');
   });
 
-  it('el mismo XP da otro resultado con el factor por defecto, así que el factor sí importa', () => {
-    expect(render(user(1000, 4), null)).toContain('1000 / 1600 XP (14%)');
+  it('muestra el saldo de monedas con una etiqueta accesible', () => {
+    render({ user, level: 4, progress, coinBalance: 95 });
+
+    const amount = (fixture.nativeElement as HTMLElement).querySelector('.coin-amount');
+    expect(amount?.textContent?.trim()).toBe('95');
+    expect(amount?.getAttribute('aria-label')).toBe('Monedas');
   });
 
-  it('no se descuadra si el nivel guardado en la sesión quedó viejo tras cambiar el factor', () => {
-    // Nivel 4 era el de antes del cambio; con 0,15 le corresponde el 5. Con el nivel viejo daría 100 %.
-    const text = render(user(1000, 4), 0.15);
+  it('con saldo 0 muestra "0" y no oculta el contador', () => {
+    render({ user, level: 1, progress, coinBalance: 0 });
 
-    expect(text).toContain('1000 / 1112 XP (72%)');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.coin-amount')?.textContent?.trim()).toBe('0');
   });
 
-  it('la etiqueta de nivel coincide con la barra: muestra el nivel de las reglas y no el viejo de la sesión', () => {
-    const text = render(user(1000, 4), 0.15);
+  it('con el menú colapsado solo queda el nivel: sin nombre, barra ni monedas', () => {
+    const text = render({ user, level: 4, progress, coinBalance: 95, collapsed: true });
 
-    expect(component.level).toBe(5);
-    expect(text).toContain('Nivel 5 · 1000 XP');
-    expect(text).toContain('Nv. 5');
-    expect(text).not.toContain('Nv. 4');
-  });
-
-  it('cuando la sesión está al día muestra el mismo nivel que guarda el servidor', () => {
-    const text = render(user(1518, 4), null);
-
-    expect(component.level).toBe(4);
-    expect(text).toContain('Nivel 4 · 1518 XP');
-  });
-
-  it('ignora un factor inválido (cero o negativo) y usa el valor por defecto', () => {
-    expect(render(user(1518, 4), 0)).toContain('1518 / 1600 XP (88%)');
-    expect(render(user(1518, 4), -2)).toContain('1518 / 1600 XP (88%)');
+    expect(text).toContain('4');
+    expect(text).not.toContain('Ana Torres');
+    expect(text).not.toContain('monedas');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.coin-amount')).toBeNull();
   });
 
   it('sin usuario no dibuja nada', () => {
-    expect(render(null, 0.15).trim()).toBe('');
+    expect(render({ user: null }).trim()).toBe('');
   });
 });

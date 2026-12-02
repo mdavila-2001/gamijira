@@ -1,9 +1,19 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, concatMap, exhaustMap, map, switchMap } from 'rxjs/operators';
+import { Store } from '@ngrx/store';
+import {
+  catchError,
+  concatMap,
+  exhaustMap,
+  filter,
+  map,
+  switchMap,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { extractHttpErrorMessage } from '../../../core/utils/http-error.utils';
 import { AuthApiActions } from '../../auth/state/auth.actions';
+import { selectUser } from '../../auth/state/auth.feature';
 import { ActivitiesService } from '../services/activities.service';
 import {
   ActivitiesApiActions,
@@ -14,6 +24,7 @@ import {
 export class ActivitiesEffects {
   private readonly actions$ = inject(Actions);
   private readonly activitiesService = inject(ActivitiesService);
+  private readonly store = inject(Store);
 
   loadWorkspaceActivities$ = createEffect(() =>
     this.actions$.pipe(
@@ -165,7 +176,10 @@ export class ActivitiesEffects {
   syncGamificationOnCompletion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ActivitiesApiActions.completeActivitySuccess),
-      map(({ response }) =>
+      withLatestFrom(this.store.select(selectUser)),
+      // Solo si el XP es de quien está en sesión: un dueño que completa la tarea de otro no lo recibe.
+      filter(([{ response }, user]) => user?.id === response.beneficiaryUserId),
+      map(([{ response }]) =>
         AuthApiActions.updateUserStats({
           totalXp: response.newTotalXp,
           currentStreak: response.currentStreak,

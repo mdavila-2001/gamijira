@@ -112,6 +112,9 @@ describe('Activities Feature Reducer & Selectors', () => {
       levelUp: true,
       completedAt: '2026-11-02T12:30:00Z',
       rewardWithheld: false,
+      coinsEarned: 0,
+      coinBalance: 0,
+      beneficiaryUserId: 'user-1',
     };
 
     const finalState = activitiesFeature.reducer(
@@ -210,6 +213,9 @@ describe('Activities Feature Reducer & Selectors', () => {
       levelUp: false,
       completedAt: '2026-12-02T12:00:00Z',
       rewardWithheld: true,
+      coinsEarned: 0,
+      coinBalance: 0,
+      beneficiaryUserId: 'user-1',
     };
     const shown = activitiesFeature.reducer(
       initialActivitiesState,

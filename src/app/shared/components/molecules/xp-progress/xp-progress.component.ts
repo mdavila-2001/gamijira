@@ -1,11 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { User } from '../../../../core/models/user.model';
-import {
-  DEFAULT_LEVEL_FACTOR,
-  levelForXp,
-  levelProgressPercentage,
-} from '../../../../core/utils/gamification.utils';
+import { XpProgress } from '../../../../core/state/gamification/gamification.selectors';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.component';
 
@@ -40,6 +36,12 @@ import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.comp
               <span>Nv. {{ level }}</span>
               <span>{{ user.totalXp }} / {{ progress.nextLevelXp }} XP ({{ progress.percentage }}%)</span>
             </div>
+          </div>
+
+          <div class="wallet-row num" [title]="'Saldo de monedas'">
+            <app-icon name="coins" [size]="14" />
+            <span class="coin-amount" aria-label="Monedas">{{ coinBalance }}</span>
+            <span class="coin-label">monedas</span>
           </div>
         }
       </div>
@@ -112,6 +114,19 @@ import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.comp
         font-weight: 600;
         flex-shrink: 0;
       }
+      .wallet-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        color: var(--coin);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        line-height: var(--leading-2xs);
+      }
+      .coin-label {
+        color: var(--text-secondary);
+        font-weight: 400;
+      }
       .xp-bar-wrap {
         display: flex;
         flex-direction: column;
@@ -131,32 +146,13 @@ import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.comp
 export class XpProgressComponent {
   @Input() user: User | null = null;
   @Input() collapsed = false;
-  /** Factor de la curva de niveles de las reglas; sin él (o si es inválido) se usa el valor por defecto. */
-  @Input() levelFactor: number | null = null;
+  /** Nivel y avance ya calculados por `selectXpView`: el componente solo los muestra. */
+  @Input() level = 1;
+  @Input() progress: XpProgress = { currentFloorXp: 0, nextLevelXp: 100, percentage: 0 };
+  @Input() coinBalance = 0;
 
   get fullName(): string {
     if (!this.user) return '';
     return `${this.user.firstName} ${this.user.paternalSurname}`.trim();
-  }
-
-  /** Factor de la curva de niveles: el de las reglas, o el valor por defecto si falta o es inválido. */
-  private get factor(): number {
-    return this.levelFactor !== null && this.levelFactor > 0 ? this.levelFactor : DEFAULT_LEVEL_FACTOR;
-  }
-
-  /**
-   * Nivel derivado del XP y de las reglas vigentes. Coincide con el del servidor, pero no
-   * depende del nivel guardado en la sesión, que queda desactualizado si un administrador
-   * cambia el factor mientras el usuario tiene la sesión abierta.
-   */
-  get level(): number {
-    return this.user ? levelForXp(this.user.totalXp, this.factor) : 1;
-  }
-
-  get progress(): { currentFloorXp: number; nextLevelXp: number; percentage: number } {
-    if (!this.user) {
-      return { currentFloorXp: 0, nextLevelXp: 100, percentage: 0 };
-    }
-    return levelProgressPercentage(this.user.totalXp, this.level, this.factor);
   }
 }

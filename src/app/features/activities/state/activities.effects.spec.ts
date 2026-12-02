@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ActivityItem,
   CompletionResponse,
 } from '../../../core/models/activity.model';
+import { User } from '../../../core/models/user.model';
 import { AuthApiActions } from '../../auth/state/auth.actions';
 import { ActivitiesService } from '../services/activities.service';
 import {
@@ -49,6 +51,9 @@ describe('ActivitiesEffects', () => {
     levelUp: true,
     completedAt: '2026-11-02T12:00:00Z',
     rewardWithheld: false,
+    coinsEarned: 0,
+    coinBalance: 0,
+    beneficiaryUserId: 'user-1',
   };
 
   beforeEach(() => {
@@ -61,6 +66,7 @@ describe('ActivitiesEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideMockStore({ initialState: { auth: { user: { id: 'user-1' } as User } } }),
         ActivitiesEffects,
         provideMockActions(() => actions$),
         { provide: ActivitiesService, useValue: activitiesServiceMock },
@@ -153,6 +159,29 @@ describe('ActivitiesEffects', () => {
         currentLevel: 5,
       }),
     ]);
+  });
+
+  it('Given a completion whose beneficiary is someone else (an owner completing their task), Then it does not change the session user stats', () => {
+    actions$ = of(
+      ActivitiesApiActions.completeActivitySuccess({
+        response: { ...mockCompletion, beneficiaryUserId: 'otra-persona' },
+      })
+    );
+
+    const emittedActions: Action[] = [];
+    effects.syncGamificationOnCompletion$.subscribe((a) => emittedActions.push(a));
+
+    expect(emittedActions).toEqual([]);
+  });
+
+  it('Given no session user, Then the stats are not synced', () => {
+    TestBed.inject(MockStore).setState({ auth: { user: null } });
+    actions$ = of(ActivitiesApiActions.completeActivitySuccess({ response: mockCompletion }));
+
+    const emittedActions: Action[] = [];
+    effects.syncGamificationOnCompletion$.subscribe((a) => emittedActions.push(a));
+
+    expect(emittedActions).toEqual([]);
   });
 });
 

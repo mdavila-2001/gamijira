@@ -12,5 +12,7 @@ export interface User {
   totalXp: number;
   currentLevel: number;
   currentStreak: number;
+  /** Saldo de monedas; las sesiones guardadas antes de existir las monedas no lo traen. */
+  coinBalance?: number;
 }
 

@@ -9,7 +9,8 @@ import {
   selectTheme,
 } from '../../../../core/state/ui/ui.feature';
 import { AuthActions } from '../../../../features/auth/state/auth.actions';
-import { selectLevelFactor } from '../../../../core/state/gamification/gamification.feature';
+import { selectXpView } from '../../../../core/state/gamification/gamification.selectors';
+import { selectCoinBalance } from '../../../../features/economy/state/economy.feature';
 import { selectUser } from '../../../../features/auth/state/auth.feature';
 import { selectAllProjects } from '../../../../features/projects/state/projects.feature';
 import { SidebarComponent } from '../sidebar/sidebar.component';
@@ -26,7 +27,8 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
         [collapsed]="(collapsed$ | async) ?? false"
         [mobileOpen]="(mobileOpen$ | async) ?? false"
         [theme]="(theme$ | async) ?? 'dark'"
-        [levelFactor]="levelFactor$ | async"
+        [xp]="xpView$ | async"
+        [coinBalance]="(coinBalance$ | async) ?? 0"
         (toggleCollapse)="onToggleCollapse()"
         (closeMobile)="onCloseMobile()"
         (toggleTheme)="onToggleTheme()"
@@ -65,7 +67,8 @@ export class AppShellComponent implements OnInit {
   readonly collapsed$ = this.store.select(selectSidebarCollapsed);
   readonly mobileOpen$ = this.store.select(selectMobileSidebarOpen);
   readonly theme$ = this.store.select(selectTheme);
-  readonly levelFactor$ = this.store.select(selectLevelFactor);
+  readonly xpView$ = this.store.select(selectXpView);
+  readonly coinBalance$ = this.store.select(selectCoinBalance);
 
   ngOnInit(): void {
     this.store.dispatch(UiActions.initPreferences());

@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Coins,
   Edit2,
   Flame,
   Folder,
@@ -49,6 +50,7 @@ export type IconName =
   | 'chevron-left'
   | 'chevron-right'
   | 'clock'
+  | 'coins'
   | 'edit-2'
   | 'flame'
   | 'folder'
@@ -85,6 +87,7 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
   clock: Clock,
+  coins: Coins,
   'edit-2': Edit2,
   flame: Flame,
   folder: Folder,

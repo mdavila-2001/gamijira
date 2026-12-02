@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { firstValueFrom, Observable, of, throwError } from 'rxjs';
 import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { ProjectActivityItem } from '../../../core/models/activity.model';
 import { ActivitiesService } from '../services/activities.service';
@@ -28,6 +29,7 @@ function setup(actions: Observable<Action>, service: Partial<ActivitiesService>)
     providers: [
       ActivitiesEffects,
       provideMockActions(() => actions),
+      provideMockStore({ initialState: { auth: { user: null } } }),
       { provide: ActivitiesService, useValue: service },
     ],
   });

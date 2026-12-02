@@ -86,5 +86,11 @@ export interface CompletionResponse {
   completedAt: string;
   /** true si se completó sin recompensa por ser una tarea única demasiado reciente. */
   rewardWithheld: boolean;
+  /** Monedas ganadas en esta completación. */
+  coinsEarned: number;
+  /** Saldo del beneficiario tras completar. */
+  coinBalance: number;
+  /** Quien recibe XP y monedas; puede no ser quien hizo la petición (un dueño completando la tarea de otro). */
+  beneficiaryUserId: string;
 }
 
