@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { itemStatus } from './shop.utils';
+import { itemStatus, validateCustomReward } from './shop.utils';
 
 describe('itemStatus', () => {
   const palette = { category: 'PALETTE' as const, price: 200, minLevel: 2, maxStock: 1 };
@@ -23,5 +23,33 @@ describe('itemStatus', () => {
   it('un consumible se sigue pudiendo comprar hasta su tope', () => {
     expect(itemStatus({ item: freeze, ...base, quantity: 2 })).toBe('AVAILABLE');
     expect(itemStatus({ item: freeze, ...base, quantity: 3 })).toBe('FULL');
+  });
+});
+
+describe('itemStatus con recompensas propias', () => {
+  const custom = { category: 'CUSTOM' as const, price: 150, minLevel: 1, maxStock: 1 };
+  it('siempre disponible con saldo, aunque ya se haya canjeado antes', () => {
+    expect(itemStatus({ item: custom, quantity: 7, equipped: false, coinBalance: 150, level: 1 })).toBe('AVAILABLE');
+  });
+  it('sin saldo muestra que faltan monedas', () => {
+    expect(itemStatus({ item: custom, quantity: 0, equipped: false, coinBalance: 149, level: 1 })).toBe('NO_COINS');
+  });
+});
+
+describe('validateCustomReward', () => {
+  it('válida: devuelve null', () => {
+    expect(validateCustomReward({ title: 'Tarde de cine', price: 150 })).toBeNull();
+  });
+  it('rechaza título corto o largo (recortado) y precio fuera de rango, decimal o vacío', () => {
+    expect(validateCustomReward({ title: ' ab ', price: 150 })).toContain('entre 3 y 80');
+    expect(validateCustomReward({ title: 'x'.repeat(81), price: 150 })).toContain('entre 3 y 80');
+    expect(validateCustomReward({ title: 'Cine', price: 19 })).toContain('entre 20 y 5000');
+    expect(validateCustomReward({ title: 'Cine', price: 5001 })).toContain('entre 20 y 5000');
+    expect(validateCustomReward({ title: 'Cine', price: 20.5 })).toContain('entre 20 y 5000');
+    expect(validateCustomReward({ title: 'Cine', price: null })).toContain('entre 20 y 5000');
+  });
+  it('los bordes exactos pasan', () => {
+    expect(validateCustomReward({ title: 'abc', price: 20 })).toBeNull();
+    expect(validateCustomReward({ title: 'x'.repeat(80), price: 5000 })).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { InventoryEntry, PurchaseResult, ShopCategory, ShopSnapshot } from '../../../core/models/shop.model';
+import { InventoryEntry, PurchaseResult, ShopCategory, ShopItem, ShopSnapshot } from '../../../core/models/shop.model';
 
 export const ShopPageActions = createActionGroup({
   source: 'Shop Page',
@@ -12,6 +12,12 @@ export const ShopPageActions = createActionGroup({
     'Cancel Purchase': emptyProps(),
     'Confirm Purchase': props<{ itemId: string }>(),
     'Toggle Equip': props<{ itemId: string; equipped: boolean }>(),
+    'Toggle Create Form': emptyProps(),
+    'Create Custom Reward': props<{ title: string; price: number }>(),
+    'Ask Delete': props<{ itemId: string }>(),
+    'Cancel Delete': emptyProps(),
+    'Confirm Delete': props<{ itemId: string }>(),
+    'Dismiss Notice': emptyProps(),
     'Dismiss Error': emptyProps(),
   },
 });
@@ -23,6 +29,8 @@ export const ShopApiActions = createActionGroup({
     'Load Failure': props<{ error: string }>(),
     'Purchase Success': props<{ result: PurchaseResult }>(),
     'Equip Success': props<{ inventory: InventoryEntry[] }>(),
+    'Custom Reward Created': props<{ item: ShopItem }>(),
+    'Custom Reward Deleted': props<{ itemId: string }>(),
     'Action Failure': props<{ error: string }>(),
   },
 });

@@ -18,6 +18,11 @@ export interface ShopState {
   confirmingId: string | null;
   /** Artículo con una petición en vuelo: bloquea el doble clic. */
   busyId: string | null;
+  /** Formulario de "Mis recompensas" desplegado. */
+  createFormOpen: boolean;
+  confirmingDeleteId: string | null;
+  /** Mensaje de confirmación tras canjear (p. ej. «Canjeaste «Tarde de cine»»). */
+  notice: string | null;
 }
 
 export const initialShopState: ShopState = {
@@ -30,6 +35,9 @@ export const initialShopState: ShopState = {
   selectedId: null,
   confirmingId: null,
   busyId: null,
+  createFormOpen: false,
+  confirmingDeleteId: null,
+  notice: null,
 };
 
 export const shopFeature = createFeature({
@@ -50,28 +58,60 @@ export const shopFeature = createFeature({
       category,
       selectedId: null,
       confirmingId: null,
+      confirmingDeleteId: null,
+      notice: null,
     })),
-    on(ShopPageActions.selectItem, (state, { itemId }) => ({ ...state, selectedId: itemId, confirmingId: null })),
+    on(ShopPageActions.selectItem, (state, { itemId }) => ({ ...state, selectedId: itemId, confirmingId: null, confirmingDeleteId: null })),
     on(ShopPageActions.askPurchase, (state, { itemId }) => ({ ...state, selectedId: itemId, confirmingId: itemId })),
     on(ShopPageActions.cancelPurchase, (state) => ({ ...state, confirmingId: null })),
     on(ShopPageActions.confirmPurchase, (state, { itemId }) => ({ ...state, busyId: itemId, error: null })),
     on(ShopPageActions.toggleEquip, (state, { itemId }) => ({ ...state, busyId: itemId, error: null })),
-    on(ShopApiActions.purchaseSuccess, (state, { result }) => ({
+    on(ShopApiActions.purchaseSuccess, (state, { result }) => {
+      const custom = state.items.find((i) => i.id === result.itemId && i.scope === 'USER_CUSTOM');
+      return {
+        ...state,
+        busyId: null,
+        confirmingId: null,
+        // Una recompensa propia no entra al inventario: solo deja un aviso.
+        inventory: result.entry
+          ? [...state.inventory.filter((e) => e.itemId !== result.entry!.itemId), result.entry]
+          : state.inventory,
+        notice: custom ? `Canjeaste «${custom.name}». Disfrútala: eso lo cumples tú.` : state.notice,
+      };
+    }),
+    on(ShopPageActions.toggleCreateForm, (state) => ({ ...state, createFormOpen: !state.createFormOpen, error: null })),
+    on(ShopPageActions.createCustomReward, (state) => ({ ...state, busyId: 'new', error: null })),
+    on(ShopApiActions.customRewardCreated, (state, { item }) => ({
       ...state,
       busyId: null,
-      confirmingId: null,
-      inventory: [...state.inventory.filter((e) => e.itemId !== result.entry.itemId), result.entry],
+      createFormOpen: false,
+      items: [...state.items, item],
+      category: 'CUSTOM' as const,
+      selectedId: item.id,
     })),
+    on(ShopPageActions.askDelete, (state, { itemId }) => ({ ...state, confirmingDeleteId: itemId, confirmingId: null })),
+    on(ShopPageActions.cancelDelete, (state) => ({ ...state, confirmingDeleteId: null })),
+    on(ShopPageActions.confirmDelete, (state, { itemId }) => ({ ...state, busyId: itemId })),
+    on(ShopApiActions.customRewardDeleted, (state, { itemId }) => ({
+      ...state,
+      busyId: null,
+      confirmingDeleteId: null,
+      selectedId: state.selectedId === itemId ? null : state.selectedId,
+      items: state.items.filter((i) => i.id !== itemId),
+    })),
+    on(ShopPageActions.dismissNotice, (state) => ({ ...state, notice: null })),
     on(ShopApiActions.equipSuccess, (state, { inventory }) => ({ ...state, busyId: null, inventory })),
-    on(ShopApiActions.actionFailure, (state, { error }) => ({ ...state, busyId: null, confirmingId: null, error })),
+    on(ShopApiActions.actionFailure, (state, { error }) => ({ ...state, busyId: null, confirmingId: null, confirmingDeleteId: null, error })),
     on(ShopPageActions.dismissError, (state) => ({ ...state, error: null })),
     on(AuthActions.logout, () => initialShopState)
   ),
   extraSelectors: ({ selectItems, selectInventory, selectCategory, selectSelectedId }) => {
     const selectEquippedItem = (category: ShopCategory) =>
       createSelector(selectItems, selectInventory, (items, inventory) =>
-        items.find((i) => i.category === category && inventory.some((e) => e.itemId === i.id && e.isEquipped)) ?? null
+        items.find((i) => i.scope === 'SYSTEM' && i.category === category && inventory.some((e) => e.itemId === i.id && e.isEquipped)) ?? null
       );
+    const selectSystemShopItems = createSelector(selectItems, (items) => items.filter((i) => i.scope === 'SYSTEM'));
+    const selectCustomRewards = createSelector(selectItems, (items) => items.filter((i) => i.scope === 'USER_CUSTOM'));
     const selectEquippedPalette = createSelector(selectEquippedItem('PALETTE'), (item) => item?.effectKey ?? null);
     const selectEquippedTitle = createSelector(selectEquippedItem('TITLE'), (item) => item?.name ?? null);
 
@@ -100,7 +140,7 @@ export const shopFeature = createFeature({
     const selectSelectedRow = createSelector(selectRows, selectSelectedId, (rows, id) =>
       rows.find((r) => r.item.id === id) ?? rows[0] ?? null
     );
-    return { selectEquippedPalette, selectEquippedTitle, selectRows, selectSelectedRow };
+    return { selectSystemShopItems, selectCustomRewards, selectEquippedPalette, selectEquippedTitle, selectRows, selectSelectedRow };
   },
 });
 
@@ -112,7 +152,12 @@ export const {
   selectError: selectShopError,
   selectCategory: selectShopCategory,
   selectConfirmingId,
+  selectConfirmingDeleteId,
+  selectCreateFormOpen,
+  selectNotice,
   selectBusyId,
+  selectSystemShopItems,
+  selectCustomRewards,
   selectEquippedPalette,
   selectEquippedTitle,
   selectRows: selectShopRows,

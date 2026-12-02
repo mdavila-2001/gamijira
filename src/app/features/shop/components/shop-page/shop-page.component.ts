@@ -10,7 +10,10 @@ import { CATEGORY_LABELS, STATUS_LABELS } from '../../shop.utils';
 import { ShopPageActions } from '../../state/shop.actions';
 import {
   selectBusyId,
+  selectConfirmingDeleteId,
   selectConfirmingId,
+  selectCreateFormOpen,
+  selectNotice,
   selectShopCategory,
   selectShopError,
   selectShopLoaded,
@@ -18,12 +21,13 @@ import {
   selectShopRows,
   selectSelectedRow,
 } from '../../state/shop.feature';
+import { CustomRewardFormComponent } from '../custom-reward-form/custom-reward-form.component';
 import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
 
 @Component({
   selector: 'app-shop-page',
   standalone: true,
-  imports: [PageHeaderComponent, AlertComponent, IconComponent, ShopDetailComponent],
+  imports: [PageHeaderComponent, AlertComponent, IconComponent, ShopDetailComponent, CustomRewardFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop">
@@ -40,6 +44,10 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
           <app-alert variant="error" [dismissible]="true" (dismiss)="dismissError()">{{ error() }}</app-alert>
         }
 
+        @if (notice()) {
+          <app-alert variant="success" [dismissible]="true" (dismiss)="dismissNotice()" data-testid="shop-notice">{{ notice() }}</app-alert>
+        }
+
         <div class="tabs" role="tablist" aria-label="Categorías de la tienda">
           @for (c of categories; track c) {
             <button type="button" role="tab" class="tab" [class.active]="category() === c"
@@ -49,8 +57,22 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
           }
         </div>
 
+        @if (category() === 'CUSTOM') {
+          <div class="custom-bar">
+            <button type="button" class="new-btn" data-testid="custom-new" [attr.aria-expanded]="createFormOpen()" (click)="toggleCreateForm()">
+              <app-icon name="gift" [size]="14" />
+              <span>{{ createFormOpen() ? 'Cerrar formulario' : 'Nueva recompensa' }}</span>
+            </button>
+          </div>
+          @if (createFormOpen()) {
+            <app-custom-reward-form [busy]="busyId() === 'new'" (create)="createCustom($event)" (cancel)="toggleCreateForm()" />
+          }
+        }
+
         @if (loading()) {
           <p class="note" role="status">Cargando la tienda…</p>
+        } @else if (loaded() && rows().length === 0 && category() === 'CUSTOM') {
+          <p class="note" data-testid="custom-empty">Aún no tienes recompensas propias. Crea una: una tarde libre, un helado, una salida. Tú pones el precio y tú la cumples.</p>
         } @else if (loaded() && rows().length === 0) {
           <p class="note">No hay artículos en esta categoría todavía.</p>
         } @else if (!loaded()) {
@@ -82,10 +104,14 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
               [coinBalance]="coinBalance()"
               [confirming]="!!selected() && confirmingId() === selected()!.item.id"
               [busy]="!!selected() && busyId() === selected()!.item.id"
+              [confirmingDelete]="!!selected() && confirmingDeleteId() === selected()!.item.id"
               (ask)="askPurchase()"
               (confirm)="confirmPurchase()"
               (cancel)="cancelPurchase()"
               (equip)="toggleEquip($event)"
+              (askDelete)="askDelete()"
+              (confirmDelete)="confirmDelete()"
+              (cancelDelete)="cancelDelete()"
             />
           </div>
         }
@@ -103,6 +129,9 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
       .tab { min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; }
       .tab:hover { background: var(--bg-hover); color: var(--text-primary); }
       .tab.active { background: var(--bg-active); color: var(--text-primary); }
+      .custom-bar { display: flex; }
+      .new-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+      .new-btn:hover { background: var(--bg-hover); }
       .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
       .list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; }
       .list li + li { border-top: 1px solid var(--border-subtle); }
@@ -124,7 +153,7 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
 export class ShopPageComponent implements OnInit {
   private readonly store = inject(Store);
 
-  protected readonly categories: ShopCategory[] = ['CONSUMABLE', 'PALETTE', 'TITLE'];
+  protected readonly categories: ShopCategory[] = ['CONSUMABLE', 'PALETTE', 'TITLE', 'CUSTOM'];
   protected readonly labels = CATEGORY_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
 
@@ -137,6 +166,9 @@ export class ShopPageComponent implements OnInit {
   protected readonly error = toSignal(this.store.select(selectShopError), { initialValue: null });
   protected readonly confirmingId = toSignal(this.store.select(selectConfirmingId), { initialValue: null });
   protected readonly busyId = toSignal(this.store.select(selectBusyId), { initialValue: null });
+  protected readonly confirmingDeleteId = toSignal(this.store.select(selectConfirmingDeleteId), { initialValue: null });
+  protected readonly createFormOpen = toSignal(this.store.select(selectCreateFormOpen), { initialValue: false });
+  protected readonly notice = toSignal(this.store.select(selectNotice), { initialValue: null });
   private readonly selectedId = computed(() => this.selected()?.item.id ?? null);
 
   ngOnInit(): void {
@@ -166,6 +198,26 @@ export class ShopPageComponent implements OnInit {
   toggleEquip(equipped: boolean): void {
     const id = this.selectedId();
     if (id) this.store.dispatch(ShopPageActions.toggleEquip({ itemId: id, equipped }));
+  }
+  toggleCreateForm(): void {
+    this.store.dispatch(ShopPageActions.toggleCreateForm());
+  }
+  createCustom(draft: { title: string; price: number }): void {
+    this.store.dispatch(ShopPageActions.createCustomReward(draft));
+  }
+  askDelete(): void {
+    const id = this.selectedId();
+    if (id) this.store.dispatch(ShopPageActions.askDelete({ itemId: id }));
+  }
+  cancelDelete(): void {
+    this.store.dispatch(ShopPageActions.cancelDelete());
+  }
+  confirmDelete(): void {
+    const id = this.selectedId();
+    if (id) this.store.dispatch(ShopPageActions.confirmDelete({ itemId: id }));
+  }
+  dismissNotice(): void {
+    this.store.dispatch(ShopPageActions.dismissNotice());
   }
   dismissError(): void {
     this.store.dispatch(ShopPageActions.dismissError());

@@ -44,7 +44,7 @@ describe('ShopEffects', () => {
   });
 
   it('comprar emite el resultado y luego informa el saldo al slice economy', () => {
-    const result = { coinBalance: 120, entry: { itemId: 'a', quantity: 1, isEquipped: false } };
+    const result = { itemId: 'a', coinBalance: 120, entry: { itemId: 'a', quantity: 1, isEquipped: false } };
     const effects = setup(of(ShopPageActions.confirmPurchase({ itemId: 'a' })), { purchase: vi.fn(() => of(result)) });
     expect(collect(effects.purchase$)).toEqual([ShopApiActions.purchaseSuccess({ result })]);
 
@@ -79,7 +79,7 @@ describe('ShopEffects', () => {
   it('refleja la paleta equipada en <html data-palette> y la quita al desequipar', () => {
     const shopState = {
       ...initialShopState,
-      items: [{ id: 'p', code: 'p', name: 'p', description: '', category: 'PALETTE' as const, price: 1, minLevel: 1, maxStock: 1, effectKey: 'arcane' }],
+      items: [{ id: 'p', code: 'p', name: 'p', description: '', category: 'PALETTE' as const, price: 1, minLevel: 1, maxStock: 1, effectKey: 'arcane', scope: 'SYSTEM' as const }],
       inventory: [{ itemId: 'p', quantity: 1, isEquipped: true }],
     };
     const effects = setup(of(), {}, shopState);
@@ -88,5 +88,24 @@ describe('ShopEffects', () => {
     expect(doc.documentElement.getAttribute('data-palette')).toBe('arcane');
     sub.unsubscribe();
     doc.documentElement.removeAttribute('data-palette');
+  });
+
+  it('crear una recompensa propia emite la creada; un error de validación muestra el mensaje del servidor', () => {
+    const created = { id: 'c1', name: 'Cine' } as never;
+    const ok = setup(of(ShopPageActions.createCustomReward({ title: 'Cine', price: 100 })), { createCustomReward: vi.fn(() => of(created)) });
+    expect(collect(ok.createCustom$)).toEqual([ShopApiActions.customRewardCreated({ item: created })]);
+
+    TestBed.resetTestingModule();
+    const error = { error: { message: 'Ya tienes 15 recompensas activas. Elimina una para crear otra.' }, status: 409 };
+    const bad = setup(of(ShopPageActions.createCustomReward({ title: 'Cine', price: 100 })), { createCustomReward: () => throwError(() => error) });
+    const [action] = collect(bad.createCustom$) as ReturnType<typeof ShopApiActions.actionFailure>[];
+    expect(action.error).toContain('15 recompensas');
+  });
+
+  it('eliminar llama al servicio y avisa con el id', () => {
+    const del = vi.fn(() => of(undefined));
+    const effects = setup(of(ShopPageActions.confirmDelete({ itemId: 'c1' })), { deleteCustomReward: del });
+    expect(collect(effects.deleteCustom$)).toEqual([ShopApiActions.customRewardDeleted({ itemId: 'c1' })]);
+    expect(del).toHaveBeenCalledWith('c1');
   });
 });

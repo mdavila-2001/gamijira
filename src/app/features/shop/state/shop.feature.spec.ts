@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { InventoryEntry, ShopItem } from '../../../core/models/shop.model';
 import { AuthActions } from '../../auth/state/auth.actions';
 import { ShopApiActions, ShopPageActions } from './shop.actions';
-import { initialShopState, selectEquippedPalette, selectEquippedTitle, shopFeature } from './shop.feature';
+import { initialShopState, selectCustomRewards, selectEquippedPalette, selectEquippedTitle, selectSystemShopItems, shopFeature } from './shop.feature';
 
 describe('shopFeature', () => {
   const reduce = shopFeature.reducer;
   const item = (id: string, over: Partial<ShopItem> = {}): ShopItem => ({
-    id, code: id, name: id, description: '', category: 'PALETTE', price: 200, minLevel: 1, maxStock: 1, effectKey: id, ...over,
+    id, code: id, name: id, description: '', category: 'PALETTE', price: 200, minLevel: 1, maxStock: 1, effectKey: id, scope: 'SYSTEM', ...over,
   });
   const loaded = (items: ShopItem[], inventory: InventoryEntry[] = []) =>
     reduce(initialShopState, ShopApiActions.loadSuccess({ snapshot: { items, inventory } }));
@@ -35,13 +35,13 @@ describe('shopFeature', () => {
   it('confirmar bloquea el artículo y la compra lo agrega al inventario y libera el bloqueo', () => {
     let s = reduce(loaded([item('a')]), ShopPageActions.confirmPurchase({ itemId: 'a' }));
     expect(s.busyId).toBe('a');
-    s = reduce(s, ShopApiActions.purchaseSuccess({ result: { coinBalance: 10, entry: { itemId: 'a', quantity: 1, isEquipped: false } } }));
+    s = reduce(s, ShopApiActions.purchaseSuccess({ result: { itemId: 'a', coinBalance: 10, entry: { itemId: 'a', quantity: 1, isEquipped: false } } }));
     expect(s).toMatchObject({ busyId: null, confirmingId: null, inventory: [{ itemId: 'a', quantity: 1 }] });
   });
 
   it('comprar un consumible de nuevo reemplaza su fila en vez de duplicarla', () => {
     const s0 = loaded([item('f', { category: 'CONSUMABLE', maxStock: 3 })], [{ itemId: 'f', quantity: 1, isEquipped: false }]);
-    const s = reduce(s0, ShopApiActions.purchaseSuccess({ result: { coinBalance: 0, entry: { itemId: 'f', quantity: 2, isEquipped: false } } }));
+    const s = reduce(s0, ShopApiActions.purchaseSuccess({ result: { itemId: 'f', coinBalance: 0, entry: { itemId: 'f', quantity: 2, isEquipped: false } } }));
     expect(s.inventory).toEqual([{ itemId: 'f', quantity: 2, isEquipped: false }]);
   });
 
@@ -64,5 +64,47 @@ describe('shopFeature', () => {
     expect(selectEquippedTitle(state)).toBeNull();
     const state2 = { shop: { ...state.shop, inventory: [inv[0], { ...inv[1], isEquipped: true }] } };
     expect(selectEquippedTitle(state2)).toBe('Cronista del equipo');
+  });
+
+  describe('recompensas propias', () => {
+    const mine = (id = 'c1'): ShopItem => item(id, { category: 'CUSTOM', scope: 'USER_CUSTOM', code: null, name: 'Tarde de cine', price: 150 });
+
+    it('el formulario se abre y cierra; crear bloquea y al terminar agrega, selecciona y cierra', () => {
+      let s = reduce(loaded([item('a')]), ShopPageActions.toggleCreateForm());
+      expect(s.createFormOpen).toBe(true);
+      s = reduce(s, ShopPageActions.createCustomReward({ title: 'Tarde de cine', price: 150 }));
+      expect(s.busyId).toBe('new');
+      s = reduce(s, ShopApiActions.customRewardCreated({ item: mine() }));
+      expect(s).toMatchObject({ busyId: null, createFormOpen: false, category: 'CUSTOM', selectedId: 'c1' });
+      expect(s.items.map((i) => i.id)).toEqual(['a', 'c1']);
+    });
+
+    it('canjear una propia no toca el inventario y deja un aviso con su nombre', () => {
+      const s0 = loaded([mine()]);
+      const s = reduce(s0, ShopApiActions.purchaseSuccess({ result: { itemId: 'c1', coinBalance: 50, entry: null } }));
+      expect(s.inventory).toEqual([]);
+      expect(s.notice).toContain('Tarde de cine');
+      expect(reduce(s, ShopPageActions.dismissNotice()).notice).toBeNull();
+    });
+
+    it('comprar un artículo del sistema no deja aviso', () => {
+      const s = reduce(loaded([item('a')]), ShopApiActions.purchaseSuccess({ result: { itemId: 'a', coinBalance: 1, entry: { itemId: 'a', quantity: 1, isEquipped: false } } }));
+      expect(s.notice).toBeNull();
+    });
+
+    it('eliminar pide confirmar en línea y al terminar la quita de la lista', () => {
+      let s = reduce(loaded([mine()]), ShopPageActions.askDelete({ itemId: 'c1' }));
+      expect(s.confirmingDeleteId).toBe('c1');
+      expect(reduce(s, ShopPageActions.cancelDelete()).confirmingDeleteId).toBeNull();
+      s = reduce(reduce(s, ShopPageActions.confirmDelete({ itemId: 'c1' })), ShopApiActions.customRewardDeleted({ itemId: 'c1' }));
+      expect(s).toMatchObject({ items: [], confirmingDeleteId: null, busyId: null });
+    });
+
+    it('los selectores separan las del sistema de las propias, y una propia nunca cuenta como paleta equipada', () => {
+      const state = { shop: { ...initialShopState, items: [item('a'), mine()], inventory: [{ itemId: 'c1', quantity: 1, isEquipped: true }] } };
+      expect(selectSystemShopItems(state).map((i) => i.id)).toEqual(['a']);
+      expect(selectCustomRewards(state).map((i) => i.id)).toEqual(['c1']);
+      expect(selectEquippedPalette(state)).toBeNull();
+    });
   });
 });

@@ -71,6 +71,34 @@ export class ShopEffects {
     )
   );
 
+  createCustom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ShopPageActions.createCustomReward),
+      exhaustMap(({ title, price }) =>
+        this.shop.createCustomReward(title, price).pipe(
+          map((item) => ShopApiActions.customRewardCreated({ item })),
+          catchError((err: unknown) =>
+            of(ShopApiActions.actionFailure({ error: extractHttpErrorMessage(err, 'No se pudo crear la recompensa.') }))
+          )
+        )
+      )
+    )
+  );
+
+  deleteCustom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ShopPageActions.confirmDelete),
+      exhaustMap(({ itemId }) =>
+        this.shop.deleteCustomReward(itemId).pipe(
+          map(() => ShopApiActions.customRewardDeleted({ itemId })),
+          catchError((err: unknown) =>
+            of(ShopApiActions.actionFailure({ error: extractHttpErrorMessage(err, 'No se pudo eliminar la recompensa.') }))
+          )
+        )
+      )
+    )
+  );
+
   /** El saldo sigue siendo del slice `economy`: la compra solo le informa el nuevo valor. */
   syncBalance$ = createEffect(() =>
     this.actions$.pipe(

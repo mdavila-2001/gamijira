@@ -6,7 +6,7 @@ import { ShopDetailComponent } from './shop-detail.component';
 
 describe('ShopDetailComponent', () => {
   const item = (over: Partial<ShopItem> = {}): ShopItem => ({
-    id: 'a', code: 'A', name: 'Paleta arcana', description: 'Cambia el acento.', category: 'PALETTE', price: 200, minLevel: 2, maxStock: 1, effectKey: 'arcane', ...over,
+    id: 'a', code: 'A', name: 'Paleta arcana', description: 'Cambia el acento.', category: 'PALETTE', price: 200, minLevel: 2, maxStock: 1, effectKey: 'arcane', scope: 'SYSTEM', ...over,
   });
   function render(status: ItemStatus, opts: Partial<{ item: ShopItem | null; confirming: boolean; coinBalance: number; quantity: number }> = {}) {
     const fixture = TestBed.configureTestingModule({ imports: [ShopDetailComponent] }).createComponent(ShopDetailComponent);
@@ -72,5 +72,41 @@ describe('ShopDetailComponent', () => {
   });
   it('un consumible muestra cuántas unidades tienes', () => {
     expect(el(render('AVAILABLE', { item: item({ category: 'CONSUMABLE', maxStock: 3 }), quantity: 2 })).textContent).toContain('2 / 3');
+  });
+
+  describe('recompensa propia', () => {
+    const mine = item({ category: 'CUSTOM', scope: 'USER_CUSTOM', code: null, name: 'Tarde de cine', price: 150, effectKey: 'custom' });
+
+    it('usa "Canjear" y "Confirmar canje · 150" en vez de comprar', () => {
+      const f = render('AVAILABLE', { item: mine });
+      expect(el(f).textContent).toContain('Canjear · 150');
+      TestBed.resetTestingModule();
+      const c = render('AVAILABLE', { item: mine, confirming: true });
+      expect(el(c).textContent).toContain('Confirmar canje · 150');
+      expect(el(c).textContent).not.toContain('Confirmar compra');
+    });
+    it('no muestra probador y aclara que la cumple la persona', () => {
+      const f = render('AVAILABLE', { item: mine });
+      expect(el(f).querySelector('[data-testid="shop-tryout"]')).toBeNull();
+      expect(el(f).textContent).toContain('recompensa real');
+    });
+    it('eliminar pide confirmación en línea', () => {
+      const f = render('AVAILABLE', { item: mine });
+      let asked = 0;
+      f.componentInstance.askDelete.subscribe(() => asked++);
+      const del = [...el(f).querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Eliminar recompensa'));
+      del?.click();
+      expect(asked).toBe(1);
+      TestBed.resetTestingModule();
+      const g = TestBed.configureTestingModule({ imports: [ShopDetailComponent] }).createComponent(ShopDetailComponent);
+      g.componentRef.setInput('item', mine);
+      g.componentRef.setInput('status', 'AVAILABLE');
+      g.componentRef.setInput('confirmingDelete', true);
+      g.detectChanges();
+      expect((g.nativeElement as HTMLElement).textContent).toContain('Confirmar eliminación');
+    });
+    it('un artículo del sistema no ofrece eliminar', () => {
+      expect(el(render('AVAILABLE')).textContent).not.toContain('Eliminar');
+    });
   });
 });

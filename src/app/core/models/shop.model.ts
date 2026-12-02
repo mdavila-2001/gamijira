@@ -1,8 +1,10 @@
-export type ShopCategory = 'CONSUMABLE' | 'PALETTE' | 'TITLE';
+export type ShopCategory = 'CONSUMABLE' | 'PALETTE' | 'TITLE' | 'CUSTOM';
+export type ShopScope = 'SYSTEM' | 'USER_CUSTOM';
 
 export interface ShopItem {
   id: string;
-  code: string;
+  /** Los artículos del sistema tienen código; las recompensas propias no. */
+  code: string | null;
   name: string;
   description: string;
   category: ShopCategory;
@@ -11,6 +13,7 @@ export interface ShopItem {
   maxStock: number;
   /** Nombre de la paleta (`data-palette`) o código del consumible. */
   effectKey: string;
+  scope: ShopScope;
 }
 
 export interface InventoryEntry {
@@ -25,6 +28,8 @@ export interface ShopSnapshot {
 }
 
 export interface PurchaseResult {
+  itemId: string;
   coinBalance: number;
-  entry: InventoryEntry;
+  /** `null` al canjear una recompensa propia: no se acumula en el inventario. */
+  entry: InventoryEntry | null;
 }
