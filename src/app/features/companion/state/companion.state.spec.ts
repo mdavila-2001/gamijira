@@ -45,6 +45,7 @@ describe('CompanionEffects', () => {
   it('carga a Kibo cuando algo cambia su ánimo', () => {
     const triggers: Action[] = [
       CompanionPageActions.load(),
+      ActivitiesApiActions.createActivitySuccess({ activity: {} as never }),
       ActivitiesApiActions.completeActivitySuccess({ response: {} as never }),
       FocusApiActions.started({ session: {} as never }),
       FocusApiActions.completed({ completion: {} as never }),

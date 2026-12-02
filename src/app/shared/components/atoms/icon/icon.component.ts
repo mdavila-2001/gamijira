@@ -40,6 +40,7 @@ import {
   Swords,
   Target,
   TrendingUp,
+  User,
   UserPlus,
   Users,
   X,
@@ -85,6 +86,7 @@ export type IconName =
   | 'swords'
   | 'target'
   | 'trending-up'
+  | 'user'
   | 'user-plus'
   | 'users'
   | 'x'
@@ -129,6 +131,7 @@ const ICON_MAP: Record<IconName, LucideIconData> = {
   swords: Swords,
   target: Target,
   'trending-up': TrendingUp,
+  user: User,
   'user-plus': UserPlus,
   users: Users,
   x: X,

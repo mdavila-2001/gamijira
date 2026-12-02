@@ -131,6 +131,8 @@ export interface BreadcrumbItem {
         flex-wrap: wrap;
       }
       .view-title {
+        font-family: var(--font-pixel);
+        letter-spacing: 0.02em;
         font-size: var(--text-lg);
         line-height: var(--leading-lg);
         font-weight: 600;

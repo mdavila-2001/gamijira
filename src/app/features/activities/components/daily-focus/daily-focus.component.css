@@ -67,6 +67,8 @@
 }
 
 .levelup-title {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-primary);

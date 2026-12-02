@@ -58,8 +58,17 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
           background-color var(--dur-fast) var(--ease),
           border-color var(--dur-fast) var(--ease),
           color var(--dur-fast) var(--ease),
-          opacity var(--dur-fast) var(--ease);
+          opacity var(--dur-fast) var(--ease),
+          transform var(--dur-fast) var(--ease);
         box-sizing: border-box;
+      }
+      /* Relieve de 8 bits: un escalón oscuro debajo que se hunde al pulsar (solo transform: barato e interrumpible). */
+      .btn:not(.btn-ghost) {
+        box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.55);
+      }
+      .btn:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: none;
       }
       .btn:disabled {
         opacity: 0.5;

@@ -11,7 +11,7 @@ import { ItemIconComponent } from '../item-icon/item-icon.component';
   imports: [ItemIconComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="card" [class.selected]="selected" [class.equipped]="status === 'EQUIPPED'" [attr.data-testid]="'shop-row-' + (item.code ?? item.id)">
+    <article class="card pixel-frame" [class.selected]="selected" [class.equipped]="status === 'EQUIPPED'" [attr.data-testid]="'shop-row-' + (item.code ?? item.id)">
       <button type="button" class="head" (click)="choose.emit()" [attr.aria-pressed]="selected">
         <app-item-icon [category]="item.category" [effectKey]="item.effectKey" [size]="40" />
         <span class="text">
@@ -54,9 +54,9 @@ import { ItemIconComponent } from '../item-icon/item-icon.component';
   `,
   styles: [
     `
-      .card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border: 2px solid var(--border-pixel); border-radius: var(--radius-md); background: var(--bg-surface); transition: border-color var(--dur-fast) var(--ease); }
-      .card.selected { border-color: var(--accent); }
-      .card.equipped { border-color: var(--success); }
+      .card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); background: var(--bg-surface); margin: 2px; }
+      .card.selected { --frame: var(--accent); }
+      .card.equipped { --frame: var(--success); }
       .head { display: flex; gap: var(--space-3); align-items: flex-start; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
       .head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

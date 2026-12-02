@@ -14,7 +14,7 @@ import {
   imports: [ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form class="form" (submit)="submit($event)" data-testid="custom-reward-form" novalidate>
+    <form class="form pixel-frame" (submit)="submit($event)" data-testid="custom-reward-form" novalidate>
       <label class="field">
         <span class="label">Nombre de la recompensa</span>
         <input class="input" type="text" name="title" autocomplete="off" [maxLength]="maxTitle"
@@ -36,7 +36,7 @@ import {
   `,
   styles: [
     `
-      .form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+      .form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; padding: var(--space-4); margin: 2px; background: var(--bg-surface); }
       .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
       .label { font-size: var(--text-xs); color: var(--text-secondary); }
       .input { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-app); color: var(--text-primary); font: inherit; font-size: var(--text-sm); }

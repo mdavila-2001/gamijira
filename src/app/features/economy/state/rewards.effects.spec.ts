@@ -50,6 +50,11 @@ describe('RewardsEffects', () => {
     expect(collect(effects.refreshAfterProgress$)).toEqual([RewardsPageActions.loadQuests(), RewardsPageActions.loadBoss({ projectId: 'p1' })]);
   });
 
+  it('crear una actividad también recarga el Boss: su vida total cambia', () => {
+    const effects = setup(of(ActivitiesApiActions.createActivitySuccess({ activity: {} as never })), {});
+    expect(collect(effects.refreshAfterProgress$)).toEqual([RewardsPageActions.loadQuests(), RewardsPageActions.loadBoss({ projectId: 'p1' })]);
+  });
+
   it('sin proyecto abierto solo recarga las misiones', () => {
     const effects = setup(of(ActivitiesApiActions.completeActivitySuccess({ response: {} as CompletionResponse })), {}, null);
     expect(collect(effects.refreshAfterProgress$)).toEqual([RewardsPageActions.loadQuests()]);

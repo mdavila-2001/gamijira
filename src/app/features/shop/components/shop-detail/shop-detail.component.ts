@@ -12,7 +12,7 @@ import { ItemIconComponent } from '../item-icon/item-icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (item) {
-      <section class="detail" data-testid="shop-detail" aria-live="polite">
+      <section class="detail pixel-frame" data-testid="shop-detail" aria-live="polite">
         <header class="head">
           <app-item-icon [category]="item.category" [effectKey]="item.effectKey" [size]="48" />
           <h2 class="detail-title">{{ item.name }}</h2>
@@ -63,7 +63,7 @@ import { ItemIconComponent } from '../item-icon/item-icon.component';
   `,
   styles: [
     `
-      .detail { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 2px solid var(--border-pixel); border-radius: var(--radius-md); background: var(--bg-surface); }
+      .detail { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--bg-surface); margin: 2px; }
       .head { display: flex; align-items: center; gap: var(--space-3); }
       .detail-title { margin: 0; font-size: var(--text-lg); font-weight: 600; color: var(--text-primary); }
       .detail-desc { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }

@@ -14,6 +14,8 @@ export interface WalletMovement {
   referenceId: string | null;
   balanceAfter: number;
   createdAt: string;
+  /** Qué fue: nombre del artículo o título de la tarea; null en misiones, cofres y enfoques. */
+  label: string | null;
 }
 
 export interface WalletSummary {

@@ -21,6 +21,7 @@ export class CompanionEffects {
         CompanionPageActions.load,
         AuthApiActions.loginSuccess,
         AuthApiActions.sessionRestored,
+        ActivitiesApiActions.createActivitySuccess,
         ActivitiesApiActions.completeActivitySuccess,
         ActivitiesApiActions.moveActivitySuccess,
         FocusApiActions.started,

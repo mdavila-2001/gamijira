@@ -35,7 +35,7 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
   template: `
     <div class="shop">
       <app-page-header title="Tienda">
-        <div actions class="balance num" title="Tu saldo">
+        <div actions class="balance num pixel-frame" title="Tu saldo">
           <span class="balance-label">Disponible</span>
           <app-icon name="coins" [size]="14" />
           <span class="balance-amount" data-testid="shop-balance">{{ coinBalance() }}</span>
@@ -53,7 +53,7 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
 
         <div class="tabs" role="tablist" aria-label="Categorías de la tienda">
           @for (c of categories; track c) {
-            <button type="button" role="tab" class="tab" [class.active]="category() === c"
+            <button type="button" role="tab" class="tab pixel-frame" [class.active]="category() === c"
                     [attr.aria-selected]="category() === c" [attr.data-testid]="'shop-tab-' + c" (click)="selectCategory(c)">
               {{ labels[c] }}
             </button>
@@ -73,7 +73,7 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
               @if (category() === 'CUSTOM') {
                 <div class="custom-bar">
                   <p class="custom-intro">Recompensas reales que te das tú: tú pones el precio y tú las cumples.</p>
-                  <button type="button" class="new-btn" data-testid="custom-new" [attr.aria-expanded]="createFormOpen()" (click)="toggleCreateForm()">
+                  <button type="button" class="new-btn pixel-frame" data-testid="custom-new" [attr.aria-expanded]="createFormOpen()" (click)="toggleCreateForm()">
                     <app-icon name="gift" [size]="14" />
                     <span>{{ createFormOpen() ? 'Cerrar formulario' : 'Nueva recompensa' }}</span>
                   </button>
@@ -121,7 +121,7 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
                 (cancelDelete)="cancelDelete()"
               />
               <app-shop-backpack [entries]="backpack()" />
-              <p class="trust" data-testid="shop-trust">Aquí no se compra XP ni tareas hechas. Todo lo que gastas, lo ganaste.</p>
+              <p class="trust pixel-dialog" data-testid="shop-trust">Aquí no se compra XP ni tareas hechas. Todo lo que gastas, lo ganaste.</p>
             </aside>
           </div>
         }
@@ -131,25 +131,25 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
   styles: [
     `
       .shop { display: flex; flex-direction: column; min-height: 100%; }
-      .balance { display: inline-flex; align-items: center; gap: var(--space-2); padding: 4px var(--space-3); border: 2px solid var(--coin); border-radius: var(--radius-md); color: var(--coin); font-size: var(--text-sm); }
+      .balance { display: inline-flex; align-items: center; gap: var(--space-2); padding: 4px var(--space-3); --frame: var(--coin); margin: 2px; color: var(--coin); font-size: var(--text-sm); }
       .balance-amount { font-weight: 600; }
       .balance-label { color: var(--text-secondary); }
       .body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5); max-width: var(--content-max-width); width: 100%; }
       .tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-      .tab { min-height: 40px; padding: 0 var(--space-3); border: 2px solid var(--border-pixel); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; transition: background-color var(--dur-fast) var(--ease); }
+      .tab { min-height: 40px; padding: 0 var(--space-3); margin: 2px; background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; transition: background-color var(--dur-fast) var(--ease); }
       .tab:hover { background: var(--bg-hover); color: var(--text-primary); }
       .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .tab.active { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); font-weight: 600; }
+      .tab.active { background: var(--accent); --frame: var(--accent); color: var(--text-on-accent); font-weight: 600; }
       .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
       .main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
       .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
       .side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
       .custom-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
       .custom-intro { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
-      .new-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); border: 2px solid var(--border-pixel); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+      .new-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); margin: 2px; background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer; }
       .new-btn:hover { background: var(--bg-hover); }
       .note { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
-      .trust { margin: 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--border-dialog); border-radius: var(--radius-md); font-size: var(--text-xs); line-height: 1.5; color: var(--text-primary); }
+      .trust { margin: 0; padding: var(--space-3) var(--space-4); margin: 2px; font-size: var(--text-xs); line-height: 1.5; color: var(--text-primary); }
       .retry { margin-top: var(--space-2); min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); font: inherit; cursor: pointer; }
       @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } }
       @media (max-width: 640px) { .cards { grid-template-columns: minmax(0, 1fr); } .body { padding: var(--space-3); } }
