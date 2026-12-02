@@ -48,6 +48,7 @@
     <app-boss-hud
       [boss]="boss()"
       [hpPercent]="bossHpPercent()"
+      [spriteId]="bossSprite()"
       [claiming]="isClaiming() === 'boss'"
       (claim)="claimBoss()"
     />

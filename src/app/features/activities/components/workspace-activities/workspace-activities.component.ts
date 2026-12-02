@@ -35,6 +35,8 @@ import {
 } from '../../../../shared/components/molecules/page-header/page-header.component';
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
+import { SpriteId } from '../../../../shared/components/atoms/boss-sprite/sprite-data';
+import { spriteIdForProject } from '../../../../shared/components/atoms/boss-sprite/sprite.utils';
 import { BossHudComponent } from '../../../economy/components/boss-hud/boss-hud.component';
 import { RewardsPageActions } from '../../../economy/state/rewards.actions';
 import { selectBoss, selectBossHpPercent, selectClaiming } from '../../../economy/state/rewards.feature';
@@ -123,6 +125,9 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly bossHpPercent = toSignal(this.store.select(selectBossHpPercent), { initialValue: 0 });
   readonly isClaiming = toSignal(this.store.select(selectClaiming), { initialValue: null });
 
+  /** Monstruo estable por proyecto: sale del id, no se guarda. */
+  readonly bossSprite = signal<SpriteId | null>(null);
+
   readonly isDrawerOpen = signal(false);
   readonly isMembersModalOpen = signal(false);
   readonly projectMembers = toSignal(this.store.select(selectProjectMembers), {
@@ -210,6 +215,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
         ActivitiesPageActions.enterProjectWorkspace({ projectId: this.projectId })
       );
       this.loadProjectMembers();
+      this.bossSprite.set(spriteIdForProject(this.projectId));
       this.store.dispatch(RewardsPageActions.loadBoss({ projectId: this.projectId }));
     }
   }

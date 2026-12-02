@@ -1,17 +1,24 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BossView } from '../../../../core/models/rewards.model';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { BossSpriteComponent } from '../../../../shared/components/atoms/boss-sprite/boss-sprite.component';
+import { SpriteId } from '../../../../shared/components/atoms/boss-sprite/sprite-data';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 
 /** Boss semanal del proyecto: la vida baja con cada tarea completada. Presentacional puro. */
 @Component({
   selector: 'app-boss-hud',
   standalone: true,
-  imports: [ButtonComponent, IconComponent],
+  imports: [ButtonComponent, IconComponent, BossSpriteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (boss) {
       <section class="boss" [class.defeated]="boss.defeated" aria-label="Boss de la semana" data-testid="boss-hud">
+        <div class="boss-row">
+          @if (spriteId) {
+            <app-boss-sprite [sprite]="spriteId" [size]="48" [defeated]="boss.defeated" />
+          }
+          <div class="boss-body">
         <div class="boss-head">
           <app-icon name="swords" [size]="16" />
           <h2 class="boss-title">Boss de la semana</h2>
@@ -43,6 +50,8 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
             }
           </div>
         }
+          </div>
+        </div>
       </section>
     }
   `,
@@ -57,6 +66,8 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
         border-radius: var(--radius-lg);
         background: var(--bg-elevated);
       }
+      .boss-row { display: flex; align-items: center; gap: var(--space-3); }
+      .boss-body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-width: 0; }
       .boss-head { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
       .boss-title { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
       .boss-week { margin-left: auto; font-size: var(--text-2xs); color: var(--text-secondary); }
@@ -80,6 +91,7 @@ import { IconComponent } from '../../../../shared/components/atoms/icon/icon.com
 export class BossHudComponent {
   @Input() boss: BossView | null = null;
   @Input() hpPercent = 0;
+  @Input() spriteId: SpriteId | null = null;
   @Input() claiming = false;
   @Output() claim = new EventEmitter<void>();
 }
