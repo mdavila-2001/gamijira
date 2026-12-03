@@ -24,6 +24,27 @@ const GIFT: IconDef = {
   rows: ['........', '........', '.....oow', '....orrw', '..oooooo', '..orrrrw', '..orrrrw', '..owwwww', '..orrrrw', '..orrrrw', '..oooooo', '........', '........', '........', '........', '........'],
 };
 
+const HAT_WIZARD: IconDef = {
+  palette: { o: '#2a1442', p: '#9333ea', y: '#f59e0b' },
+  rows: ['........', '.......o', '......op', '.....opp', '....oppp', '....oppy', '...opppp', '..oppppp', '.ooooooo', '........', '........', '........', '........', '........', '........', '........'],
+};
+const HAT_CROWN: IconDef = {
+  palette: { o: '#3b2a0a', y: '#f59e0b', r: '#e11d48' },
+  rows: ['........', '........', '........', '...o.o.o', '...oyoyo', '...oyyyy', '...oyryy', '...oyyyy', '...ooooo', '........', '........', '........', '........', '........', '........', '........'],
+};
+const VISOR_TACTICAL: IconDef = {
+  palette: { o: '#0e4a5a', v: '#22d3ee', w: '#e6fbff' },
+  rows: ['........', '........', '........', '........', '..oooooo', '..ovwvvv', '..ovvvvv', '..oooooo', '........', '........', '........', '........', '........', '........', '........', '........'],
+};
+const VISOR_AMBER: IconDef = {
+  palette: { o: '#3b2a0a', v: '#f59e0b', w: '#fde68a' },
+  rows: VISOR_TACTICAL.rows,
+};
+const FRAME_ICON = (color: string): IconDef => ({
+  palette: { f: color, e: '#1c1c28' },
+  rows: ['........', '..ffffff', '..feeeee', '..feeeee', '..feeeee', '..feeeee', '..feeeee', '..feeeee', '..feeeee', '..ffffff', '........', '........', '........', '........', '........', '........'],
+});
+
 /** Una muestra de la paleta: un cuadrado del color de acento que da. */
 const SWATCH_COLORS: Readonly<Record<string, string>> = {
   arcane: '#9333ea',
@@ -48,6 +69,9 @@ export const itemIconRects = (category: ShopCategory, effectKey: string): readon
     category === 'PALETTE' ? swatch(effectKey)
     : category === 'TITLE' ? SCROLL
     : category === 'CUSTOM' ? GIFT
+    : category === 'HEADGEAR' ? (effectKey === 'crown' ? HAT_CROWN : HAT_WIZARD)
+    : category === 'EYEWEAR' ? (effectKey === 'amber' ? VISOR_AMBER : VISOR_TACTICAL)
+    : category === 'FRAME' ? FRAME_ICON(effectKey === 'gold' ? '#f59e0b' : '#e11d48')
     : effectKey === 'rest_day' ? LANTERN
     : CRYSTAL;
   const rects = buildRects(def.rows, def.palette);
@@ -55,4 +79,4 @@ export const itemIconRects = (category: ShopCategory, effectKey: string): readon
   return rects;
 };
 
-export const ICON_DEFS_FOR_TESTS: readonly IconDef[] = [CRYSTAL, LANTERN, SCROLL, GIFT, swatch('arcane')];
+export const ICON_DEFS_FOR_TESTS: readonly IconDef[] = [CRYSTAL, LANTERN, SCROLL, GIFT, swatch('arcane'), HAT_WIZARD, HAT_CROWN, VISOR_TACTICAL, VISOR_AMBER, FRAME_ICON('#e11d48')];

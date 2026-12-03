@@ -1,4 +1,4 @@
-import { ShopCategory, ShopItem } from '../../core/models/shop.model';
+import { ShopCategory, ShopItem, ShopTab } from '../../core/models/shop.model';
 
 /** Estado de un artículo para el jugador: lo que ve en la lista y lo que permite el botón. */
 export type ItemStatus = 'EQUIPPED' | 'OWNED' | 'FULL' | 'LOCKED' | 'NO_COINS' | 'AVAILABLE';
@@ -27,7 +27,26 @@ export const CATEGORY_LABELS: Readonly<Record<ShopCategory, string>> = {
   PALETTE: 'Paletas',
   TITLE: 'Títulos',
   CUSTOM: 'Mis recompensas',
+  HEADGEAR: 'Cabeza',
+  EYEWEAR: 'Visor',
+  FRAME: 'Marco',
 };
+
+export const TAB_LABELS: Readonly<Record<ShopTab, string>> = {
+  CONSUMABLE: 'Consumibles',
+  PALETTE: 'Paletas',
+  AVATAR: 'Avatar',
+  TITLE: 'Títulos',
+  CUSTOM: 'Mis recompensas',
+};
+
+const AVATAR_CATEGORIES: readonly ShopCategory[] = ['HEADGEAR', 'EYEWEAR', 'FRAME'];
+
+export const isAvatarCategory = (category: ShopCategory): boolean => AVATAR_CATEGORIES.includes(category);
+
+/** ¿Este artículo se muestra en esta pestaña? La pestaña Avatar agrupa cabeza, visor y marco. */
+export const tabIncludes = (tab: ShopTab, category: ShopCategory): boolean =>
+  tab === 'AVATAR' ? isAvatarCategory(category) : tab === category;
 
 export const STATUS_LABELS: Readonly<Record<ItemStatus, string>> = {
   EQUIPPED: 'Equipado',

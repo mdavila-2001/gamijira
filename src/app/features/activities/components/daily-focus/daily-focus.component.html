@@ -64,6 +64,17 @@
       (claim)="claimQuest($event)"
     />
 
+    <app-daily-contract-panel
+      [today]="contractToday$ | async"
+      [coinBalance]="(coinBalance$ | async) ?? 0"
+      [confirmingStake]="confirmingStake$ | async"
+      [busy]="(claiming$ | async) === 'contract'"
+      (ask)="askContract($event)"
+      (cancel)="cancelContract()"
+      (confirm)="confirmContract($event)"
+      (claim)="claimContract()"
+    />
+
     @if (error$ | async; as err) {
       <app-alert variant="error">{{ err }}</app-alert>
     }

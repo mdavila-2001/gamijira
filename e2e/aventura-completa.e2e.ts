@@ -145,6 +145,31 @@ test('aventura completa: del registro a la ficha, pasando por Boss, misiones, ti
     await shot(page, 'misiones');
   });
 
+  const pactTitles = [1, 2, 3].map((n) => `Pacto ${n} ${stamp}`);
+  await test.step('pacto de enfoque: apostar, completar 3 tareas después de sellar y cobrar 1,5×', async () => {
+    await page.getByTestId('contract-stake-40').click();
+    await expect(page.getByTestId('contract-confirm')).toContainText('Confirmar pacto · 40 monedas');
+    await page.getByTestId('contract-confirm').locator('button').click();
+    balance -= 40;
+    await expect.poll(() => coins(page)).toBe(balance);
+    await expect(page.getByTestId('contract-progress')).toHaveText('0 / 3');
+    await shot(page, 'pacto-sellado');
+
+    // las tareas hechas ANTES de sellar no cuentan: hay que completar tres nuevas
+    await page.getByTestId('nav-projects').click();
+    await page.locator('.project-card', { hasText: projectName }).click();
+    for (const title of pactTitles) await createDaily(page, title);
+    for (const title of pactTitles) balance = (await complete(page, title)).coinBalance;
+
+    await page.getByTestId('nav-daily').click();
+    await expect(page.getByTestId('contract-progress')).toHaveText('3 / 3');
+    await page.getByTestId('contract-claim').locator('button').click();
+    await expect(page.getByTestId('contract-won')).toContainText('cobraste 60 monedas');
+    balance += 60;
+    await expect.poll(() => coins(page)).toBe(balance);
+    await shot(page, 'pacto-cobrado');
+  });
+
   await test.step('la tienda: comprar con confirmación en línea y ver la mochila', async () => {
     await page.getByTestId('nav-shop').click();
     await expect(page.getByTestId('shop-trust')).toContainText('no se compra XP');
@@ -158,6 +183,38 @@ test('aventura completa: del registro a la ficha, pasando por Boss, misiones, ti
     await page.getByTestId('shop-tab-PALETTE').click();
     await expect(page.getByTestId('shop-row-PALETTE_ARCANE')).toContainText(/Faltan|Nivel/);
     await shot(page, 'tienda-paletas');
+  });
+
+  await test.step('avatar por capas: editar lo base, probar un marco, comprarlo y verlo en la barra lateral', async () => {
+    await page.getByTestId('shop-tab-AVATAR').click();
+    await expect(page.getByTestId('avatar-editor')).toBeVisible();
+    const [saved] = await Promise.all([
+      page.waitForResponse((r) => r.url().endsWith('/me/avatar') && r.request().method() === 'PATCH'),
+      page.getByTestId('hair-color-c3').click(),
+    ]);
+    expect(saved.status()).toBe(200);
+    await expect(page.getByTestId('hair-color-c3')).toHaveAttribute('aria-pressed', 'true');
+
+    const sidebar = page.getByTestId('sidebar-avatar').locator('svg');
+    await expect(sidebar).not.toHaveAttribute('aria-label', /marco/);
+    const frame = page.getByTestId('shop-row-FRAME_CRIMSON');
+    await frame.locator('.head').click();
+    await expect(page.getByTestId('avatar-preview-note')).toContainText('Marco carmesí');
+    await expect(sidebar).not.toHaveAttribute('aria-label', /marco/); // probar no equipa
+    await shot(page, 'avatar-probador');
+
+    await frame.getByTestId('card-buy').click();
+    await frame.getByTestId('card-confirm').click();
+    balance -= 120;
+    await expect(page.getByTestId('shop-balance')).toHaveText(String(balance));
+    await frame.getByRole('button', { name: 'Equipar' }).click();
+    await expect(sidebar).toHaveAttribute('aria-label', /marco/);
+
+    await page.reload();
+    await expect(page.getByTestId('sidebar-avatar').locator('svg')).toHaveAttribute('aria-label', /marco/);
+    await page.getByTestId('shop-tab-AVATAR').click();
+    await expect(page.getByTestId('hair-color-c3')).toHaveAttribute('aria-pressed', 'true');
+    await shot(page, 'avatar-equipado');
   });
 
   await test.step('recompensa real propia: crear, canjear y que no entre al inventario', async () => {
@@ -192,7 +249,7 @@ test('aventura completa: del registro a la ficha, pasando por Boss, misiones, ti
   await test.step('cierre de jornada: resumen del día y sin pases de descanso todavía', async () => {
     await page.getByTestId('camp-link').click();
     await expect(page).toHaveURL(/\/focus\/camp$/);
-    await expect(page.getByTestId('camp-completed')).toHaveText('4');
+    await expect(page.getByTestId('camp-completed')).toHaveText('7');
     await expect(page.getByTestId('camp-streak')).toContainText('Protegida');
     await expect(page.getByTestId('camp-rest')).toContainText('Sin pases de descanso');
     await shot(page, 'cierre-de-jornada');
@@ -201,7 +258,8 @@ test('aventura completa: del registro a la ficha, pasando por Boss, misiones, ti
 
   await test.step('ficha y libro contable: maestrías y un libro que cuadra con el saldo', async () => {
     await page.getByTestId('nav-profile').click();
-    await expect(page.getByTestId('mastery-CONSISTENCY')).toContainText('4 tareas');
+    await expect(page.getByTestId('mastery-CONSISTENCY')).toContainText('7 tareas');
+    await expect(page.getByTestId('profile-avatar').locator('svg')).toHaveAttribute('aria-label', /marco/);
     const rows = page.getByTestId('ledger-row');
     await expect(rows.first()).toBeVisible();
     const all = (await rows.allInnerTexts()).join('\n');
@@ -209,6 +267,9 @@ test('aventura completa: del registro a la ficha, pasando por Boss, misiones, ti
     expect(all).toContain('Misión del día');
     expect(all).toContain('Compra en la tienda · Congelador de racha');
     expect(all).toContain('Compra en la tienda · Tarde de cine');
+    expect(all).toContain('Apuesta del pacto de enfoque');
+    expect(all).toContain('Pago del pacto de enfoque');
+    expect(all).toContain('Compra en la tienda · Marco carmesí');
     // el saldo de la fila más reciente es el saldo actual y coincide con lo calculado paso a paso
     await expect(rows.first().locator('td').last()).toHaveText(String(balance));
     await expect(page.getByTestId('profile-coins')).toContainText(String(balance));

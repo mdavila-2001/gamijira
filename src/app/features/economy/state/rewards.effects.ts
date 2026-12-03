@@ -56,8 +56,54 @@ export class RewardsEffects {
       withLatestFrom(this.store.select(selectBossProjectId)),
       switchMap(([, projectId]) =>
         projectId
-          ? [RewardsPageActions.loadQuests(), RewardsPageActions.loadBoss({ projectId })]
-          : [RewardsPageActions.loadQuests()]
+          ? [RewardsPageActions.loadQuests(), RewardsPageActions.loadContract(), RewardsPageActions.loadBoss({ projectId })]
+          : [RewardsPageActions.loadQuests(), RewardsPageActions.loadContract()]
+      )
+    )
+  );
+
+  loadContract$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RewardsPageActions.loadContract, AuthApiActions.loginSuccess, AuthApiActions.sessionRestored),
+      switchMap(() =>
+        this.rewards.getContractToday().pipe(
+          map((today) => RewardsApiActions.loadContractSuccess({ today })),
+          catchError((err: unknown) =>
+            of(RewardsApiActions.claimFailure({ error: extractHttpErrorMessage(err, 'No se pudo cargar el pacto de hoy.') }))
+          )
+        )
+      )
+    )
+  );
+
+  createContract$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RewardsPageActions.confirmContract),
+      exhaustMap(({ stakeCoins }) =>
+        this.rewards.createContract(stakeCoins).pipe(
+          // Sellar descuenta la apuesta: el saldo nuevo lo informa el servidor.
+          switchMap(({ contract, coinBalance }) => [
+            RewardsApiActions.createContractSuccess({ contract, coinBalance }),
+            RewardsPageActions.loadContract(),
+          ]),
+          catchError((err: unknown) =>
+            of(RewardsApiActions.claimFailure({ error: extractHttpErrorMessage(err, 'No se pudo sellar el pacto.') }))
+          )
+        )
+      )
+    )
+  );
+
+  claimContract$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RewardsPageActions.claimContract),
+      exhaustMap(() =>
+        this.rewards.claimContract().pipe(
+          map((result) => RewardsApiActions.claimContractSuccess({ result })),
+          catchError((err: unknown) =>
+            of(RewardsApiActions.claimFailure({ error: extractHttpErrorMessage(err, 'No se pudo cobrar el pacto.') }))
+          )
+        )
       )
     )
   );
@@ -93,8 +139,15 @@ export class RewardsEffects {
   /** Tras cobrar, el saldo sale de la respuesta; el slice `economy` sigue siendo el único dueño del saldo. */
   syncBalance$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(RewardsApiActions.claimBossSuccess, RewardsApiActions.claimQuestSuccess),
+      ofType(RewardsApiActions.claimBossSuccess, RewardsApiActions.claimQuestSuccess, RewardsApiActions.claimContractSuccess),
       map(({ result }) => EconomyApiActions.balanceChanged({ coinBalance: result.coinBalance }))
+    )
+  );
+
+  syncBalanceOnContract$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RewardsApiActions.createContractSuccess),
+      map(({ coinBalance }) => EconomyApiActions.balanceChanged({ coinBalance }))
     )
   );
 }

@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
-import { ShopCategory } from '../../../../core/models/shop.model';
+import { ShopTab } from '../../../../core/models/shop.model';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
 import { PageHeaderComponent } from '../../../../shared/components/molecules/page-header/page-header.component';
 import { selectCoinBalance } from '../../../economy/state/economy.feature';
-import { CATEGORY_LABELS } from '../../shop.utils';
+import { TAB_LABELS } from '../../shop.utils';
 import { ShopPageActions } from '../../state/shop.actions';
 import {
   selectBackpack,
@@ -22,6 +22,12 @@ import {
   selectShopRows,
   selectSelectedRow,
 } from '../../state/shop.feature';
+import { AvatarEditorComponent } from '../../../avatar/components/avatar-editor/avatar-editor.component';
+import { AvatarPageActions } from '../../../avatar/state/avatar.actions';
+import { selectAvatarConfig } from '../../../avatar/state/avatar.feature';
+import { selectPreviewAvatarLoadout } from '../../../avatar/state/avatar.selectors';
+import { AvatarConfig } from '../../../../core/models/avatar.model';
+import { isAvatarCategory } from '../../shop.utils';
 import { CustomRewardFormComponent } from '../custom-reward-form/custom-reward-form.component';
 import { ShopBackpackComponent } from '../shop-backpack/shop-backpack.component';
 import { ShopItemCardComponent } from '../shop-item-card/shop-item-card.component';
@@ -30,7 +36,7 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
 @Component({
   selector: 'app-shop-page',
   standalone: true,
-  imports: [PageHeaderComponent, AlertComponent, IconComponent, ShopDetailComponent, CustomRewardFormComponent, ShopItemCardComponent, ShopBackpackComponent],
+  imports: [AvatarEditorComponent, PageHeaderComponent, AlertComponent, IconComponent, ShopDetailComponent, CustomRewardFormComponent, ShopItemCardComponent, ShopBackpackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop">
@@ -111,6 +117,14 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
             </section>
 
             <aside class="side">
+              @if (category() === 'AVATAR') {
+                <app-avatar-editor
+                  [config]="avatarConfig()"
+                  [loadout]="previewLoadout()"
+                  [previewNote]="previewNote()"
+                  (change)="updateAvatar($event)"
+                />
+              }
               <app-shop-detail
                 [item]="selected()?.item ?? null"
                 [quantity]="selected()?.quantity ?? 0"
@@ -159,12 +173,12 @@ import { ShopDetailComponent } from '../shop-detail/shop-detail.component';
 export class ShopPageComponent implements OnInit {
   private readonly store = inject(Store);
 
-  protected readonly categories: ShopCategory[] = ['CONSUMABLE', 'PALETTE', 'TITLE', 'CUSTOM'];
-  protected readonly labels = CATEGORY_LABELS;
+  protected readonly categories: ShopTab[] = ['CONSUMABLE', 'PALETTE', 'AVATAR', 'TITLE', 'CUSTOM'];
+  protected readonly labels = TAB_LABELS;
 
   protected readonly rows = toSignal(this.store.select(selectShopRows), { initialValue: [] });
   protected readonly selected = toSignal(this.store.select(selectSelectedRow), { initialValue: null });
-  protected readonly category = toSignal(this.store.select(selectShopCategory), { initialValue: 'CONSUMABLE' as ShopCategory });
+  protected readonly category = toSignal(this.store.select(selectShopCategory), { initialValue: 'CONSUMABLE' as ShopTab });
   protected readonly coinBalance = toSignal(this.store.select(selectCoinBalance), { initialValue: 0 });
   protected readonly loading = toSignal(this.store.select(selectShopLoading), { initialValue: false });
   protected readonly loaded = toSignal(this.store.select(selectShopLoaded), { initialValue: false });
@@ -174,6 +188,14 @@ export class ShopPageComponent implements OnInit {
   protected readonly confirmingDeleteId = toSignal(this.store.select(selectConfirmingDeleteId), { initialValue: null });
   protected readonly createFormOpen = toSignal(this.store.select(selectCreateFormOpen), { initialValue: false });
   protected readonly notice = toSignal(this.store.select(selectNotice), { initialValue: null });
+  protected readonly avatarConfig = toSignal(this.store.select(selectAvatarConfig), { initialValue: { skinTone: 's2', hairStyle: 'h1', hairColor: 'c1', accentKey: 'crimson' } as AvatarConfig });
+  protected readonly previewLoadout = toSignal(this.store.select(selectPreviewAvatarLoadout), {
+    initialValue: { skinTone: 's2', hairStyle: 'h1', hairColor: 'c1', accentKey: 'crimson', headgear: null, eyewear: null, frame: null },
+  });
+  protected readonly previewNote = computed(() => {
+    const row = this.selected();
+    return row && isAvatarCategory(row.item.category) && row.status !== 'EQUIPPED' ? `Vista previa con «${row.item.name}».` : '';
+  });
   protected readonly backpack = toSignal(this.store.select(selectBackpack), { initialValue: [] });
   private readonly selectedId = computed(() => this.selected()?.item.id ?? null);
 
@@ -184,7 +206,10 @@ export class ShopPageComponent implements OnInit {
   enter(): void {
     this.store.dispatch(ShopPageActions.enter());
   }
-  selectCategory(category: ShopCategory): void {
+  updateAvatar(patch: Partial<AvatarConfig>): void {
+    this.store.dispatch(AvatarPageActions.update({ patch }));
+  }
+  selectCategory(category: ShopTab): void {
     this.store.dispatch(ShopPageActions.selectCategory({ category }));
   }
   selectItem(itemId: string): void {

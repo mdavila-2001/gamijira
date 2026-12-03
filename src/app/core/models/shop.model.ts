@@ -1,4 +1,6 @@
-export type ShopCategory = 'CONSUMABLE' | 'PALETTE' | 'TITLE' | 'CUSTOM';
+export type ShopCategory = 'CONSUMABLE' | 'PALETTE' | 'TITLE' | 'CUSTOM' | 'HEADGEAR' | 'EYEWEAR' | 'FRAME';
+/** Las pestañas de la tienda: `AVATAR` junta cabeza, visor y marco. */
+export type ShopTab = 'CONSUMABLE' | 'PALETTE' | 'AVATAR' | 'TITLE' | 'CUSTOM';
 export type ShopScope = 'SYSTEM' | 'USER_CUSTOM';
 
 export interface ShopItem {

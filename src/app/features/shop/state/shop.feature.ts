@@ -1,9 +1,9 @@
 import { createFeature, createReducer, createSelector, on } from '@ngrx/store';
-import { InventoryEntry, ShopCategory, ShopItem } from '../../../core/models/shop.model';
+import { InventoryEntry, ShopCategory, ShopItem, ShopTab } from '../../../core/models/shop.model';
 import { selectXpView } from '../../../core/state/gamification/gamification.selectors';
 import { AuthActions } from '../../auth/state/auth.actions';
 import { selectCoinBalance } from '../../economy/state/economy.feature';
-import { ItemStatus, itemStatus } from '../shop.utils';
+import { ItemStatus, itemStatus, tabIncludes } from '../shop.utils';
 import { ShopApiActions, ShopPageActions } from './shop.actions';
 
 export interface ShopState {
@@ -12,7 +12,7 @@ export interface ShopState {
   loaded: boolean;
   loading: boolean;
   error: string | null;
-  category: ShopCategory;
+  category: ShopTab;
   selectedId: string | null;
   /** Artículo cuya compra espera confirmación en línea. */
   confirmingId: string | null;
@@ -112,6 +112,12 @@ export const shopFeature = createFeature({
       );
     const selectSystemShopItems = createSelector(selectItems, (items) => items.filter((i) => i.scope === 'SYSTEM'));
     const selectCustomRewards = createSelector(selectItems, (items) => items.filter((i) => i.scope === 'USER_CUSTOM'));
+    /** Accesorios del avatar equipados (cabeza, visor, marco): lo que dibuja el avatar encima de su configuración base. */
+    const selectEquippedAccessories = createSelector(selectItems, selectInventory, (items, inventory) =>
+      items
+        .filter((i) => i.scope === 'SYSTEM' && ['HEADGEAR', 'EYEWEAR', 'FRAME'].includes(i.category) && inventory.some((e) => e.itemId === i.id && e.isEquipped))
+        .map((i) => ({ category: i.category, effectKey: i.effectKey }))
+    );
     const selectEquippedPalette = createSelector(selectEquippedItem('PALETTE'), (item) => item?.effectKey ?? null);
     const selectEquippedTitle = createSelector(selectEquippedItem('TITLE'), (item) => item?.name ?? null);
 
@@ -123,7 +129,7 @@ export const shopFeature = createFeature({
       selectXpView,
       (items, inventory, category, coinBalance, xp) =>
         items
-          .filter((item) => item.category === category)
+          .filter((item) => tabIncludes(category, item.category))
           .map((item) => {
             const entry = inventory.find((e) => e.itemId === item.id);
             const quantity = entry?.quantity ?? 0;
@@ -147,7 +153,7 @@ export const shopFeature = createFeature({
         return item && e.quantity > 0 ? [{ item, quantity: e.quantity, equipped: e.isEquipped }] : [];
       })
     );
-    return { selectBackpack, selectSystemShopItems, selectCustomRewards, selectEquippedPalette, selectEquippedTitle, selectRows, selectSelectedRow };
+    return { selectEquippedAccessories, selectBackpack, selectSystemShopItems, selectCustomRewards, selectEquippedPalette, selectEquippedTitle, selectRows, selectSelectedRow };
   },
 });
 
@@ -166,6 +172,7 @@ export const {
   selectSystemShopItems,
   selectCustomRewards,
   selectBackpack,
+  selectEquippedAccessories,
   selectEquippedPalette,
   selectEquippedTitle,
   selectRows: selectShopRows,

@@ -16,8 +16,10 @@ import { PageHeaderComponent } from '../../../../shared/components/molecules/pag
 import { AuthActions } from '../../../auth/state/auth.actions';
 import { selectUser } from '../../../auth/state/auth.feature';
 import { DailyQuestsPanelComponent } from '../../../economy/components/daily-quests-panel/daily-quests-panel.component';
+import { DailyContractPanelComponent } from '../../../economy/components/daily-contract-panel/daily-contract-panel.component';
+import { selectCoinBalance } from '../../../economy/state/economy.feature';
 import { RewardsPageActions } from '../../../economy/state/rewards.actions';
-import { selectClaiming, selectQuests } from '../../../economy/state/rewards.feature';
+import { selectClaiming, selectConfirmingStake, selectContractToday, selectQuests } from '../../../economy/state/rewards.feature';
 import { ActivitiesPageActions } from '../../state/activities.actions';
 import {
   selectAllActivities,
@@ -45,6 +47,7 @@ import { ActivityCardComponent } from '../activity-card/activity-card.component'
     ProgressBarComponent,
     ActivityCardComponent,
     DailyQuestsPanelComponent,
+    DailyContractPanelComponent,
   ],
   templateUrl: './daily-focus.component.html',
   styleUrl: './daily-focus.component.css',
@@ -64,10 +67,27 @@ export class DailyFocusComponent implements OnInit {
   readonly user$ = this.store.select(selectUser);
   readonly quests$ = this.store.select(selectQuests);
   readonly claiming$ = this.store.select(selectClaiming);
+  readonly contractToday$ = this.store.select(selectContractToday);
+  readonly confirmingStake$ = this.store.select(selectConfirmingStake);
+  readonly coinBalance$ = this.store.select(selectCoinBalance);
 
   ngOnInit(): void {
     this.store.dispatch(ActivitiesPageActions.enterDailyFocus());
     this.store.dispatch(RewardsPageActions.loadQuests());
+    this.store.dispatch(RewardsPageActions.loadContract());
+  }
+
+  askContract(stakeCoins: number): void {
+    this.store.dispatch(RewardsPageActions.askContract({ stakeCoins }));
+  }
+  cancelContract(): void {
+    this.store.dispatch(RewardsPageActions.cancelContract());
+  }
+  confirmContract(stakeCoins: number): void {
+    this.store.dispatch(RewardsPageActions.confirmContract({ stakeCoins }));
+  }
+  claimContract(): void {
+    this.store.dispatch(RewardsPageActions.claimContract());
   }
 
   claimQuest(code: QuestCode): void {

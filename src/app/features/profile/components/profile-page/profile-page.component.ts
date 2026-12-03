@@ -3,6 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { selectXpView } from '../../../../core/state/gamification/gamification.selectors';
+import { HeroAvatarComponent } from '../../../../shared/components/atoms/hero-avatar/hero-avatar.component';
+import { selectCurrentAvatarLoadout } from '../../../avatar/state/avatar.selectors';
 import { CompanionAvatarComponent } from '../../../../shared/components/atoms/companion-avatar/companion-avatar.component';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { PageHeaderComponent } from '../../../../shared/components/molecules/page-header/page-header.component';
@@ -24,7 +26,7 @@ import {
 @Component({
   selector: 'app-profile-page',
   standalone: true,
-  imports: [PageHeaderComponent, CompanionAvatarComponent, IconComponent, RouterLink],
+  imports: [PageHeaderComponent, HeroAvatarComponent, CompanionAvatarComponent, IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="profile">
@@ -32,7 +34,10 @@ import {
       <main class="body">
         <div class="grid">
           <aside class="sheet pixel-frame" data-testid="profile-sheet" aria-label="Ficha del personaje">
-            <app-companion-avatar [mood]="mood()" [size]="120" />
+            <div class="avatars">
+              <app-hero-avatar [loadout]="avatar()" [size]="120" [name]="user()?.firstName ?? ''" data-testid="profile-avatar" />
+              <app-companion-avatar [mood]="mood()" [size]="64" />
+            </div>
             @if (user(); as u) {
               <h2 class="name" data-testid="profile-name">{{ u.firstName }} {{ u.paternalSurname }}</h2>
             }
@@ -113,6 +118,7 @@ import {
       .body { padding: var(--space-4) var(--space-5); max-width: var(--content-max-width); width: 100%; }
       .grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
       .sheet { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-4); margin: 2px; background: var(--bg-surface); }
+      .avatars { display: flex; align-items: flex-end; gap: var(--space-3); }
       .name { margin: 0; font-size: var(--text-lg); font-weight: 600; color: var(--text-primary); text-align: center; }
       .title { margin: 0; font-size: var(--text-sm); color: var(--accent-text); }
       .facts { width: 100%; margin: 0; }
@@ -160,6 +166,7 @@ export class ProfilePageComponent implements OnInit {
   protected readonly xp = toSignal(this.store.select(selectXpView), { initialValue: null });
   protected readonly coins = toSignal(this.store.select(selectCoinBalance), { initialValue: 0 });
   protected readonly title = toSignal(this.store.select(selectEquippedTitle), { initialValue: null });
+  protected readonly avatar = toSignal(this.store.select(selectCurrentAvatarLoadout), { initialValue: null });
   protected readonly mood = toSignal(this.store.select(selectCompanionMood), { initialValue: 'CALM' as const });
   protected readonly masteries = toSignal(this.store.select(selectMasteries), { initialValue: [] });
   protected readonly ledger = toSignal(this.store.select(selectWalletLedger), { initialValue: [] });

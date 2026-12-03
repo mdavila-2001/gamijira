@@ -4,6 +4,8 @@ export type CoinTransactionType =
   | 'EARN_BOSS'
   | 'EARN_FOCUS'
   | 'SPEND_SHOP'
+  | 'CONTRACT_STAKE'
+  | 'CONTRACT_PAYOUT'
   | 'ADMIN_ADJUST';
 
 export interface WalletMovement {
