@@ -49,6 +49,31 @@ describe('ProjectsHubComponent', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsPageActions.enter());
   });
 
+  it('Given a search query, When it changes, Then filteredProjects$ re-emits only the matching projects (regresión: antes no reaccionaba)', () => {
+    const list = [
+      { id: '1', name: 'Alfa Robot', description: null },
+      { id: '2', name: 'Beta Huerto', description: 'jardín' },
+    ];
+    storeMock.select.mockReturnValue(of(list));
+    const local = TestBed.createComponent(ProjectsHubComponent).componentInstance;
+    const seen: string[][] = [];
+    local.filteredProjects$.subscribe((p) => seen.push(p.map((x) => x.name)));
+    TestBed.tick();
+    expect(seen.at(-1)).toEqual(['Alfa Robot', 'Beta Huerto']);
+
+    local.searchQuery.set('huerto');
+    TestBed.tick();
+    expect(seen.at(-1)).toEqual(['Beta Huerto']);
+
+    local.searchQuery.set('JARDÍN'); // también busca en la descripción, sin distinguir mayúsculas
+    TestBed.tick();
+    expect(seen.at(-1)).toEqual(['Beta Huerto']);
+
+    local.searchQuery.set('');
+    TestBed.tick();
+    expect(seen.at(-1)).toHaveLength(2);
+  });
+
   it('Given openCreateModal call, Then isModalOpen is true', () => {
     component.openCreateModal();
     expect(component.isModalOpen()).toBe(true);

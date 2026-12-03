@@ -32,7 +32,7 @@ Plataforma SaaS gamificada para organizar y cumplir actividades individuales y e
 - `yarn start` — Inicia el servidor de desarrollo con proxy hacia el backend.
 - `yarn build` — Compila el bundle de producción en `dist/gamijira`.
 - `yarn test --watch=false` — Ejecuta la suite completa de pruebas unitarias con Vitest (`208` tests en `56` suites).
-- `yarn e2e` — Pruebas end to end con Playwright (2 recorridos: flujo completo y tablero kanban).
+- `yarn e2e` — Pruebas end to end con Playwright (47 pruebas: auth, proyectos y roles, actividades y economía, tienda, enfoque, perfil, reportes y admin, más una aventura completa).
 
 ## Integración continua
 
@@ -42,7 +42,7 @@ Los recorridos Playwright (`yarn e2e`) **no** corren en CI: necesitan el reposit
 
 ## Prueba end to end (Playwright)
 
-`yarn e2e` ejecuta dos recorridos en un navegador real. `e2e/kanban.e2e.ts` comprueba el tablero (arrastrar entre estados, selector accesible, completar con XP, bloqueo de tareas completadas y que una tarea en revisión cuente en el reporte). `e2e/flujo-completo.e2e.ts` recorre la aplicación: registro e inicio de sesión con correo, crear/editar/archivar proyecto, vincular miembros, crear actividades (única, diaria y semanal), pestaña Programación, completar actividades como dueño y miembro, administración global (estadísticas, usuarios, actividades, reglas) y reportes (gráficos, tablas densas y XP total sin multiplicar por miembros). Guarda capturas en `e2e/screenshots/`.
+`yarn e2e` ejecuta en un navegador real, contra el backend y Postgres reales, estos archivos de `e2e/`: `01-auth` (validaciones, duplicados, guardas de ruta, sesión), `02-proyectos-y-roles` (crear/editar/archivar, filtro, vistas, permisos de dueño/miembro/visor), `03-actividades-y-economia` (crear, completar, anti-farming, doble completado 409, tablero, misiones, pacto, Boss), `04-tienda-avatar-enfoque` (compra, nivel y saldo insuficientes, equipar, avatar, recompensas propias y su aislamiento, enfoque, día de descanso, Kibo y campamento), `05-perfil-reportes-admin` (ficha y libro, reportes, descanso excusado, avatares de miembros, administración) y `aventura-completa` (un recorrido de punta a punta). Cada prueba crea sus propios usuarios y comprueba, donde aplica, que `SUM(libro) = saldo`. Antes de correr se cargan los datos demo (`e2e/global-setup.ts` ejecuta `scripts/seed-demo.mjs`; la base necesita la extensión `pgcrypto`). `../gamijira_backend/scripts/e2e-db.mjs` ofrece atajos que la interfaz no da a propósito (dar monedas, subir de nivel, envejecer tareas, registrar un descanso pasado). Guarda capturas en `e2e/screenshots/`.
 
 - Usa la base definida en `../gamijira_backend/.env` y **crea datos de prueba** (usuarios `e2e_*@test.local`). Al terminar, `e2e/global-teardown.ts` los borra con `../gamijira_backend/scripts/cleanup-e2e.mjs`.
 - Levanta el backend y el frontend por su cuenta (o reutiliza los que ya estén arriba) en los puertos `3001` y `4201`, para no chocar con otros servicios en `3000`/`4200`. Se pueden cambiar con `E2E_API_PORT` y `E2E_WEB_PORT`.

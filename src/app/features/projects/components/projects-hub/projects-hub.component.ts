@@ -6,14 +6,15 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs';
+import { combineLatest, map } from 'rxjs';
 import { CreateProjectPayload, Project } from '../../../../core/models/project.model';
 import { ProjectsViewMode, UiActions } from '../../../../core/state/ui/ui.actions';
+import { selectProjectsViewMode } from '../../../../core/state/ui/ui.feature';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
@@ -67,11 +68,13 @@ export class ProjectsHubComponent implements OnInit {
   readonly isModalOpen = signal(false);
   readonly editingProject = signal<Project | null>(null);
   readonly searchQuery = signal('');
-  readonly viewMode = signal<ProjectsViewMode>('list');
+  // La vista viene del store (que la guarda en localStorage): una señal local volvía a 'list' en cada recarga.
+  readonly viewMode = toSignal(this.store.select(selectProjectsViewMode), { initialValue: 'list' as ProjectsViewMode });
 
-  readonly filteredProjects$ = this.projects$.pipe(
-    map((projects) => {
-      const q = this.searchQuery().trim().toLowerCase();
+  // Se combina con la señal: leerla dentro de un `map` sobre projects$ no recalcula al escribir en el filtro.
+  readonly filteredProjects$ = combineLatest([this.projects$, toObservable(this.searchQuery)]).pipe(
+    map(([projects, query]) => {
+      const q = query.trim().toLowerCase();
       if (!q) return projects;
       return projects.filter(
         (p) =>
@@ -98,7 +101,6 @@ export class ProjectsHubComponent implements OnInit {
   }
 
   setViewMode(mode: ProjectsViewMode): void {
-    this.viewMode.set(mode);
     this.store.dispatch(UiActions.setProjectsViewMode({ mode }));
   }
 
