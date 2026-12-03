@@ -22,6 +22,7 @@ describe('Reports Selectors', () => {
         inProgressTasks: 5,
         pendingTasks: 10,
         completionPercentage: 50,
+        restExcusedTasks: 0,
         totalXpGenerated: 500,
         activeMembersCount: 3,
       };

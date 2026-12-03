@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HeroAvatarComponent } from '../../../../shared/components/atoms/hero-avatar/hero-avatar.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -52,6 +53,7 @@ import { MemberBarChartComponent } from '../member-bar-chart/member-bar-chart.co
     PageHeaderComponent,
     ButtonComponent,
     IconComponent,
+    HeroAvatarComponent,
     SpinnerComponent,
     AlertComponent,
     KpiStatCardComponent,
