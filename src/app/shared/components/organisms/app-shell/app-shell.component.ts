@@ -9,6 +9,7 @@ import {
 } from '../../../../core/state/ui/ui.feature';
 import { AuthActions } from '../../../../features/auth/state/auth.actions';
 import { selectXpView } from '../../../../core/state/gamification/gamification.selectors';
+import { selectCurrentAvatarLoadout } from '../../../../features/avatar/state/avatar.selectors';
 import { selectActiveFocusId, selectCompanionMessage, selectCompanionMood } from '../../../../features/companion/state/companion.feature';
 import { FocusPageActions } from '../../../../features/focus/state/focus.actions';
 import { selectEquippedTitle } from '../../../../features/shop/state/shop.feature';
@@ -30,6 +31,7 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
         [mobileOpen]="(mobileOpen$ | async) ?? false"
         [xp]="xpView$ | async"
         [equippedTitle]="equippedTitle$ | async"
+        [avatar]="avatar$ | async"
         [companionMood]="(companionMood$ | async) ?? 'CALM'"
         [companionMessage]="(companionMessage$ | async) ?? ''"
         [activeFocusId]="activeFocusId$ | async"
@@ -74,6 +76,7 @@ export class AppShellComponent implements OnInit {
   readonly companionMood$ = this.store.select(selectCompanionMood);
   readonly companionMessage$ = this.store.select(selectCompanionMessage);
   readonly activeFocusId$ = this.store.select(selectActiveFocusId);
+  readonly avatar$ = this.store.select(selectCurrentAvatarLoadout);
   readonly equippedTitle$ = this.store.select(selectEquippedTitle);
   readonly xpView$ = this.store.select(selectXpView);
   readonly coinBalance$ = this.store.select(selectCoinBalance);

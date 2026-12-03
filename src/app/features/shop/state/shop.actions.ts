@@ -1,11 +1,11 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { InventoryEntry, PurchaseResult, ShopCategory, ShopItem, ShopSnapshot } from '../../../core/models/shop.model';
+import { InventoryEntry, PurchaseResult, ShopItem, ShopSnapshot, ShopTab } from '../../../core/models/shop.model';
 
 export const ShopPageActions = createActionGroup({
   source: 'Shop Page',
   events: {
     Enter: emptyProps(),
-    'Select Category': props<{ category: ShopCategory }>(),
+    'Select Category': props<{ category: ShopTab }>(),
     'Select Item': props<{ itemId: string }>(),
     /** Primer clic de "Comprar": pide confirmar en línea. */
     'Ask Purchase': props<{ itemId: string }>(),

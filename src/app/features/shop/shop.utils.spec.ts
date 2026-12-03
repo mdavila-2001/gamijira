@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { itemStatus, validateCustomReward } from './shop.utils';
+import { isAvatarCategory, itemStatus, tabIncludes, validateCustomReward } from './shop.utils';
 
 describe('itemStatus', () => {
   const palette = { category: 'PALETTE' as const, price: 200, minLevel: 2, maxStock: 1 };
@@ -51,5 +51,29 @@ describe('validateCustomReward', () => {
   it('los bordes exactos pasan', () => {
     expect(validateCustomReward({ title: 'abc', price: 20 })).toBeNull();
     expect(validateCustomReward({ title: 'x'.repeat(80), price: 5000 })).toBeNull();
+  });
+});
+
+describe('pestañas de la tienda', () => {
+  it('la pestaña Avatar agrupa cabeza, visor y marco', () => {
+    for (const c of ['HEADGEAR', 'EYEWEAR', 'FRAME'] as const) {
+      expect(isAvatarCategory(c)).toBe(true);
+      expect(tabIncludes('AVATAR', c)).toBe(true);
+    }
+  });
+  it('las demás categorías no son de avatar y las pestañas simples coinciden con su categoría', () => {
+    expect(isAvatarCategory('PALETTE')).toBe(false);
+    expect(tabIncludes('AVATAR', 'PALETTE')).toBe(false);
+    expect(tabIncludes('PALETTE', 'PALETTE')).toBe(true);
+    expect(tabIncludes('PALETTE', 'HEADGEAR')).toBe(false);
+    expect(tabIncludes('CUSTOM', 'CUSTOM')).toBe(true);
+  });
+  it('un accesorio se compra como un cosmético: único y con nivel y saldo', () => {
+    const hat = { category: 'HEADGEAR' as const, price: 180, minLevel: 2, maxStock: 1 };
+    const base = { quantity: 0, equipped: false, coinBalance: 500, level: 2 };
+    expect(itemStatus({ item: hat, ...base })).toBe('AVAILABLE');
+    expect(itemStatus({ item: hat, ...base, level: 1 })).toBe('LOCKED');
+    expect(itemStatus({ item: hat, ...base, quantity: 1 })).toBe('OWNED');
+    expect(itemStatus({ item: hat, ...base, quantity: 1, equipped: true })).toBe('EQUIPPED');
   });
 });

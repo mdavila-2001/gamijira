@@ -12,6 +12,7 @@ import { User } from '../../../../core/models/user.model';
 import { ButtonComponent } from '../../atoms/button/button.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { XpView } from '../../../../core/state/gamification/gamification.selectors';
+import { AvatarLoadout } from '../../../../core/models/avatar.model';
 import { CompanionMood } from '../../../../core/models/companion.model';
 import { CompanionPanelComponent } from '../../molecules/companion-panel/companion-panel.component';
 import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.component';
@@ -244,6 +245,7 @@ import { XpProgressComponent } from '../../molecules/xp-progress/xp-progress.com
             [progress]="xp?.progress ?? emptyProgress"
             [coinBalance]="coinBalance"
             [titleLabel]="equippedTitle"
+            [avatar]="avatar"
           />
         } @else if (user && isSuperAdmin && !collapsed) {
           <div class="admin-identity">
@@ -277,6 +279,7 @@ export class SidebarComponent {
   @Input() collapsed = false;
   @Input() mobileOpen = false;
   @Input() equippedTitle: string | null = null;
+  @Input() avatar: AvatarLoadout | null = null;
   @Input() companionMood: CompanionMood = 'CALM';
   @Input() companionMessage = '';
   @Input() activeFocusId: string | null = null;

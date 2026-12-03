@@ -16,6 +16,8 @@ const BASE_LABELS: Readonly<Record<CoinTransactionType, string>> = {
   EARN_BOSS: 'Cofre del Boss',
   EARN_FOCUS: 'Enfoque completado',
   SPEND_SHOP: 'Compra en la tienda',
+  CONTRACT_STAKE: 'Apuesta del pacto de enfoque',
+  CONTRACT_PAYOUT: 'Pago del pacto de enfoque',
   ADMIN_ADJUST: 'Ajuste del administrador',
 };
 

@@ -2,18 +2,24 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { User } from '../../../../core/models/user.model';
 import { XpProgress } from '../../../../core/state/gamification/gamification.selectors';
+import { AvatarLoadout } from '../../../../core/models/avatar.model';
+import { HeroAvatarComponent } from '../../atoms/hero-avatar/hero-avatar.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../atoms/progress-bar/progress-bar.component';
 
 @Component({
   selector: 'app-xp-progress',
   standalone: true,
-  imports: [CommonModule, IconComponent, ProgressBarComponent],
+  imports: [CommonModule, IconComponent, ProgressBarComponent, HeroAvatarComponent],
   template: `
     @if (user) {
       <div class="xp-progress-block user-stats" [class.collapsed]="collapsed">
         <div class="xp-user-row">
-          <span class="level-badge num" [title]="'Nivel ' + level">{{ level }}</span>
+          @if (avatar) {
+            <app-hero-avatar [loadout]="avatar" [size]="32" [name]="fullName" data-testid="sidebar-avatar" />
+          } @else {
+            <span class="level-badge num" [title]="'Nivel ' + level">{{ level }}</span>
+          }
           @if (!collapsed) {
             <div class="xp-user-info">
               <span class="xp-user-name truncate">{{ fullName }}</span>
@@ -155,6 +161,7 @@ export class XpProgressComponent {
   @Input() level = 1;
   @Input() progress: XpProgress = { currentFloorXp: 0, nextLevelXp: 100, percentage: 0 };
   @Input() titleLabel: string | null = null;
+  @Input() avatar: AvatarLoadout | null = null;
   @Input() coinBalance = 0;
 
   get fullName(): string {

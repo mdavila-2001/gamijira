@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BossView, QuestView } from '../../../core/models/rewards.model';
+import { ContractToday } from '../../../core/models/contract.model';
 import { AuthActions } from '../../auth/state/auth.actions';
 import { RewardsApiActions, RewardsPageActions } from './rewards.actions';
-import { initialRewardsState, rewardsFeature, selectBossHpPercent, selectClaimableQuestCount } from './rewards.feature';
+import { initialRewardsState, rewardsFeature, selectBossHpPercent, selectCanClaimContract, selectClaimableQuestCount } from './rewards.feature';
 
 describe('rewardsFeature', () => {
   const reduce = rewardsFeature.reducer;
@@ -87,5 +88,44 @@ describe('rewardsFeature', () => {
 
   it('selectClaimableQuestCount cuenta solo las listas para cobrar', () => {
     expect(selectClaimableQuestCount.projector([quest(), quest({ claimable: false }), quest({ claimable: true })])).toBe(2);
+  });
+
+  describe('pacto de enfoque', () => {
+    const today = (over: Partial<ContractToday['contract'] & object> | null = null): ContractToday => ({
+      targetCompletions: 3,
+      stakes: [{ stakeCoins: 40, payoutCoins: 60 }],
+      contract: over === null ? null : { id: 'c', stakeCoins: 40, payoutCoins: 60, targetCompletions: 3, progress: 3, status: 'ACTIVE', claimable: true, ...over },
+    });
+
+    it('guarda el pacto de hoy; pedir una apuesta espera la confirmación y se puede cancelar', () => {
+      let s = reduce(initialRewardsState, RewardsApiActions.loadContractSuccess({ today: today() }));
+      expect(s.contractToday?.contract).toBeNull();
+      s = reduce(s, RewardsPageActions.askContract({ stakeCoins: 40 }));
+      expect(s.confirmingStake).toBe(40);
+      expect(reduce(s, RewardsPageActions.cancelContract()).confirmingStake).toBeNull();
+    });
+    it('confirmar bloquea y al sellar guarda el pacto y limpia la confirmación', () => {
+      let s = reduce(reduce(initialRewardsState, RewardsApiActions.loadContractSuccess({ today: today() })), RewardsPageActions.askContract({ stakeCoins: 40 }));
+      s = reduce(s, RewardsPageActions.confirmContract({ stakeCoins: 40 }));
+      expect(s.claiming).toBe('contract');
+      const sealed = today({ progress: 0, claimable: false }).contract!;
+      s = reduce(s, RewardsApiActions.createContractSuccess({ contract: sealed, coinBalance: 60 }));
+      expect(s).toMatchObject({ claiming: null, confirmingStake: null, contractToday: { contract: { id: 'c', progress: 0 } } });
+    });
+    it('reclamar marca el pacto como ganado y ya no es reclamable', () => {
+      let s = reduce(initialRewardsState, RewardsApiActions.loadContractSuccess({ today: today({}) }));
+      expect(selectCanClaimContract({ rewards: s })).toBe(true);
+      s = reduce(reduce(s, RewardsPageActions.claimContract()), RewardsApiActions.claimContractSuccess({ result: { coinsEarned: 60, coinBalance: 120 } }));
+      expect(s.contractToday?.contract).toMatchObject({ status: 'WON', claimable: false });
+      expect(selectCanClaimContract({ rewards: s })).toBe(false);
+    });
+    it('un rechazo (409) libera el bloqueo y la confirmación', () => {
+      const s = reduce(reduce(initialRewardsState, RewardsPageActions.askContract({ stakeCoins: 40 })), RewardsApiActions.claimFailure({ error: 'Ya tienes un pacto para hoy. Mañana puedes sellar otro.' }));
+      expect(s).toMatchObject({ claiming: null, confirmingStake: null, error: 'Ya tienes un pacto para hoy. Mañana puedes sellar otro.' });
+    });
+    it('selectCanClaimContract es falso sin datos o sin pacto', () => {
+      expect(selectCanClaimContract({ rewards: initialRewardsState })).toBe(false);
+      expect(selectCanClaimContract({ rewards: { ...initialRewardsState, contractToday: today() } })).toBe(false);
+    });
   });
 });
