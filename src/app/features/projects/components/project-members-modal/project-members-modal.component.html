@@ -73,10 +73,18 @@
         @for (m of members; track m.id) {
           <div class="user-row">
             <div class="user-row-info">
-              <app-avatar
-                [name]="m.user ? m.user.firstName + ' ' + m.user.paternalSurname : m.userId"
-                size="md"
-              />
+              @if (m.user?.avatarLoadout; as loadout) {
+                <app-hero-avatar
+                  [loadout]="loadout"
+                  [size]="32"
+                  [name]="m.user ? m.user.firstName + ' ' + m.user.paternalSurname : m.userId"
+                />
+              } @else {
+                <app-avatar
+                  [name]="m.user ? m.user.firstName + ' ' + m.user.paternalSurname : m.userId"
+                  size="md"
+                />
+              }
               <div class="user-meta">
                 <span class="user-fullname">
                   {{ m.user ? m.user.firstName + ' ' + m.user.paternalSurname : m.userId }}

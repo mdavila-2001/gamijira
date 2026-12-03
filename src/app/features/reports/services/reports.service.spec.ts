@@ -24,6 +24,7 @@ describe('ReportsService', () => {
     pendingTasks: 10,
     inProgressTasks: 5,
     completionPercentage: 50,
+    restExcusedTasks: 0,
     totalXpGenerated: 750,
     activeMembersCount: 4,
   };

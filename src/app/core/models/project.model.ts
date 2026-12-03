@@ -1,3 +1,4 @@
+import type { AvatarLoadout } from './avatar.model';
 export type ProjectRole = 'OWNER' | 'MEMBER' | 'VIEWER';
 
 export interface ProjectMember {
@@ -12,6 +13,7 @@ export interface ProjectMember {
     email: string;
     firstName: string;
     paternalSurname: string;
+    avatarLoadout?: AvatarLoadout;
   };
 }
 

@@ -13,6 +13,7 @@ import {
   ProjectRole,
   UserSearchItem,
 } from '../../../../core/models/project.model';
+import { HeroAvatarComponent } from '../../../../shared/components/atoms/hero-avatar/hero-avatar.component';
 import { AvatarComponent } from '../../../../shared/components/atoms/avatar/avatar.component';
 import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
@@ -28,6 +29,7 @@ import { ModalComponent } from '../../../../shared/components/organisms/modal/mo
     ModalComponent,
     ButtonComponent,
     BadgeComponent,
+    HeroAvatarComponent,
     AvatarComponent,
     AlertComponent,
   ],

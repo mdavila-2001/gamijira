@@ -56,6 +56,7 @@ describe('ReportsEffects', () => {
     pendingTasks: 5,
     inProgressTasks: 5,
     completionPercentage: 50,
+    restExcusedTasks: 0,
     totalXpGenerated: 500,
     activeMembersCount: 2,
   };

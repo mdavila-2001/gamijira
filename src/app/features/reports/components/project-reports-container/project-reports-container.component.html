@@ -87,6 +87,12 @@
             subtitle="Miembros vinculados"
           ></app-kpi-stat-card>
         </section>
+        @if (summary.restExcusedTasks > 0) {
+          <p class="rest-note" data-testid="rest-excused-note">
+            <app-icon name="moon" [size]="14" />
+            {{ summary.restExcusedTasks === 1 ? '1 tarea excusada' : summary.restExcusedTasks + ' tareas excusadas' }} por día de descanso: no cuentan como pendientes ni bajan el cumplimiento.
+          </p>
+        }
       }
 
       <section class="charts-top-grid">
@@ -137,7 +143,14 @@
                   <tbody>
                     @for (m of members; track m.userId) {
                       <tr>
-                        <td class="cell-primary">{{ m.fullName }} <span class="cell-sub">&#64;{{ m.username }}</span></td>
+                        <td class="cell-primary">
+                          <span class="member-cell">
+                            @if (m.avatarLoadout; as loadout) {
+                              <app-hero-avatar [loadout]="loadout" [size]="32" [name]="m.fullName" />
+                            }
+                            <span>{{ m.fullName }} <span class="cell-sub">&#64;{{ m.username }}</span></span>
+                          </span>
+                        </td>
                         <td class="col-num">{{ m.assignedTasksCount }}</td>
                         <td class="col-num">{{ m.completedTasksCount }}</td>
                         <td class="col-num">{{ m.completionPercentage }}%</td>

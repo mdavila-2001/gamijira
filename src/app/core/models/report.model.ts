@@ -1,3 +1,5 @@
+import type { AvatarLoadout } from './avatar.model';
+
 export interface ProjectSummary {
   projectId: string;
   totalActivities: number;
@@ -5,6 +7,7 @@ export interface ProjectSummary {
   pendingTasks: number;
   inProgressTasks: number;
   completionPercentage: number;
+  restExcusedTasks: number;
   totalXpGenerated: number;
   activeMembersCount: number;
 }
@@ -32,6 +35,7 @@ export interface MemberContribution {
   completedTasksCount: number;
   completionPercentage: number;
   totalXpContributed: number;
+  avatarLoadout?: AvatarLoadout;
 }
 
 export interface ActivityProgress {

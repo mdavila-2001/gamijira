@@ -39,6 +39,24 @@ describe('ProjectMembersModalComponent', () => {
 
     expect(removedId).toBe('user-42');
   });
+  describe('avatares', () => {
+    const loadout = { skinTone: 's2', hairStyle: 'h1', hairColor: 'c1', accentKey: 'crimson', headgear: null, eyewear: 'tactical', frame: null } as const;
+    const user = (id: string, avatarLoadout?: typeof loadout) => ({
+      id, username: id, email: `${id}@x.test`, firstName: id, paternalSurname: 'Test', ...(avatarLoadout ? { avatarLoadout } : {}),
+    });
+
+    it('Given a member with avatarLoadout, Then renders the layered avatar; without it, falls back to initials', () => {
+      fixture.componentRef.setInput('members', [
+        { id: 'm1', projectId: 'p', userId: 'ana', role: 'OWNER', joinedAt: '2026-11-16', user: user('ana', loadout) },
+        { id: 'm2', projectId: 'p', userId: 'beto', role: 'MEMBER', joinedAt: '2026-11-16', user: user('beto') },
+      ] as ProjectMember[]);
+      fixture.detectChanges();
+
+      expect(document.body.querySelectorAll('app-hero-avatar')).toHaveLength(1);
+      expect(document.body.querySelectorAll('.members-list app-avatar')).toHaveLength(1);
+    });
+  });
+
   describe('permisos', () => {
     const members: ProjectMember[] = [
       { id: 'm1', projectId: 'p', userId: 'ana', role: 'OWNER', joinedAt: '2026-11-16' },
