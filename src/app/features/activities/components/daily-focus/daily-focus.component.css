@@ -153,3 +153,13 @@
     grid-column: 1 / -1;
   }
 }
+
+.ahead-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}

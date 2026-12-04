@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { ActivityItem, LogStatus } from '../../../../core/models/activity.model';
 import { AvatarComponent } from '../../../../shared/components/atoms/avatar/avatar.component';
+import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { displayedXp } from '../../utils/xp-display.util';
 
 export interface KanbanMoveEvent {
@@ -27,7 +28,7 @@ const normalizeColumnStatus = (status: LogStatus): LogStatus =>
 @Component({
   selector: 'app-kanban-board',
   standalone: true,
-  imports: [AvatarComponent],
+  imports: [AvatarComponent, IconComponent],
   templateUrl: './kanban-board.component.html',
   styleUrl: './kanban-board.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,8 +36,10 @@ const normalizeColumnStatus = (status: LogStatus): LogStatus =>
 export class KanbanBoardComponent {
   readonly activities = input.required<ActivityItem[]>();
   readonly canMove = input<(activity: ActivityItem) => boolean>(() => true);
+  readonly canEdit = input<boolean>(false);
   readonly busyIds = input<string[]>([]);
   readonly move = output<KanbanMoveEvent>();
+  readonly edit = output<ActivityItem>();
 
   readonly columns = KANBAN_COLUMNS;
   readonly draggingId = signal<string | null>(null);
@@ -107,5 +110,12 @@ export class KanbanBoardComponent {
     const target = select.value as LogStatus;
     select.value = '';
     if (target) this.requestMove(activity, target);
+  }
+
+  onEditClick(event: Event, activity: ActivityItem): void {
+    event.stopPropagation();
+    if (this.canEdit()) {
+      this.edit.emit(activity);
+    }
   }
 }

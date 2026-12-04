@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { CreateActivityPayload } from '../../../../core/models/activity.model';
+import {
+  CreateActivityPayload,
+  UpdateActivityPayload,
+} from '../../../../core/models/activity.model';
 import { ActivityDrawerComponent } from './activity-drawer.component';
 
 describe('ActivityDrawerComponent', () => {
@@ -121,6 +124,51 @@ describe('ActivityDrawerComponent', () => {
         days: [1, 3, 5],
       },
       assignedTo: null,
+    });
+  });
+
+  it('Given activity input, When opened in edit mode and submitted, Then pre-fills form and emits updateActivity', () => {
+    let emittedUpdate: { activityId: string; payload: UpdateActivityPayload } | null = null;
+    let emittedCreate = false;
+    component.updateActivity.subscribe((e) => (emittedUpdate = e));
+    component.submitActivity.subscribe(() => (emittedCreate = true));
+
+    fixture.componentRef.setInput('isOpen', false);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('activity', {
+      activityId: 'act-edit-1',
+      projectId: 'proj-999',
+      title: 'Original Title',
+      description: 'Original Desc',
+      activityType: 'RECURRING',
+      recurrencePattern: { freq: 'WEEKLY', days: [2, 4] },
+      dueDate: null,
+      xpReward: 75,
+      assignedTo: 'user-7',
+    });
+    fixture.componentRef.setInput('isOpen', true);
+    fixture.detectChanges();
+
+    expect(component.isEditMode).toBe(true);
+    expect(component.activityForm.get('title')?.value).toBe('Original Title');
+    expect(component.selectedDays).toEqual([2, 4]);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Editar Actividad');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Guardar Cambios');
+
+    component.activityForm.patchValue({ title: 'Updated Title' });
+    component.onSubmit();
+
+    expect(emittedCreate).toBe(false);
+    expect(emittedUpdate).toEqual({
+      activityId: 'act-edit-1',
+      payload: {
+        title: 'Updated Title',
+        description: 'Original Desc',
+        activityType: 'RECURRING',
+        recurrencePattern: { freq: 'WEEKLY', days: [2, 4] },
+        dueDate: null,
+        assignedTo: 'user-7',
+      },
     });
   });
 });

@@ -10,6 +10,7 @@ import {
   CreateActivityPayload,
   MovableStatus,
   ProjectActivityItem,
+  UpdateActivityPayload,
 } from '../../../core/models/activity.model';
 
 @Injectable({
@@ -62,6 +63,40 @@ export class ActivitiesService {
             ...rest,
             activityId: id ?? '',
             projectId: res.projectId ?? payload.projectId,
+            executionDate:
+              res.executionDate ??
+              payload.dueDate ??
+              todayUtc(),
+            status: res.status ?? 'PENDING',
+            xpEarned: res.xpEarned ?? 0,
+          };
+        })
+      );
+  }
+
+  updateActivity(
+    projectId: string,
+    activityId: string,
+    payload: UpdateActivityPayload
+  ): Observable<ActivityItem> {
+    return this.http
+      .patch<ActivityItem & { id?: string }>(
+        `${this.baseUrl}/projects/${projectId}/activities/${activityId}`,
+        payload
+      )
+      .pipe(
+        map((res) => {
+          if (res.activityId) {
+            return {
+              ...res,
+              projectId: res.projectId ?? projectId,
+            };
+          }
+          const { id, ...rest } = res;
+          return {
+            ...rest,
+            activityId: id ?? activityId,
+            projectId: res.projectId ?? projectId,
             executionDate:
               res.executionDate ??
               payload.dueDate ??

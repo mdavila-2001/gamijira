@@ -146,7 +146,7 @@ export async function openProject(page: Page, name: string): Promise<void> {
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/activities$/);
 }
 
-/** Completa desde la interfaz una actividad de la pestaña "Hoy" y devuelve la respuesta del servidor. */
+/** Completa desde la interfaz una actividad de la pestaña "Todas" y devuelve la respuesta del servidor. */
 export async function uiComplete(page: Page, title: string) {
   const card = page.locator('app-activity-card', { hasText: title });
   const [response] = await Promise.all([

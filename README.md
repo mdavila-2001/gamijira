@@ -58,6 +58,10 @@ El `AppShell` (sidebar + header contextual) muestra una navegación distinta seg
 
 En el workspace de un proyecto, la pestaña **Tablero** (`data-testid="tab-board"`) muestra una columna por estado: Pendiente, En progreso, En revisión y Completada. Cada tarjeta se mueve arrastrándola o con un selector accesible (`kanban-move-select`) y el cambio se guarda en el servidor (`PATCH .../status`). Soltar una tarjeta en Completada la completa y otorga XP; las completadas quedan bloqueadas (no se pueden arrastrar). Una tarjeta queda bloqueada, sin arrastre ni selector, cuando el usuario no puede moverla: rol `VIEWER`, o actividad asignada a otra persona sin ser el dueño del proyecto.
 
+## Ver y adelantar tareas de días siguientes
+
+"Mis Tareas del Día" y el workspace del proyecto (lista y tablero) tienen una tira de días (`app-day-strip`, `data-testid="day-strip"`): Hoy, Mañana y hasta 7 días por delante. Al elegir un día se cargan sus ocurrencias, y completarlas o moverlas en el tablero usa esa fecha. Una tarea adelantada da su XP y monedas en el momento y cuenta para la racha de hoy; el backend rechaza fechas más lejanas o en las que la actividad no está programada. En el workspace, el filtro que antes se llamaba "Hoy" ahora se llama "Todas", porque muestra todas las tareas del día elegido.
+
 ## Administración (`/admin/*`)
 
 Exclusiva para usuarios `SUPER_ADMIN` (`adminGuard`; `nonAdminGuard` separa las rutas de jugador). Sus cuatro secciones operan como rutas hijas bajo el `AppShell` con estado en NgRx (`features/admin/state`):

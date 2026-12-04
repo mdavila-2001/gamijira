@@ -11,6 +11,7 @@ import { AvatarComponent } from '../../../../shared/components/atoms/avatar/avat
 import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { CheckboxComponent } from '../../../../shared/components/atoms/checkbox/checkbox.component';
+import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { displayedXp } from '../../utils/xp-display.util';
 
 @Component({
@@ -22,6 +23,7 @@ import { displayedXp } from '../../utils/xp-display.util';
     BadgeComponent,
     AvatarComponent,
     ButtonComponent,
+    IconComponent,
   ],
   templateUrl: './activity-card.component.html',
   styleUrl: './activity-card.component.css',
@@ -31,7 +33,9 @@ export class ActivityCardComponent {
   @Input({ required: true }) activity!: ActivityItem;
   @Input() isCompleting = false;
   @Input() canComplete = true;
+  @Input() canEdit = false;
   @Output() complete = new EventEmitter<string>();
+  @Output() edit = new EventEmitter<ActivityItem>();
 
   get xp(): number {
     return displayedXp(this.activity);
@@ -54,6 +58,12 @@ export class ActivityCardComponent {
   onCompleteClick(): void {
     if (!this.isCompleted && !this.isCompleting && this.canComplete) {
       this.complete.emit(this.activity.activityId);
+    }
+  }
+
+  onEditClick(): void {
+    if (this.canEdit) {
+      this.edit.emit(this.activity);
     }
   }
 }

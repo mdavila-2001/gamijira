@@ -76,4 +76,24 @@ describe('KanbanBoardComponent', () => {
     const { fixture } = setup([activity('a', 'PENDING')]);
     expect(fixture.nativeElement.querySelectorAll('.column').length).toBe(4);
   });
+
+  it('emits edit when canEdit is true and card edit button is clicked', () => {
+    const item = activity('a', 'PENDING');
+    const { fixture } = setup([item]);
+    const edits: ActivityItem[] = [];
+    fixture.componentInstance.edit.subscribe((a) => edits.push(a));
+
+    expect(fixture.nativeElement.querySelector('[data-testid="kanban-edit-activity"]')).toBeNull();
+
+    fixture.componentRef.setInput('canEdit', true);
+    fixture.detectChanges();
+
+    const btn = fixture.nativeElement.querySelector(
+      '[data-testid="kanban-edit-activity"]'
+    ) as HTMLButtonElement;
+    expect(btn).not.toBeNull();
+    btn.click();
+
+    expect(edits).toEqual([item]);
+  });
 });

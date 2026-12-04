@@ -12,7 +12,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
-import { ActivityItem, CreateActivityPayload } from '../../../../core/models/activity.model';
+import {
+  ActivityItem,
+  CreateActivityPayload,
+  EditableActivity,
+  ProjectActivityItem,
+  UpdateActivityPayload,
+} from '../../../../core/models/activity.model';
 import {
   AddMemberPayload,
   ProjectMember,
@@ -24,7 +30,9 @@ import {
   canManageMembers,
   resolveProjectAccess,
 } from '../../../../core/permissions/project-access';
+import { describeDay, describeDayOf, todayUtc } from '../../../../core/utils/date.utils';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
+import { DayStripComponent } from '../../../../shared/components/molecules/day-strip/day-strip.component';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
 import { AlertComponent } from '../../../../shared/components/molecules/alert/alert.component';
@@ -95,6 +103,7 @@ const FILTER_PREDICATES: Partial<Record<WorkspaceFilter, (a: ActivityItem) => bo
     KanbanBoardComponent,
     ProjectMembersModalComponent,
     BossHudComponent,
+    DayStripComponent,
   ],
   templateUrl: './workspace-activities.component.html',
   styleUrl: './workspace-activities.component.css',
@@ -129,6 +138,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
   readonly bossSprite = signal<SpriteId | null>(null);
 
   readonly isDrawerOpen = signal(false);
+  readonly editingActivity = signal<EditableActivity | null>(null);
   readonly isMembersModalOpen = signal(false);
   readonly projectMembers = toSignal(this.store.select(selectProjectMembers), {
     initialValue: [] as ProjectMember[],
@@ -141,6 +151,12 @@ export class WorkspaceActivitiesComponent implements OnInit {
   });
   readonly membersError = toSignal(this.store.select(selectMembersError), { initialValue: null });
   readonly currentFilter = signal<WorkspaceFilter>('ALL');
+  /** Hoy en UTC y el día que se está mirando en la lista y el tablero (hasta 7 días por delante). */
+  readonly todayIso = todayUtc();
+  readonly selectedDate = signal(this.todayIso);
+  readonly isAhead = computed(() => this.selectedDate() !== this.todayIso);
+  readonly dayText = computed(() => describeDay(this.selectedDate(), this.todayIso));
+  readonly dayOfText = computed(() => describeDayOf(this.selectedDate(), this.todayIso));
   readonly schedule$ = this.store.select(selectProjectActivities);
   readonly isLoadingSchedule$ = this.store.select(selectIsLoadingSchedule);
   readonly describeSchedule = describeSchedule;
@@ -200,11 +216,15 @@ export class WorkspaceActivitiesComponent implements OnInit {
   constructor() {
     this.actions$
       .pipe(
-        ofType(ActivitiesApiActions.createActivitySuccess),
+        ofType(
+          ActivitiesApiActions.createActivitySuccess,
+          ActivitiesApiActions.updateActivitySuccess
+        ),
         takeUntilDestroyed()
       )
       .subscribe(() => {
         this.isDrawerOpen.set(false);
+        this.editingActivity.set(null);
       });
   }
 
@@ -229,6 +249,12 @@ export class WorkspaceActivitiesComponent implements OnInit {
     this.store.dispatch(MembersPageActions.loadMembers({ projectId: this.projectId }));
   }
 
+  selectDate(date: string): void {
+    this.selectedDate.set(date);
+    if (!this.projectId) return;
+    this.store.dispatch(ActivitiesPageActions.enterProjectWorkspace({ projectId: this.projectId, date }));
+  }
+
   setFilter(filter: WorkspaceFilter): void {
     this.currentFilter.set(filter);
     if (filter === 'SCHEDULE' && this.projectId) {
@@ -239,11 +265,21 @@ export class WorkspaceActivitiesComponent implements OnInit {
   }
 
   openDrawer(): void {
+    this.editingActivity.set(null);
+    this.isDrawerOpen.set(true);
+  }
+
+  openEditDrawer(activity: ActivityItem | ProjectActivityItem): void {
+    this.editingActivity.set({
+      ...activity,
+      projectId: this.projectId,
+    });
     this.isDrawerOpen.set(true);
   }
 
   closeDrawer(): void {
     this.isDrawerOpen.set(false);
+    this.editingActivity.set(null);
   }
 
   goToReports(): void {
@@ -283,6 +319,7 @@ export class WorkspaceActivitiesComponent implements OnInit {
         payload: {
           projectId: this.projectId,
           activityId,
+          executionDate: this.selectedDate(),
         },
       })
     );
@@ -290,6 +327,22 @@ export class WorkspaceActivitiesComponent implements OnInit {
 
   handleCreate(payload: CreateActivityPayload): void {
     this.store.dispatch(ActivitiesPageActions.createActivity({ payload }));
+  }
+
+  handleUpdate({
+    activityId,
+    payload,
+  }: {
+    activityId: string;
+    payload: UpdateActivityPayload;
+  }): void {
+    this.store.dispatch(
+      ActivitiesPageActions.updateActivity({
+        projectId: this.projectId,
+        activityId,
+        payload,
+      })
+    );
   }
 
   dismissLevelUp(): void {

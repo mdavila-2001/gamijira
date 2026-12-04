@@ -8,6 +8,7 @@ import {
   exhaustMap,
   filter,
   map,
+  mergeMap,
   switchMap,
   withLatestFrom,
 } from 'rxjs/operators';
@@ -78,11 +79,7 @@ export class ActivitiesEffects {
   loadDailyFocus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ActivitiesPageActions.enterDailyFocus),
-      switchMap((action) => {
-        const date =
-          action && typeof action === 'object' && 'date' in action
-            ? (action.date as string | undefined)
-            : undefined;
+      switchMap(({ date }) => {
         return this.activitiesService.getMyDailyActivities(date).pipe(
           map((activities) =>
             ActivitiesApiActions.loadActivitiesSuccess({ activities })
@@ -116,6 +113,36 @@ export class ActivitiesEffects {
           )
         )
       )
+    )
+  );
+
+  updateActivity$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ActivitiesPageActions.updateActivity),
+      exhaustMap(({ projectId, activityId, payload }) =>
+        this.activitiesService.updateActivity(projectId, activityId, payload).pipe(
+          map((activity) =>
+            ActivitiesApiActions.updateActivitySuccess({ activity })
+          ),
+          catchError((err: unknown) =>
+            of(
+              ActivitiesApiActions.updateActivityFailure({
+                error: extractHttpErrorMessage(err, 'Error al actualizar la actividad.'),
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  refreshAfterUpdate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ActivitiesApiActions.updateActivitySuccess),
+      mergeMap(({ activity }) => [
+        ActivitiesPageActions.enterProjectWorkspace({ projectId: activity.projectId }),
+        ActivitiesPageActions.loadProjectActivities({ projectId: activity.projectId }),
+      ])
     )
   );
 

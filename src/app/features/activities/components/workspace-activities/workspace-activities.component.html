@@ -52,6 +52,14 @@
       [claiming]="isClaiming() === 'boss'"
       (claim)="claimBoss()"
     />
+    @if (currentFilter() !== 'SCHEDULE') {
+      <app-day-strip [today]="todayIso" [selected]="selectedDate()" (selectDate)="selectDate($event)" />
+      @if (isAhead()) {
+        <p class="ahead-note" data-testid="ahead-note">
+          Estás viendo las tareas {{ dayOfText() }}. Si adelantas una, el XP y las monedas se suman hoy.
+        </p>
+      }
+    }
     <div class="toolbar-row">
       <div class="segmented-bar" role="tablist" aria-label="Filtro de actividades">
         <button
@@ -60,7 +68,7 @@
           [class.active]="currentFilter() === 'ALL'"
           (click)="setFilter('ALL')"
         >
-          <span>Hoy</span>
+          <span>Todas</span>
         </button>
         <button
           type="button"
@@ -123,8 +131,10 @@
         <app-kanban-board
           [activities]="(allActivities$ | async) ?? []"
           [canMove]="canMoveCard"
+          [canEdit]="canEdit()"
           [busyIds]="(completingIds$ | async) ?? []"
           (move)="handleMove($event)"
+          (edit)="openEditDrawer($event)"
         />
       }
     } @else if (currentFilter() === 'SCHEDULE') {
@@ -141,6 +151,9 @@
                 <th>Programación</th>
                 <th>Asignado</th>
                 <th class="col-num">XP</th>
+                @if (canEdit()) {
+                  <th class="col-actions">Acciones</th>
+                }
               </tr>
             </thead>
             <tbody>
@@ -150,6 +163,18 @@
                   <td class="schedule-when num">{{ describeSchedule(a) }}</td>
                   <td>{{ a.assignedUsername ? '@' + a.assignedUsername : 'Sin asignar' }}</td>
                   <td class="col-num schedule-xp">{{ a.xpReward }} XP</td>
+                  @if (canEdit()) {
+                    <td class="col-actions">
+                      <button
+                        type="button"
+                        class="schedule-edit-btn"
+                        data-testid="schedule-edit-activity"
+                        (click)="openEditDrawer(a)"
+                      >
+                        Editar
+                      </button>
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
@@ -170,7 +195,7 @@
       } @else {
         @if ((filteredActivities$ | async)?.length === 0) {
           <app-empty-state
-            title="Sin actividades en este filtro"
+            [title]="isAhead() && currentFilter() === 'ALL' ? 'Nada programado para ' + dayText() : 'Sin actividades en este filtro'"
             [description]="
               currentFilter() === 'ALL'
                 ? (canEdit()
@@ -191,7 +216,9 @@
                 [activity]="item"
                 [isCompleting]="isItemCompleting(item.activityId, completingIds$ | async)"
                 [canComplete]="canComplete(item)"
+                [canEdit]="canEdit()"
                 (complete)="handleComplete($event)"
+                (edit)="openEditDrawer($event)"
               />
             }
           </div>
@@ -206,8 +233,10 @@
     [projectId]="projectId"
     [canSetXp]="(user$ | async)?.systemRole === 'SUPER_ADMIN'"
     [projectMembers]="assignableMembers()"
+    [activity]="editingActivity()"
     (close)="closeDrawer()"
     (submitActivity)="handleCreate($event)"
+    (updateActivity)="handleUpdate($event)"
   />
 
   <app-project-members-modal

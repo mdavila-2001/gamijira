@@ -4,7 +4,7 @@
     [badgeCount]="(activities$ | async)?.length ?? 0"
   >
     <div actions class="daily-header-meta">
-      <span class="utc-pill num">{{ today | date:'yyyy-MM-dd':'UTC' }} UTC</span>
+      <span class="utc-pill num">{{ selectedDate() }} UTC</span>
       @if (stats$ | async; as stats) {
         <div class="inline-progress">
           <span class="progress-summary num">
@@ -40,6 +40,14 @@
   }
 
   <main class="view-body">
+    <app-day-strip [today]="todayIso" [selected]="selectedDate()" (selectDate)="selectDate($event)" />
+
+    @if (isAhead()) {
+      <p class="ahead-note" data-testid="ahead-note">
+        Estás viendo las tareas {{ dayOfText() }}. Si adelantas una, el XP y las monedas se suman hoy y cuenta para tu racha de hoy.
+      </p>
+    }
+
     @if (stats$ | async; as stats) {
       @if (stats.total > 0) {
         <section class="day-summary" aria-label="Resumen del día">
@@ -48,7 +56,7 @@
             <span class="day-total">/ {{ stats.total }}</span>
           </div>
           <div class="day-text">
-            <strong>{{ stats.completed === stats.total ? 'Día completo' : 'Tareas de hoy' }}</strong>
+            <strong>{{ stats.completed === stats.total ? 'Día completo' : 'Tareas ' + dayOfText() }}</strong>
             <span>{{ stats.completed === stats.total ? 'Cumpliste todo lo programado.' : (stats.total - stats.completed) + ' por completar para cerrar el día.' }}</span>
           </div>
           <div class="day-bar">
@@ -88,11 +96,11 @@
     } @else {
       @if ((activities$ | async)?.length === 0) {
         <app-empty-state
-          title="¡Todo listo por hoy!"
-          description="No tienes tareas pendientes asignadas para hoy. Revisa tus proyectos para añadir nuevos objetivos."
-          actionLabel="Ir a Mis Proyectos"
+          [title]="isAhead() ? 'Nada programado para ' + dayText() : '¡Todo listo por hoy!'"
+          [description]="isAhead() ? 'No tienes tareas asignadas para ese día. Prueba con otro día de la tira.' : 'No tienes tareas pendientes asignadas para hoy. Revisa tus proyectos para añadir nuevos objetivos.'"
+          [actionLabel]="isAhead() ? undefined : 'Ir a Mis Proyectos'"
           icon="done"
-          (actionClick)="handleComplete('', '')"
+          (actionClick)="goToProjects()"
         />
       } @else {
         <div class="activities-list">
@@ -100,7 +108,7 @@
             <app-activity-card
               [activity]="item"
               [isCompleting]="isItemCompleting(item.activityId, completingIds$ | async)"
-              (complete)="handleComplete($event, item.projectId)"
+              (complete)="handleComplete($event, item.projectId, item.executionDate)"
             />
           }
         </div>

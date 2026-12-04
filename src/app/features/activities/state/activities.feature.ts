@@ -47,6 +47,51 @@ export const activitiesFeature = createFeature({
       isSubmitting: false,
       error,
     })),
+    on(ActivitiesPageActions.updateActivity, (state) => ({
+      ...state,
+      isSubmitting: true,
+      error: null,
+    })),
+    on(ActivitiesApiActions.updateActivitySuccess, (state, { activity }) =>
+      activityAdapter.updateOne(
+        {
+          id: activity.activityId,
+          changes: {
+            title: activity.title,
+            description: activity.description ?? null,
+            activityType: activity.activityType,
+            recurrencePattern: activity.recurrencePattern ?? null,
+            dueDate: activity.dueDate ?? null,
+            xpReward: activity.xpReward,
+            assignedTo: activity.assignedTo ?? null,
+          },
+        },
+        {
+          ...state,
+          projectActivities: state.projectActivities.map((item) =>
+            item.activityId === activity.activityId
+              ? {
+                  ...item,
+                  title: activity.title,
+                  description: activity.description ?? null,
+                  activityType: activity.activityType,
+                  recurrencePattern: activity.recurrencePattern ?? null,
+                  dueDate: activity.dueDate ?? null,
+                  xpReward: activity.xpReward,
+                  assignedTo: activity.assignedTo ?? null,
+                }
+              : item
+          ),
+          isSubmitting: false,
+          error: null,
+        }
+      )
+    ),
+    on(ActivitiesApiActions.updateActivityFailure, (state, { error }) => ({
+      ...state,
+      isSubmitting: false,
+      error,
+    })),
     on(ActivitiesPageActions.moveActivity, (state, { payload }) =>
       activityAdapter.updateOne(
         { id: payload.activityId, changes: { status: payload.status } },

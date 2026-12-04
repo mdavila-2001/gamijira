@@ -20,7 +20,9 @@ import {
 import {
   ActivityType,
   CreateActivityPayload,
+  EditableActivity,
   RecurrenceFrequency,
+  UpdateActivityPayload,
 } from '../../../../core/models/activity.model';
 import { todayUtc } from '../../../../core/utils/date.utils';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
@@ -48,9 +50,14 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
   @Input() projectMembers: Array<{ id: string; username: string }> = [];
   @Input({ required: true }) projectId!: string;
   @Input() canSetXp = false;
+  @Input() activity: EditableActivity | null = null;
 
   @Output() close = new EventEmitter<void>();
   @Output() submitActivity = new EventEmitter<CreateActivityPayload>();
+  @Output() updateActivity = new EventEmitter<{
+    activityId: string;
+    payload: UpdateActivityPayload;
+  }>();
 
   readonly weekDays: WeekDayOption[] = [
     { value: 1, label: 'L', full: 'Lunes' },
@@ -81,7 +88,19 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen'] && !this.isOpen) {
       this.resetForm();
+      return;
     }
+    if ((changes['isOpen'] || changes['activity']) && this.isOpen) {
+      if (this.activity) {
+        this.populateForm(this.activity);
+      } else {
+        this.resetForm();
+      }
+    }
+  }
+
+  get isEditMode(): boolean {
+    return this.activity !== null;
   }
 
   @HostListener('window:keydown.escape')
@@ -143,6 +162,29 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
     dueDateControl?.updateValueAndValidity();
   }
 
+  private populateForm(activity: EditableActivity): void {
+    const days = activity.recurrencePattern?.days?.length
+      ? [...activity.recurrencePattern.days].sort((a, b) => a - b)
+      : [1];
+    this.selectedDays = days;
+    this.activityForm.reset({
+      title: activity.title,
+      description: activity.description ?? '',
+      activityType: activity.activityType,
+      recurrenceFreq: activity.recurrencePattern?.freq ?? 'DAILY',
+      dueDate: activity.dueDate ?? todayUtc(),
+      xpReward: activity.xpReward,
+      assignedTo: activity.assignedTo ?? null,
+    });
+    const dueDateControl = this.activityForm.get('dueDate');
+    if (activity.activityType === 'ONCE') {
+      dueDateControl?.setValidators([Validators.required]);
+    } else {
+      dueDateControl?.clearValidators();
+    }
+    dueDateControl?.updateValueAndValidity();
+  }
+
   onSubmit(): void {
     if (this.activityForm.invalid || this.isWeeklyDaysInvalid || this.isSubmitting) {
       this.activityForm.markAllAsTouched();
@@ -151,6 +193,33 @@ export class ActivityDrawerComponent implements OnInit, OnChanges {
 
     const val = this.activityForm.getRawValue();
     const type: ActivityType = val.activityType;
+
+    if (this.isEditMode && this.activity) {
+      const freq = val.recurrenceFreq as RecurrenceFrequency;
+      const updatePayload: UpdateActivityPayload = {
+        title: val.title.trim(),
+        description: val.description?.trim() ? val.description.trim() : null,
+        activityType: type,
+        assignedTo: val.assignedTo || null,
+        ...(this.canSetXp ? { xpReward: Number(val.xpReward) } : {}),
+        ...(type === 'ONCE'
+          ? { dueDate: val.dueDate || null, recurrencePattern: null }
+          : {
+              dueDate: null,
+              recurrencePattern: {
+                freq,
+                ...(freq === 'WEEKLY'
+                  ? { days: [...this.selectedDays].sort((a, b) => a - b) }
+                  : {}),
+              },
+            }),
+      };
+      this.updateActivity.emit({
+        activityId: this.activity.activityId,
+        payload: updatePayload,
+      });
+      return;
+    }
 
     const payload: CreateActivityPayload = {
       projectId: this.projectId,

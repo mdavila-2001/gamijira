@@ -1,12 +1,17 @@
-import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
+  signal,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { QuestCode } from '../../../../core/models/rewards.model';
+import { describeDay, describeDayOf, todayUtc } from '../../../../core/utils/date.utils';
+import { DayStripComponent } from '../../../../shared/components/molecules/day-strip/day-strip.component';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button.component';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon.component';
 import { ProgressBarComponent } from '../../../../shared/components/atoms/progress-bar/progress-bar.component';
@@ -38,7 +43,6 @@ import { ActivityCardComponent } from '../activity-card/activity-card.component'
   imports: [
     CommonModule,
     AsyncPipe,
-    DatePipe,
     PageHeaderComponent,
     AlertComponent,
     EmptyStateComponent,
@@ -46,6 +50,7 @@ import { ActivityCardComponent } from '../activity-card/activity-card.component'
     IconComponent,
     ProgressBarComponent,
     ActivityCardComponent,
+    DayStripComponent,
     DailyQuestsPanelComponent,
     DailyContractPanelComponent,
   ],
@@ -55,8 +60,14 @@ import { ActivityCardComponent } from '../activity-card/activity-card.component'
 })
 export class DailyFocusComponent implements OnInit {
   private readonly store = inject(Store);
+  private readonly router = inject(Router);
 
-  readonly today = new Date();
+  /** Hoy en UTC y el día que se está mirando: puede ser uno de los próximos para adelantar tareas. */
+  readonly todayIso = todayUtc();
+  readonly selectedDate = signal(this.todayIso);
+  readonly isAhead = computed(() => this.selectedDate() !== this.todayIso);
+  readonly dayText = computed(() => describeDay(this.selectedDate(), this.todayIso));
+  readonly dayOfText = computed(() => describeDayOf(this.selectedDate(), this.todayIso));
   readonly activities$ = this.store.select(selectAllActivities);
   readonly isLoading$ = this.store.select(selectIsLoading);
   readonly completingIds$ = this.store.select(selectCompletingIds);
@@ -72,7 +83,7 @@ export class DailyFocusComponent implements OnInit {
   readonly coinBalance$ = this.store.select(selectCoinBalance);
 
   ngOnInit(): void {
-    this.store.dispatch(ActivitiesPageActions.enterDailyFocus());
+    this.store.dispatch(ActivitiesPageActions.enterDailyFocus({ date: this.todayIso }));
     this.store.dispatch(RewardsPageActions.loadQuests());
     this.store.dispatch(RewardsPageActions.loadContract());
   }
@@ -94,12 +105,22 @@ export class DailyFocusComponent implements OnInit {
     this.store.dispatch(RewardsPageActions.claimQuest({ code }));
   }
 
-  handleComplete(activityId: string, projectId: string): void {
+  goToProjects(): void {
+    void this.router.navigate(['/projects']);
+  }
+
+  selectDate(date: string): void {
+    this.selectedDate.set(date);
+    this.store.dispatch(ActivitiesPageActions.enterDailyFocus({ date }));
+  }
+
+  handleComplete(activityId: string, projectId: string, executionDate?: string): void {
     this.store.dispatch(
       ActivitiesPageActions.completeActivity({
         payload: {
           projectId,
           activityId,
+          executionDate: executionDate ?? this.selectedDate(),
         },
       })
     );

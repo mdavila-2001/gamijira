@@ -96,7 +96,7 @@ describe('ActivitiesEffects', () => {
 
   it('Given enterDailyFocus, When getMyDailyActivities succeeds, Then loadDailyFocus$ emits loadActivitiesSuccess', () => {
     activitiesServiceMock.getMyDailyActivities.mockReturnValue(of([mockActivity]));
-    actions$ = of(ActivitiesPageActions.enterDailyFocus());
+    actions$ = of(ActivitiesPageActions.enterDailyFocus({}));
 
     const emittedActions: Action[] = [];
     effects.loadDailyFocus$.subscribe((a) => emittedActions.push(a));

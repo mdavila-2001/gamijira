@@ -25,7 +25,21 @@
             (dragstart)="onDragStart($event, a)"
             (dragend)="onDragEnd()"
           >
-            <h4 class="card-title">{{ a.title }}</h4>
+            <div class="card-head">
+              <h4 class="card-title">{{ a.title }}</h4>
+              @if (canEdit()) {
+                <button
+                  type="button"
+                  class="card-edit-btn"
+                  data-testid="kanban-edit-activity"
+                  title="Editar actividad"
+                  aria-label="Editar actividad"
+                  (click)="onEditClick($event, a)"
+                >
+                  <app-icon name="edit-2" [size]="12" />
+                </button>
+              }
+            </div>
             @if (a.description) {
               <p class="card-desc">{{ a.description }}</p>
             }

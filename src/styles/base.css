@@ -10,6 +10,9 @@ body {
   padding: 0;
   width: 100%;
   min-height: 100%;
+  color-scheme: dark;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
   background-color: var(--bg-app);
   color: var(--text-primary);
   font-family: var(--font-sans);

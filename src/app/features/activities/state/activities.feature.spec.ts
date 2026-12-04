@@ -227,4 +227,81 @@ describe('Activities Feature Reducer & Selectors', () => {
       activitiesFeature.reducer(shown, ActivitiesPageActions.dismissRewardNotice()).rewardWithheld
     ).toBe(false);
   });
+
+  describe('updateActivity', () => {
+    const populatedState = activitiesFeature.reducer(
+      activitiesFeature.reducer(
+        initialActivitiesState,
+        ActivitiesApiActions.loadActivitiesSuccess({ activities: [completedAct] })
+      ),
+      ActivitiesApiActions.loadProjectActivitiesSuccess({
+        activities: [
+          {
+            activityId: 'act-3',
+            title: 'Z Deploy',
+            description: null,
+            activityType: 'ONCE',
+            recurrencePattern: null,
+            dueDate: '2026-11-02',
+            xpReward: 80,
+            assignedTo: null,
+            assignedUsername: null,
+            createdAt: '2026-11-01T00:00:00Z',
+          },
+        ],
+      })
+    );
+
+    it('sets isSubmitting to true when updateActivity is dispatched', () => {
+      const state = activitiesFeature.reducer(
+        populatedState,
+        ActivitiesPageActions.updateActivity({
+          projectId: 'proj-1',
+          activityId: 'act-3',
+          payload: {
+            title: 'Z Deploy v2',
+            activityType: 'ONCE',
+            dueDate: '2026-11-05',
+          },
+        })
+      );
+      expect(state.isSubmitting).toBe(true);
+      expect(state.error).toBeNull();
+    });
+
+    it('updates entity and projectActivities on updateActivitySuccess while keeping status and xpEarned', () => {
+      const state = activitiesFeature.reducer(
+        { ...populatedState, isSubmitting: true },
+        ActivitiesApiActions.updateActivitySuccess({
+          activity: {
+            ...completedAct,
+            title: 'Z Deploy v2',
+            description: 'Actualizada',
+            xpReward: 120,
+            status: 'PENDING',
+            xpEarned: 0,
+          },
+        })
+      );
+
+      expect(state.isSubmitting).toBe(false);
+      expect(state.entities['act-3']?.title).toBe('Z Deploy v2');
+      expect(state.entities['act-3']?.description).toBe('Actualizada');
+      expect(state.entities['act-3']?.xpReward).toBe(120);
+      expect(state.entities['act-3']?.status).toBe('COMPLETED');
+      expect(state.entities['act-3']?.xpEarned).toBe(80);
+      expect(state.projectActivities[0].title).toBe('Z Deploy v2');
+      expect(state.projectActivities[0].xpReward).toBe(120);
+    });
+
+    it('stores error and resets isSubmitting on updateActivityFailure', () => {
+      const state = activitiesFeature.reducer(
+        { ...populatedState, isSubmitting: true },
+        ActivitiesApiActions.updateActivityFailure({ error: 'Error al actualizar la actividad.' })
+      );
+
+      expect(state.isSubmitting).toBe(false);
+      expect(state.error).toBe('Error al actualizar la actividad.');
+    });
+  });
 });

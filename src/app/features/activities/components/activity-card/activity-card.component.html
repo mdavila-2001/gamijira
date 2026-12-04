@@ -43,6 +43,18 @@
   </div>
 
   <div class="activity-action">
+    @if (canEdit) {
+      <button
+        type="button"
+        class="btn-edit"
+        data-testid="edit-activity"
+        title="Editar actividad"
+        aria-label="Editar actividad"
+        (click)="onEditClick()"
+      >
+        <app-icon name="edit-2" [size]="13" />
+      </button>
+    }
     @if (isCompleted) {
       <span class="status-completed">
         <svg class="check-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">

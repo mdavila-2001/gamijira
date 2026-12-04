@@ -116,7 +116,7 @@ test('aventura completa: del registro a la ficha, pasando por Boss, misiones, ti
     for (const title of titles) await createDaily(page, title);
     await page.getByRole('button', { name: 'Programación' }).click();
     for (const title of titles) await expect(page.getByText(title).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Hoy', exact: true }).click();
+    await page.getByRole('button', { name: 'Todas', exact: true }).click();
   });
 
   await test.step('completar los hábitos da XP y monedas, y baja la vida del Boss', async () => {

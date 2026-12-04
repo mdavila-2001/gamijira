@@ -63,7 +63,24 @@ describe('WorkspaceActivitiesComponent', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       ActivitiesPageActions.completeActivity({
-        payload: { projectId: 'proj-123', activityId: 'act-55' },
+        payload: { projectId: 'proj-123', activityId: 'act-55', executionDate: component.selectedDate() },
+      })
+    );
+  });
+
+  it('Given a later day is picked, Then the board loads that day and completing sends that date', () => {
+    fixture.detectChanges();
+    component.selectDate('2099-01-03');
+
+    expect(component.isAhead()).toBe(true);
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ActivitiesPageActions.enterProjectWorkspace({ projectId: 'proj-123', date: '2099-01-03' })
+    );
+
+    component.handleComplete('act-56');
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ActivitiesPageActions.completeActivity({
+        payload: { projectId: 'proj-123', activityId: 'act-56', executionDate: '2099-01-03' },
       })
     );
   });

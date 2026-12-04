@@ -1,7 +1,7 @@
 <app-drawer
   [isOpen]="isOpen"
-  title="Nueva Actividad"
-  subtitle="Configura detalles, programación y asignación del equipo"
+  [title]="isEditMode ? 'Editar Actividad' : 'Nueva Actividad'"
+  [subtitle]="isEditMode ? 'Actualiza detalles, programación y asignación del equipo' : 'Configura detalles, programación y asignación del equipo'"
   width="480px"
   [isSubmitting]="isSubmitting"
   (close)="onClose()"
@@ -181,7 +181,7 @@
         [isLoading]="isSubmitting"
         [disabled]="activityForm.invalid || isWeeklyDaysInvalid || isSubmitting"
       >
-        Crear Actividad
+        {{ isEditMode ? 'Guardar Cambios' : 'Crear Actividad' }}
       </app-button>
     </div>
   </form>

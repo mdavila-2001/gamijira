@@ -7,6 +7,7 @@ export * from './atoms/progress-bar/progress-bar.component';
 export * from './atoms/spinner/spinner.component';
 
 export * from './molecules/alert/alert.component';
+export * from './molecules/day-strip/day-strip.component';
 export * from './molecules/empty-state/empty-state.component';
 export * from './molecules/page-header/page-header.component';
 export * from './molecules/xp-progress/xp-progress.component';

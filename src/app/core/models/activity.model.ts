@@ -49,6 +49,28 @@ export interface CreateActivityPayload {
   assignedTo?: string | null;
 }
 
+export interface EditableActivity {
+  activityId: string;
+  projectId: string;
+  title: string;
+  description?: string | null;
+  activityType: ActivityType;
+  recurrencePattern?: RecurrencePattern | null;
+  dueDate?: string | null;
+  xpReward: number;
+  assignedTo?: string | null;
+}
+
+export interface UpdateActivityPayload {
+  title: string;
+  description?: string | null;
+  activityType: ActivityType;
+  recurrencePattern?: RecurrencePattern | null;
+  dueDate?: string | null;
+  xpReward?: number;
+  assignedTo?: string | null;
+}
+
 export interface CompleteActivityPayload {
   projectId: string;
   activityId: string;

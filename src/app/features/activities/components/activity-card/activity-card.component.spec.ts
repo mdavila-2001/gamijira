@@ -107,4 +107,21 @@ describe('ActivityCardComponent', () => {
     const pill = (fixture.nativeElement as HTMLElement).querySelector('.xp-pill');
     expect(pill?.textContent?.replace(/\s+/g, ' ').trim()).toBe('+0 XP');
   });
+
+  it('Given canEdit input, Then edit button is only rendered when true and emits edit', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-testid="edit-activity"]')).toBeNull();
+
+    fixture.componentRef.setInput('canEdit', true);
+    fixture.detectChanges();
+
+    let edited: ActivityItem | null = null;
+    component.edit.subscribe((a) => (edited = a));
+
+    const editBtn = root.querySelector('[data-testid="edit-activity"]') as HTMLButtonElement;
+    expect(editBtn).not.toBeNull();
+    editBtn.click();
+
+    expect(edited).toEqual(pendingActivity);
+  });
 });

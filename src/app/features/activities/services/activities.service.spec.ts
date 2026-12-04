@@ -9,6 +9,7 @@ import {
   ActivityItem,
   CompletionResponse,
   CreateActivityPayload,
+  UpdateActivityPayload,
 } from '../../../core/models/activity.model';
 import { ActivitiesService } from './activities.service';
 
@@ -82,6 +83,34 @@ describe('ActivitiesService', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(payload);
     req.flush(mockActivity);
+  });
+
+  it('updateActivity() should send PATCH to /api/v1/projects/:id/activities/:activityId', () => {
+    const payload: UpdateActivityPayload = {
+      title: 'Updated Standup',
+      description: 'New description',
+      activityType: 'ONCE',
+      dueDate: '2026-11-10',
+      assignedTo: null,
+    };
+
+    service.updateActivity('proj-1', 'act-1', payload).subscribe((res) => {
+      expect(res.title).toBe('Updated Standup');
+      expect(res.activityId).toBe('act-1');
+    });
+
+    const req = httpTesting.expectOne('/api/v1/projects/proj-1/activities/act-1');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual(payload);
+    req.flush({
+      id: 'act-1',
+      projectId: 'proj-1',
+      title: 'Updated Standup',
+      description: 'New description',
+      activityType: 'ONCE',
+      dueDate: '2026-11-10',
+      xpReward: 50,
+    });
   });
 
   it('completeActivity() should send POST to /api/v1/projects/:id/activities/:id/complete', () => {
